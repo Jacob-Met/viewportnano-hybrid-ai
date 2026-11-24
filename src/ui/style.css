@@ -764,3 +764,9 @@ body {
   border-left: 3px solid var(--signal);
   line-height: 1.5;
 }
+
+@media (max-width: 640px) {
+  .command input::placeholder {
+    font-size: 14px;
+  }
+}
