@@ -24,7 +24,9 @@ if (await Bun.file(join(root, 'src/engine/viewer.ts')).exists()) {
  if (!viewer.success) throw new AggregateError(viewer.logs, 'Standalone viewer compilation failed');
  viewerSource = await viewer.outputs[0]!.text();
 }
-const result = await Bun.build({entrypoints:[join(root,'src/main.ts')], outdir, target:'browser', format:'esm',
+const entrypoints = [join(root,'src/main.ts')];
+if(await Bun.file(join(root,'src/firebase/runtime.ts')).exists())entrypoints.push(join(root,'src/firebase/runtime.ts'));
+const result = await Bun.build({entrypoints, outdir, target:'browser', format:'esm',
  minify:true, splitting:true, sourcemap:'none', naming:{entry:'[name].[ext]',chunk:'chunks/[name]-[hash].[ext]',asset:'assets/[name]-[hash].[ext]'},
  define: {__VIEWER_SOURCE__:JSON.stringify(viewerSource)},
 });

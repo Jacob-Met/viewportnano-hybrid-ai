@@ -1,0 +1,52 @@
+name: Verify ViewportNano
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: viewportnano-main-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Verify types, bounded patches, production build and browser behavior
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: |
+          bun install --frozen-lockfile
+          bunx tsc --noEmit
+          bun test
+          bun run build
+          bun run verify
+      - name: Retain browser evidence and runnable build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: viewportnano-verified-build
+          path: |
+            media/
+            dist/
+          retention-days: 14
+      - name: Tag verified release
+        if: success() && hashFiles('RELEASE_VERSION') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(cat RELEASE_VERSION)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.0$ ]]
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          if curl --fail --silent -H "Authorization: Bearer $GH_TOKEN" "$api/git/ref/tags/$version" > /dev/null; then
+            echo "$version already exists; preserving its verified commit."
+          else
+            body=$(jq -nc --arg ref "refs/tags/$version" --arg sha "$GITHUB_SHA" '{ref:$ref,sha:$sha}')
+            curl --fail --silent --show-error -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/json' "$api/git/refs" -d "$body" | jq '{ref,object}'
+          fi
