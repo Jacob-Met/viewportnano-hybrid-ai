@@ -27,6 +27,7 @@ export interface AITelemetry { backend: 'local' | 'browser' | 'firebase-device' 
 export interface AIResult { patch: ScenePatch; telemetry: AITelemetry; }
 export interface AICapabilities { browser: boolean; firebase: boolean; label: string; detail: string; }
 export interface AIRouter {
+ setMode?(mode: RoutingMode): void;
  capabilities(): Promise<AICapabilities>;
  run(prompt: string, state: SceneState, mode: RoutingMode, onPreview?: (result: AIResult) => void): Promise<AIResult>;
  setOffline(offline: boolean): void;
