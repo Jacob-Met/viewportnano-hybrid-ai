@@ -6,7 +6,7 @@ export function pick(parts:Part[],x:number,y:number,aspect:number,az:number,el:n
  const ex=target[3]+sa*ce*dist,ey=target[4]+se*dist,ez=target[5]+ca*ce*dist;
  const u=(2*x-1)*aspect/2.12,v=(1-2*y)/2.12;
  const dx=-sa*ce+ca*u-sa*se*v,dy=-se+ce*v,dz=-ca*ce-sa*u-ca*se*v;
- let nearest=Infinity,name:string|null=null;
+ let nearest=Infinity,hit:Part|null=null;
  for(const p of parts){
   const m=p.mat,qx=ex-m[12],qy=ey-m[13],qz=ez-m[14];
   const a=1/(m[0]*m[0]+m[1]*m[1]+m[2]*m[2]),b=1/(m[4]*m[4]+m[5]*m[5]+m[6]*m[6]),c=1/(m[8]*m[8]+m[9]*m[9]+m[10]*m[10]);
@@ -25,8 +25,8 @@ export function pick(parts:Part[],x:number,y:number,aspect:number,az:number,el:n
    const cx=sy*uz-sz*uy,cy=sz*ux-sx*uz,cz=sx*uy-sy*ux,weightV=(rx*cx+ry*cy+rz*cz)*inv;
    if(weightV<0||weightU+weightV>1)continue;
    const t=(vx*cx+vy*cy+vz*cz)*inv;
-   if(t>.1&&t<nearest){nearest=t;name=p.name;}
+   if(t>.1&&t<nearest){nearest=t;hit=p;}
   }
  }
- return name;
+ return hit;
 }

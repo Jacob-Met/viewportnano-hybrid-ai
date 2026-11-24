@@ -7,6 +7,12 @@ uniform mat4 vp, lightVP; out vec3 world,norm; out vec4 lightPos; flat out vec4 
 void main(){vec4 p=model*vec4(pos,1);world=p.xyz;
 norm=normalize(mat3(model[0].xyz/dot(model[0].xyz,model[0].xyz),model[1].xyz/dot(model[1].xyz,model[1].xyz),model[2].xyz/dot(model[2].xyz,model[2].xyz))*normal);
 lightPos=lightVP*p;paint=tint;matProps=properties;gl_Position=vp*p;}`;
+export const maskVert=`#version 300 es
+layout(location=0) in vec3 pos;
+uniform mat4 vp,model;
+void main(){vec4 world=model*vec4(pos,1);gl_Position=vp*world;}`;
+export const maskFrag=`#version 300 es
+precision mediump float;out vec4 fc;void main(){fc=vec4(0);}`;
 export const shadowVert=`#version 300 es
 layout(location=0) in vec3 pos;layout(location=2) in mat4 model;uniform mat4 vp;
 void main(){gl_Position=vp*model*vec4(pos,1);}`;
@@ -101,8 +107,14 @@ void main(){vec3 c=texture(source,uv).rgb*4.;
 c+=texture(source,uv+stepSize).rgb+texture(source,uv-stepSize).rgb+texture(source,uv+vec2(stepSize.x,-stepSize.y)).rgb+texture(source,uv+vec2(-stepSize.x,stepSize.y)).rgb;c*=.125;
 if(first==1)c*=smoothstep(.17,.42,max(c.r,max(c.g,c.b)));fc=vec4(c,1);}`;
 export const toneFrag=`#version 300 es
-precision highp float;in vec2 uv;out vec4 fc;uniform sampler2D source,glow;uniform vec2 grade;
-void main(){vec3 x=(texture(source,uv).rgb+texture(glow,uv).rgb*grade.y*.68)*4.*grade.x;
+precision highp float;in vec2 uv;out vec4 fc;uniform sampler2D source,glow;uniform vec2 grade,edgeStep,outlineRange;uniform bool outline;
+void main(){vec4 pixel=texture(source,uv);vec3 x=(pixel.rgb+texture(glow,uv).rgb*grade.y*.68)*4.*grade.x;
 x=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);
 float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
-fc=vec4(pow(x,vec3(1./2.2))*(1.-.055*dot(uv-.5,uv-.5))+grain/255.,1);}`;
+vec3 displayColor=pow(x,vec3(1./2.2))*(1.-.055*dot(uv-.5,uv-.5))+grain/255.;
+if(outline&&uv.x>=outlineRange.x&&uv.x<=outlineRange.y){float left=texture(source,vec2(max(outlineRange.x,uv.x-edgeStep.x),uv.y)).a,right=texture(source,vec2(min(outlineRange.y,uv.x+edgeStep.x),uv.y)).a;
+ float bottom=texture(source,uv-vec2(0,edgeStep.y)).a,top=texture(source,uv+vec2(0,edgeStep.y)).a;
+ float inner=min(pixel.a,min(min(left,right),min(bottom,top)));
+ float outer=max(pixel.a,max(max(left,right),max(bottom,top)));
+ displayColor=mix(displayColor,vec3(.898,.302,.180),smoothstep(.14,.89,outer-inner)*.83);}
+fc=vec4(displayColor,1);}`;
