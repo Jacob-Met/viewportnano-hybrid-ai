@@ -118,7 +118,7 @@ void main(){
 
  rgb=mix(rgb,skySample(normalize(world-eye)),clamp(fog,0.,.94));
  float coverage=1.;
- if(scene==3&&kind>3.5){float rimDistance=nv*nv;coverage=clamp(.18+rimDistance/max(fwidth(rimDistance),.00001),0.,1.);}
+ if(scene==3&&kind>3.5){float rimDistance=nv*nv;coverage=mix(1.,clamp(.18+rimDistance/max(fwidth(rimDistance),.00001),0.,1.),.5);}
  fc=vec4(rgb*.25,coverage);}`;}
 export const blurFrag=`#version 300 es
 precision highp float;in vec2 uv;out vec4 fc;uniform sampler2D source;uniform vec2 stepSize;uniform int first;
