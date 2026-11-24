@@ -39,14 +39,6 @@ uniform sampler2DShadow depthMap;uniform sampler2D reflection;uniform int mirror
 float visibility(vec3 N,vec3 L){vec3 p=lightPos.xyz/lightPos.w*.5+.5; if(any(lessThan(p,vec3(0)))||any(greaterThan(p,vec3(1))))return 1.;
  float bias=max(.00065,.0018*(1.-max(dot(N,L),0.)));vec2 px=vec2(1.55/1024.);float s=0.;
  for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)-.5;s+=texture(depthMap,vec3(p.xy+k*px,p.z-bias));}return s*.25;}
-vec3 reflectedGate(vec3 p,vec3 d,vec3 skyColor){
- if(abs(d.z)<.001)return skyColor;
- for(int i=0;i<3;i++){float sc=1.-float(i)*.075;float t=(-float(i)*7.2-p.z)/d.z;if(t<0.)continue;vec2 h=(p.xy+t*d.xy-vec2(0,.08+float(i)*.13))/sc;
- float col=1.-smoothstep(.31,.55,abs(abs(h.x)-(3.45-.04*h.y)));col*=smoothstep(.2,.6,h.y)*(1.-smoothstep(6.1,6.5,h.y));
- float beam=(1.-smoothstep(.13,.30,abs(h.y-4.98)))*(1.-smoothstep(4.1,4.5,abs(h.x)));
- float top=(1.-smoothstep(.22,.49,abs(h.y-6.58-.4*pow(abs(h.x)/5.,3.))))*(1.-smoothstep(4.8,5.2,abs(h.x)));
- skyColor=mix(skyColor,vec3(.23,.067,.032),max(col,beam)*.94);skyColor=mix(skyColor,vec3(.085,.105,.10),top*.89);
- }return skyColor;}
 void main(){
  if(mirrorPass==1&&world.y<.26)discard;vec3 N=normalize(norm),V=normalize(eye-world);if(dot(N,V)<0.)N=-N;
  vec3 L=normalize(vec3(-.51,.86,.43)),H=normalize(L+V);
