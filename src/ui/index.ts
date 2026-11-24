@@ -1,3 +1,4 @@
+import { bindShaderEditor } from './shader-editor';
 import { createRail, type RailSpec } from './rail';
 import { attachViewportInput } from './navigation';
 import {
@@ -62,7 +63,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
           `<button type="button" data-export="${f}">${label}<b>${ext}</b></button>`
       )
       .join('')}</aside>
-    <section class="editor" hidden aria-label="GLSL editor"><div class="panelhead"><strong>GLSL editor</strong>${button('close', '×')}</div><label class="sr" for="vn-code">Shader source</label><div class="source"><pre aria-hidden="true"></pre><textarea id="vn-code" spellcheck="false"></textarea></div><div class="compile"><output></output>${button('compile', 'Compile shader')}</div></section>
+    <section class="editor" hidden aria-label="GLSL editor"><div class="panelhead"><strong>GLSL editor</strong>${button('close', '×')}</div><label class="sr" for="vn-code">Shader source</label><div class="source"><pre aria-hidden="true"></pre><textarea id="vn-code" spellcheck="false" aria-describedby="vn-compile-log"></textarea></div><div class="compile"><div class="diagnostic"><button type="button" class="error-jump" hidden title="Go to shader error (F8, Shift + F8)" aria-keyshortcuts="F8 Shift+F8"></button><output id="vn-compile-log" aria-live="polite"></output></div>${button('compile', 'Compile shader')}</div></section>
     <div class="command"><output class="message" role="status" hidden></output><form><span class="prompt-icon" aria-hidden="true">›</span><input aria-label="Scene prompt" placeholder="Try ‘warmer light and wetter stone’" maxlength="2000" autocomplete="off"><button type="submit" aria-label="Apply scene prompt">Apply <b>↵</b></button></form></div>
     <footer><span class="backend"><i></i><b>Initializing</b></span><span class="metric"></span><span class="revision">REV 000</span></footer>`;
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
@@ -115,20 +116,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       b.disabled = offline && b.dataset.mode !== 'only_on_device';
     });
   routes();
-  const refreshLines = () => {
-    $('.source pre').textContent = editor.value
-      .split('\n')
-      .map((_, i) => String(i + 1))
-      .join('\n');
-  };
-  editor.addEventListener('input', refreshLines, listener);
-  editor.addEventListener(
-    'scroll',
-    () => {
-      $('.source pre').scrollTop = editor.scrollTop;
-    },
-    listener
-  );
+  const shaderEditor = bindShaderEditor(panels.shader, actions.shader, events.signal);
   function dispatch(name: string) {
     switch (name) {
       case 'inspector':
@@ -169,13 +157,9 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       case 'redo':
         actions.redo();
         break;
-      case 'compile': {
-        const r = actions.shader(editor.value);
-        $('.compile output').textContent = r.ok
-          ? 'Compiled'
-          : (r.line ? 'Line ' + r.line + ' · ' : '') + r.log;
+      case 'compile':
+        shaderEditor.compile();
         break;
-      }
     }
   }
   root.addEventListener(
@@ -331,10 +315,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     },
     setShader(source) {
       appliedSource = source;
-      if (editor.value !== source) {
-        editor.value = source;
-        refreshLines();
-      }
+      shaderEditor.setSource(source);
     },
     setSelection(name) {
       $('.selection').textContent = name ? 'Selected · ' + name : '';
