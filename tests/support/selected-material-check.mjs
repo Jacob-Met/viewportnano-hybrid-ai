@@ -95,6 +95,12 @@ assert.deepEqual(p.patch.materials, [{ id: b, roughness: 0.6 }]);
 assert.equal(p.patch.params, undefined);
 p = await local('reduce selected metalness by20%');
 assert.deepEqual(p.patch.materials, [{ id: b, metalness: 0.104 }]);
+p = await local('set this to 0.3 roughness');
+assert.deepEqual(p.patch.materials, [{ id: b, roughness: 0.3 }]);
+assert.equal(p.patch.params, undefined);
+for (const prompt of ['make this brighter', 'make this wetter']) {
+  await assert.rejects(local(prompt, initial, { id: b, side: 'before' }));
+}
 p = await local('reset selected roughness and metalness');
 assert.deepEqual(p.patch.materials, [{ id: b, roughness: null, metalness: null }]);
 assert.deepEqual(applyMaterialEdits(initial, p.patch.materials), [{ id: a, metalness: 0.8 }]);
@@ -143,6 +149,9 @@ r.dispose();
 delete globalThis.__FIREBASE_CONFIG__;
 delete globalThis.LanguageModel;
 const cold = createAIRouter();
+p = await cold.run('make this mech warmer', initial, 'prefer_on_device', undefined, after);
+assert.ok(p.patch.params.lightWarmth > initial.params.lightWarmth);
+assert.equal(p.patch.materials, undefined);
 p = await cold.run('reduce fog in this cathedral', initial, 'prefer_on_device', undefined, after);
 assert.deepEqual(p.patch.params, { fog: 0.04 });
 assert.equal(p.patch.materials, undefined);
