@@ -67,6 +67,7 @@ export function createAIRouter(): AIRouter {
   const onOnline = () => { void flush(); };
   globalThis.addEventListener?.('offline',suspend);
   globalThis.addEventListener?.('online',onOnline);
+  queueMicrotask(onOnline);
   function local(prompt:string,state:SceneState,start:number,speculative=false,label=labels.local,cloudAttempted=false): AIResult {
     const patch = compileLocal(prompt,state,speculative);
     return {patch,telemetry:{backend:'local',label,latencyMs:performance.now()-start,inputTokens:null,outputTokens:null,costUSD:cloudAttempted ? null : 0,offline:!online(),speculative}};
@@ -122,7 +123,8 @@ export function createAIRouter(): AIRouter {
     setOffline(value) {
       if (offline===value) return;
       offline=value;
-      if (value) suspend(); else void flush();
+      if (value) suspend();
+      else { mode='prefer_on_device'; void flush(); }
     },
     cancel,
     async persistRevision(state,prompt,telemetry) {

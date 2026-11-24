@@ -1,17 +1,19 @@
+import { localShader, usableShader } from './shader';
+import { localStructure } from './structure';
 import type { ParamKey, ScenePatch, SceneState, StructurePart } from '../contracts';
 
 export const LIMITS = { exposure: [0.2, 2.5], roughness: [0, 1], metalness: [0, 1], wetness: [0, 1], lightWarmth: [0, 1], fog: [0, 1], bloom: [0, 1] } as const;
 const scenes = ['torii', 'reactor', 'alpine', 'lab'];
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const bounded = (n: unknown, low: number, high: number): n is number => typeof n === 'number' && Number.isFinite(n) && n >= low && n <= high;
-const triple = (v: unknown, low: number, high: number) => Array.isArray(v) && v.length === 3 && v.every(n => bounded(n, low, high));
+const triple = (v: unknown, low: number, high: number) => Array.isArray(v) && v.length === 3 && [0,1,2].every(i => bounded(v[i], low, high));
 const invalid = (): never => { throw new Error('The model returned an invalid scene edit.'); };
 export function validatePatch(value: unknown): ScenePatch {
   if (!record(value) || typeof value.summary !== 'string' || !value.summary.trim() || value.summary.length > 240) return invalid();
   if (Object.keys(value).some(k => !['summary','scene','params','shader','structures'].includes(k))) return invalid();
   const patch: ScenePatch = {summary: value.summary.trim()};
   if ('scene' in value) {
-    if (!scenes.includes(String(value.scene))) return invalid();
+    if (typeof value.scene!=='string' || !scenes.includes(value.scene)) return invalid();
     patch.scene = value.scene as SceneState['scene'];
   }
   if ('params' in value) {
@@ -25,13 +27,13 @@ export function validatePatch(value: unknown): ScenePatch {
     }
   }
   if ('shader' in value) {
-    if (typeof value.shader !== 'string' || !value.shader.trim() || value.shader.length > 8192 || value.shader.includes('\0')) return invalid();
+    if (typeof value.shader !== 'string' || !usableShader(value.shader)) return invalid();
     patch.shader = value.shader;
   }
   if ('structures' in value) {
     if (!Array.isArray(value.structures) || value.structures.length > 96) return invalid();
     patch.structures = value.structures.map((p: unknown) => {
-      if (!record(p) || !['sphere','box','torus','cylinder'].includes(String(p.shape)) || !triple(p.position,-64,64) || !triple(p.rotation,-32,32) || !triple(p.scale,0.01,32) || !triple(p.color,0,1)) return invalid();
+      if (!record(p) || typeof p.shape!=='string' || !['sphere','box','torus','cylinder'].includes(p.shape) || !triple(p.position,-64,64) || !triple(p.rotation,-32,32) || !triple(p.scale,0.01,32) || !triple(p.color,0,1)) return invalid();
       if (Object.keys(p).some(k => !['shape','position','rotation','scale','color','roughness','metalness'].includes(k))) return invalid();
       for (const k of ['roughness','metalness']) if (k in p && !bounded(p[k],0,1)) return invalid();
       return p as unknown as StructurePart;
@@ -42,6 +44,7 @@ export function validatePatch(value: unknown): ScenePatch {
 }
 
 export function parsePatch(text: string): ScenePatch {
+  if (text.length > 65536) return invalid();
   const raw = text.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');
   return validatePatch(JSON.parse(raw));
 }
@@ -69,24 +72,15 @@ export function compileLocal(prompt: string, state: SceneState, preview = false)
     if (match) update(k, Number(match[1]) - state.params[k]);
   }
   const patch: ScenePatch = {summary: 'Local material study'};
-  if (!preview && state.shader && /fix|repair|typo/.test(s)) {
-    const fixed = state.shader.replace(/\b(?:vce3|vec33|vet3)\b/g,'vec3').replace(/\bflaot\b/g,'float').replace(/\bretun\b/g,'return');
-    if (fixed !== state.shader) patch.shader = fixed;
-  }
-  if (!preview && /tower|arch|pillar|cathedral|mech|structure|build|sculpt/.test(s)) {
-    const parts: StructurePart[] = [];
-    const height = /tower|cathedral/.test(s) ? 5 : 2.6;
-    for (const side of [-1,1]) {
-      parts.push({shape:'cylinder',position:[2.4*side,height/2,0],rotation:[0,0,0],scale:[0.45,height,0.45],color:[0.35,0.29,0.22],metalness:0.65});
-    }
-    parts.push({shape:'box',position:[0,height,0],rotation:[0,0,0],scale:[5.4,0.45,0.7],color:[0.42,0.28,0.17]});
-    patch.structures = [...(state.structures ?? []), ...parts].slice(-96);
-  }
+  const material = preview ? undefined : localShader(prompt,state.shader);
+  if (material) patch.shader = material.shader;
+  const structure = preview ? undefined : localStructure(prompt,state.structures ?? []);
+  if (structure) patch.structures = structure.structures;
   if (!Object.keys(params).length && !patch.structures && !patch.shader) {
     if (!preview) throw new Error('Local Hybrid Demo understands material, light, fog, bloom, simple structures, and common shader typos. Try “warmer light” or “add two pillars”.');
     update('lightWarmth',state.params.lightWarmth < 0.8 ? 0.1 : -0.1);
   }
   if (Object.keys(params).length) patch.params = params;
-  patch.summary = [preview ? 'Local preview' : 'Local edit', Object.keys(params).join(', '), patch.structures && 'procedural pillars', patch.shader && 'shader typo repair'].filter(Boolean).join(' · ');
+  patch.summary = [preview ? 'Local preview' : 'Local edit', Object.keys(params).join(', '), structure?.description, material?.description].filter(Boolean).join(' · ');
   return validatePatch(patch);
 }
