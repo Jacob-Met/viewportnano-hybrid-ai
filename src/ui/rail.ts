@@ -2,6 +2,8 @@ import { DEFAULT_PARAMS, type ParamKey, type UIActions } from '../contracts';
 
 export type RailSpec = [ParamKey, string, number, number];
 
+let nextGesture = 0;
+
 export function createRail(
   [key, label, min, max]: RailSpec,
   change: UIActions['param'],
@@ -20,7 +22,7 @@ export function createRail(
   const output = document.createElement('b');
   element.append(name, output, document.createElement('i'));
   let value = DEFAULT_PARAMS[key];
-  let drag: { id: number; lastX: number; raw: number; span: number } | null = null;
+  let drag: { id: number; gesture: number; lastX: number; raw: number; span: number } | null = null;
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   const update = (next: number) => {
     value = next;
@@ -29,12 +31,12 @@ export function createRail(
     output.textContent = value.toFixed(Math.abs(value - rounded) > 0.00001 ? 3 : 2);
     element.style.setProperty('--fill', (100 * (value - min)) / (max - min) + '%');
   };
-  const setValue = (next: number, fine = false) => {
+  const setValue = (next: number, fine = false, gesture?: number) => {
     const precision = fine ? 1000 : 100;
     const rounded = Math.round(clamp(next) * precision) / precision;
     if (rounded !== value) {
       update(rounded);
-      change(key, rounded);
+      change(key, rounded, gesture);
     }
   };
   const finish = (e: PointerEvent) => {
@@ -50,6 +52,7 @@ export function createRail(
       element.setPointerCapture(e.pointerId);
       drag = {
         id: e.pointerId,
+        gesture: ++nextGesture,
         lastX: e.clientX,
         raw: value,
         span: Math.max(1, element.clientWidth),
@@ -66,14 +69,16 @@ export function createRail(
       drag.lastX = e.clientX;
       if (!delta) return;
       drag.raw = clamp(drag.raw + ((delta * (max - min)) / drag.span) * (e.shiftKey ? 0.1 : 1));
-      setValue(drag.raw, e.shiftKey);
+      setValue(drag.raw, e.shiftKey, drag.gesture);
     },
     { signal }
   );
   element.addEventListener('pointerup', finish, { signal });
   element.addEventListener('pointercancel', finish, { signal });
   element.addEventListener('lostpointercapture', finish, { signal });
-  element.addEventListener('dblclick', () => setValue(DEFAULT_PARAMS[key]), { signal });
+  element.addEventListener('dblclick', () => setValue(DEFAULT_PARAMS[key], false, ++nextGesture), {
+    signal,
+  });
   element.addEventListener(
     'keydown',
     (e) => {
