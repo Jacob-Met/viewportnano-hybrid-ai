@@ -46,6 +46,7 @@ export interface UIActions {
 }
 export interface UIView {
  canvas: HTMLCanvasElement;
+ setRouting?(mode: RoutingMode, offline: boolean): void;
  updateState(state: SceneState, revision: number): void;
  updateTelemetry(metrics: EngineMetrics, ai: AITelemetry | null): void;
  setCapabilities(value: AICapabilities): void;

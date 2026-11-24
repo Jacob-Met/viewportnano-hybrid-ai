@@ -21,6 +21,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
   let threshold = 150;
   let browserProven = false;
   let pending: AbortController | undefined;
+  const deviceLifetime=new AbortController();
   let services: CloudSession | undefined;
   let opening: Promise<CloudSession> | undefined;
   let closing: Promise<void> = Promise.resolve();
@@ -123,7 +124,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
           if (effective==='only_on_device') {
             const sdk = await import('../firebase/inference');
             signal.throwIfAborted();
-            return sdk.infer(config,undefined,effective,text,signal);
+            return sdk.infer(config,undefined,effective,text,signal,deviceLifetime.signal);
           }
           const cloud = await connect();
           signal.throwIfAborted();
@@ -157,6 +158,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
     },
     dispose() {
       disposed=true;
+      deviceLifetime.abort();
       suspend();
       revisions.dispose();
       globalThis.removeEventListener?.('offline',suspend);
