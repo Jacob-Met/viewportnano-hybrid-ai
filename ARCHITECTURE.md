@@ -23,6 +23,8 @@ Local revision history is bounded and versioned, with parse/schema checks. Fires
 
 Routing preferences use `viewportnano.routing.v1`, with an exact route enum and boolean offline flag. Airplane Mode normalizes the route to device-only. Main restores both synchronously immediately after router construction, before its queued revision synchronization can run. The view mirrors canonical routing without firing user actions; malformed or unavailable storage leaves the default route usable. Route and Airplane changes persist immediately.
 
+Assigning the already active route or offline flag leaves pending work intact. A persisted pagehide cancels uncommitted work and suspends network access, rendering and telemetry without overwriting saved preferences or disposing the workspace. Its matching pageshow restores the transport gate and route in one synchronous turn, then resumes rendering with the existing camera and revision. Permanent teardown invalidates pending completions before disposing resources; later promises cannot update the disposed view.
+
 Firebase device inference retains a public GenerativeModel per owner and routing mode. Reusing it lets the SDK release its preceding native session instead of accumulating a new model wrapper for every edit. The owning router or cloud frame supplies the lifetime abort signal. A canceled native operation keeps its slot busy until the underlying SDK operation actually settles, so the router uses its local fallback while that slot remains occupied. The public SDK exposes no native-session destroy operation; an uncooperative provider's physical release timing remains outside the application's guarantee.
 
 ## Rendering and revision invariants
