@@ -1,4 +1,5 @@
 import type {Engine,EngineMetrics,SceneState,ShaderResult} from '../contracts';
+import {updateVisible} from './visibility';
 import {pick} from './picking';
 import {viewProjection} from './geometry';
 import {makeScene,cameras} from './scenes';
@@ -29,7 +30,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(base&&half&&quarter&&up){release(gl,base);release(gl,half);release(gl,quarter);release(gl,up);}
  if(reflected)release(gl,reflected);reflected=target(gl,Math.max(1,w>>1),Math.max(1,h>>1),true);refState=null;canvas.width=w;canvas.height=h;base=target(gl,w,h,true);half=target(gl,Math.max(1,w>>1),Math.max(1,h>>1),false);quarter=target(gl,Math.max(1,w>>2),Math.max(1,h>>2),false);up=target(gl,half.w,half.h,false);stats.width=w;stats.height=h;}
  function texture(unit:number,t:WebGLTexture){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);}
- function draw(r:Res,lines:boolean){for(let i=0;i<r.groups.length;i++){const g=r.groups[i];gl.bindVertexArray(g.vao);
+ function draw(r:Res,lines:boolean){for(let i=0;i<r.groups.length;i++){const g=r.groups[i];if(!g.instances)continue;gl.bindVertexArray(g.vao);
  if(g.wired!==lines){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,lines?g.wire:g.fill);g.wired=lines;}
  gl.drawElementsInstanced(lines?gl.LINES:gl.TRIANGLES,lines?g.count*2:g.count,gl.UNSIGNED_SHORT,0,g.instances);stats.drawCalls++;if(!lines)stats.triangles+=g.count/3*g.instances;}}
  function shadow(r:Res){if(!r.dirty)return;r.dirty=false;gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,r.f);gl.viewport(0,0,1024,1024);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(sun.id);gl.uniformMatrix4fv(sun.u.vp,false,lightVP);draw(r,false);}
@@ -44,7 +45,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(changed){const c=cameras[st.scene],heading=cameraAzimuth(st,a),distance=dist*(a<1?1+(1/a-1)*.56:1);eye[0]=c[3]+Math.sin(heading)*Math.cos(el)*distance;eye[1]=c[4]+Math.sin(el)*distance;eye[2]=c[5]+Math.cos(heading)*Math.cos(el)*distance;
  const ty=mirror?-c[4]:c[4];if(mirror)eye[1]=-eye[1];viewProjection(vp,eye,c[3],ty,c[5],a);if(mirror)reflectVP.set(vp);gl.uniform3fv(sky.u.eye,eye);gl.uniform3f(sky.u.target,c[3],ty,c[5]);gl.uniform1f(sky.u.aspect,a);}triangle();
  gl.enable(gl.DEPTH_TEST);gl.useProgram(p.id);gl.uniform1f(p.u.time,s);if(changed){gl.uniformMatrix4fv(p.u.vp,false,vp);gl.uniformMatrix4fv(p.u.lightVP,false,lightVP);gl.uniform3fv(p.u.eye,eye);
- const q=st.params;gl.uniform4f(p.u.tuning,q.roughness,q.metalness,q.wetness,0);gl.uniform3f(p.u.climate,q.lightWarmth,q.fog,0);gl.uniform1i(p.u.scene,sceneIndex[st.scene]);gl.uniform1i(p.u.depthMap,2);gl.uniform1i(p.u.skyAtlas,4);gl.uniform1i(p.u.mirrorPass,mirror?1:0);gl.uniformMatrix4fv(p.u.reflectVP,false,reflectVP);gl.uniform1i(p.u.reflection,3);lastState=st;lastProgram=p;lastAz=az;lastEl=el;lastDist=dist;lastAspect=a;lastMirror=mirror;}texture(2,r.t);texture(3,mirror?quarter!.t:reflected!.t);draw(r,wire);gl.disable(gl.SCISSOR_TEST);}
+ const q=st.params;gl.uniform4f(p.u.tuning,q.roughness,q.metalness,q.wetness,0);gl.uniform3f(p.u.climate,q.lightWarmth,q.fog,0);gl.uniform1i(p.u.scene,sceneIndex[st.scene]);gl.uniform1i(p.u.depthMap,2);gl.uniform1i(p.u.skyAtlas,4);gl.uniform1i(p.u.mirrorPass,mirror?1:0);gl.uniformMatrix4fv(p.u.reflectVP,false,reflectVP);gl.uniform1i(p.u.reflection,3);lastState=st;lastProgram=p;lastAz=az;lastEl=el;lastDist=dist;lastAspect=a;lastMirror=mirror;}texture(2,r.t);texture(3,mirror?quarter!.t:reflected!.t);updateVisible(gl,r,vp);draw(r,wire);gl.disable(gl.SCISSOR_TEST);}
  function blurStep(from:Target,to:Target,first:number,radius:number){gl.bindFramebuffer(gl.FRAMEBUFFER,to.f);gl.viewport(0,0,to.w,to.h);texture(0,from.t);gl.uniform2f(blur.u.stepSize,radius/from.w,radius/from.h);gl.uniform1i(blur.u.first,first);triangle();}
  function prepareSky(st:SceneState,r:Res){if(r.warmth===st.params.lightWarmth)return;r.warmth=st.params.lightWarmth;
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,r.env.f);gl.viewport(0,0,r.env.w,r.env.h);
