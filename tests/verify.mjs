@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { verifyFirebaseFrame } from './support/verify-firebase-frame.mjs';
 
 const project = resolve(process.env.VIEWPORTNANO_PROJECT || join(import.meta.dir, '..'));
 const media = join(project, 'media');
@@ -179,6 +180,8 @@ try {
     await wait(100);
   }
   assert.ok(ready, 'Built server never returned its index at ' + base);
+  const buildMeta = await (await fetch(new URL('/build-meta.json', base))).json();
+  report.build = { version: buildMeta.version, coreGzipBytes: buildMeta.coreGzipBytes };
   browser = await chromium.launch({
     headless: true,
     executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
@@ -191,6 +194,7 @@ try {
       '--disable-dev-shm-usage',
     ],
   });
+  report.chromium = browser.version();
   const desktop = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
     deviceScaleFactor: 1,
@@ -432,6 +436,7 @@ try {
   await mobile.close();
   assert.deepEqual(errors, [], 'Unexpected console, WebGL or page errors');
   assert.deepEqual(network, [], 'Cold local build requested external network resources');
+  report.firebaseAdapter = await verifyFirebaseFrame(browser, base, project);
   report.verified = true;
 } catch (error) {
   report.verified = false;

@@ -39,7 +39,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       <div class="toptools">
         <button type="button" class="air" data-act="offline" aria-pressed="false" title="Toggle Airplane Mode (O)"><i></i><span>Airplane mode</span></button>
         <button type="button" data-act="inspector" aria-expanded="false" aria-controls="vn-panel">Inspector</button>
-        <button type="button" class="export-button" data-act="exports" aria-expanded="false" aria-controls="vn-export">Export <span>↗</span></button>
+        <button type="button" class="export-button" data-act="exports" aria-expanded="false" aria-controls="vn-export">Export <span aria-hidden="true"></span></button>
       </div>
     </header>
     <section class="scene-id"><div class="scene-kicker"><i></i> SCENE <b class="code">01</b> <span>/ 04</span></div><h1></h1><p></p></section>
