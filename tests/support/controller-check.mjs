@@ -88,7 +88,7 @@ await import('../../src/main.ts');
 const qa = globalThis.__VIEWPORTNANO__;
 const initial = qa.getState(),
   revision = qa.currentRevision();
-const task = qa.runPrompt('complex blue glow');
+const task = qa.runPrompt('build an articulated mech with blue glow');
 assert.equal(displayed.params.lightWarmth, 0.23, 'preview did not render through the view');
 actions.offline(true);
 release();

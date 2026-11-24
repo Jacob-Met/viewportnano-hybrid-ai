@@ -137,11 +137,15 @@ async function picture(page, name) {
     return true;
   });
   const cdp = await page.context().newCDPSession(page);
-  let data, timer;
+  let data, timer, renderBuffer;
   try {
     await page.evaluate(
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
     );
+    if (name)
+      renderBuffer = await page
+        .locator('canvas.stage')
+        .evaluate((canvas) => ({ width: canvas.width, height: canvas.height }));
     const shot = await Promise.race([
       cdp.send('Page.captureScreenshot', {
         format: 'png',
@@ -189,6 +193,15 @@ async function picture(page, name) {
     return colors.size;
   }, data.toString('base64'));
   assert.ok(palette > 4, 'The central scene region is blank or nearly flat: ' + name);
+  if (name) {
+    report.screenshots ??= {};
+    report.screenshots[name] = {
+      width: data.readUInt32BE(16),
+      height: data.readUInt32BE(20),
+      renderBuffer,
+      quantizedColors: palette,
+    };
+  }
   return palette;
 }
 async function getState(page) {
@@ -433,7 +446,7 @@ try {
     });
     let timeout;
     try {
-      const running = qa.runPrompt('complex blue glow');
+      const running = qa.runPrompt('build an articulated mech with blue glow');
       await Promise.race([
         modelStarted,
         new Promise((_, reject) => {
@@ -542,6 +555,14 @@ try {
   validateMeasurement(small);
   report.devices.mobile = small;
   report.steadyState.mobile = await sampleSteady(phone);
+  if (/swiftshader|llvmpipe|software/i.test(small.renderer)) {
+    const steady = report.steadyState.mobile;
+    assert.ok(steady.settled, 'Software mobile buffer did not settle for the 30-frame measurement');
+    assert.ok(
+      Math.min(steady.measurement.metrics.width, steady.measurement.metrics.height) >= 220,
+      '390×844 software rendering must preserve a shorter buffer edge of at least 220 pixels'
+    );
+  }
   console.log('Mobile steady sample', JSON.stringify(report.steadyState.mobile));
   await phone.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
   small.quantizedColors = await picture(phone, 'mobile-390x844.png');
