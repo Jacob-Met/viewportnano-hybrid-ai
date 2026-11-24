@@ -1,0 +1,139 @@
+import type { AIRouter, AIResult, AITelemetry, RoutingMode, SceneState } from '../contracts';
+import type { CloudServices } from '../firebase/services';
+import { compileLocal } from './patch';
+import { browserReady, browserInfer, modelPrompt, generatePatch } from './model';
+import { ledger } from './ledger';
+export { validatePatch, parsePatch, compileLocal } from './patch';
+
+const labels: Record<AITelemetry['backend'],string> = {
+  local:'Local Hybrid Demo', browser:'Browser LanguageModel', 'firebase-device':'Firebase AI · on device', 'firebase-cloud':'Firebase AI · cloud'
+};
+const networkAvailable = () => globalThis.navigator?.onLine !== false;
+export function createAIRouter(): AIRouter {
+  const config = globalThis.__FIREBASE_CONFIG__ ?? {};
+  const configured = Boolean(config.apiKey && config.projectId && config.appId && (config.appCheckSiteKey || config.appCheckDebugToken));
+  const revisions = ledger();
+  let offline = false;
+  let disposed = false;
+  let mode: RoutingMode = 'prefer_on_device';
+  let threshold = 150;
+  let browserProven = false;
+  let pending: AbortController | undefined;
+  let services: CloudServices | undefined;
+  let opening: Promise<CloudServices> | undefined;
+  let closing: Promise<void> = Promise.resolve();
+  let syncing = false;
+  let networkEpoch = 0;
+  const online = () => !disposed && !offline && networkAvailable();
+  const cloudAllowed = () => configured && online() && mode !== 'only_on_device';
+  const cancel = () => { pending?.abort(); pending = undefined; };
+  const suspend = () => {
+    ++networkEpoch;
+    cancel();
+    opening = undefined;
+    const old = services;
+    services = undefined;
+    if (old) closing = old.close().catch(()=>{});
+  };
+  function connect() {
+    if (!cloudAllowed()) return Promise.reject(new Error('Cloud unavailable. Check Firebase and App Check configuration or Airplane Mode.'));
+    if (services) return Promise.resolve(services);
+    if (!opening) {
+      const epoch = networkEpoch;
+      const task = (async () => {
+        await closing;
+        const sdk = await import('../firebase/services');
+        if (!cloudAllowed() || epoch !== networkEpoch) throw new Error('Cloud connection cancelled.');
+        services = sdk.openCloud(config,n=>{threshold=n;});
+        return services;
+      })();
+      opening = task;
+      void task.finally(()=>{if(opening===task) opening=undefined;}).catch(()=>{});
+    }
+    return opening;
+  }
+  async function flush() {
+    if (syncing || !cloudAllowed() || !revisions.next()) return;
+    syncing = true;
+    try {
+      const cloud = await connect();
+      for (let revision = revisions.next(); revision && cloudAllowed() && services === cloud; revision = revisions.next()) {
+        await cloud.sync(revision);
+        revisions.synced(revision.id);
+      }
+    } catch { /* Keep the local queue for the next write or reconnect. */ }
+    finally { syncing=false; }
+  }
+  const onOnline = () => { void flush(); };
+  globalThis.addEventListener?.('offline',suspend);
+  globalThis.addEventListener?.('online',onOnline);
+  function local(prompt:string,state:SceneState,start:number,speculative=false,label=labels.local,cloudAttempted=false): AIResult {
+    const patch = compileLocal(prompt,state,speculative);
+    return {patch,telemetry:{backend:'local',label,latencyMs:performance.now()-start,inputTokens:null,outputTokens:null,costUSD:cloudAttempted ? null : 0,offline:!online(),speculative}};
+  }
+  return {
+    async capabilities() {
+      const resident = await browserReady();
+      // A resident model is eligible for a request. Only completed inference establishes the displayed backend.
+      return {browser:browserProven && resident,firebase:configured,label:browserProven && resident ? labels.browser : configured ? 'Firebase configured' : labels.local,
+        detail: [configured ? 'Firebase AI Logic with App Check' : 'Deterministic scene compiler',resident ? 'Browser model reports ready' : 'No resident browser model',!online() && 'Offline'].filter(Boolean).join(' · ')};
+    },
+    async run(raw,state,requested,onPreview) {
+      cancel();
+      if (disposed) throw new Error('AI router closed.');
+      const prompt = raw.trim();
+      if (!prompt || prompt.length>4000) throw new Error('Enter a prompt of 1–4000 characters.');
+      if (!Object.hasOwn({prefer_on_device:1,only_on_device:1,only_in_cloud:1},requested)) throw new Error('Unknown routing mode.');
+      if (requested === 'only_on_device' && mode !== requested) suspend();
+      mode = requested;
+      const controller = new AbortController();
+      pending = controller;
+      const signal = controller.signal;
+      const start = performance.now();
+      const heavy = prompt.length >= threshold || /\b(rebuild|cathedral|mech|volumetric|multi.pass|procedural|raymarch\w*|complex|structural|architecture|articulated)\b/i.test(prompt);
+      if (requested === 'only_in_cloud' && !cloudAllowed()) throw new Error('Cloud unavailable. Check Firebase and App Check configuration or Airplane Mode.');
+      if (requested === 'prefer_on_device' && heavy && onPreview) onPreview(local(prompt,state,start,true));
+      const effective: RoutingMode = !online() || requested === 'only_on_device' ? 'only_on_device' : heavy && configured ? 'only_in_cloud' : requested;
+      const resident = effective === 'only_in_cloud' ? false : await browserReady();
+      signal.throwIfAborted();
+      let cloudAttempted = false;
+      try {
+        const input = modelPrompt(prompt,state);
+        if (!configured && !resident || effective==='only_on_device' && !resident) return local(prompt,state,start);
+        const result = await generatePatch(input,signal,async text=>{
+          if (!configured) return browserInfer(text,signal);
+          const sdk = await import('../firebase/inference');
+          const cloud = effective==='only_on_device' ? undefined : await connect();
+          signal.throwIfAborted();
+          if (cloud && !cloudAllowed()) throw new Error('Cloud connection cancelled.');
+          cloudAttempted ||= Boolean(cloud);
+          return sdk.infer(config,cloud?.app,effective,text,signal);
+        });
+        signal.throwIfAborted();
+        const output = result.output;
+        browserProven ||= output.backend==='browser' || output.backend==='firebase-device';
+        return {patch:result.patch,telemetry:{backend:output.backend,label:labels[output.backend],latencyMs:performance.now()-start,inputTokens:output.inputTokens,outputTokens:output.outputTokens,costUSD:result.cloudUsed || output.backend==='firebase-cloud' ? null : 0,offline:!online(),speculative:false}};
+      } catch (error) {
+        signal.throwIfAborted();
+        if (requested==='only_in_cloud') throw error;
+        return local(prompt,state,start,false,labels.local+' · model unavailable',cloudAttempted);
+      } finally { if(pending===controller) pending=undefined; }
+    },
+    setOffline(value) {
+      if (offline===value) return;
+      offline=value;
+      if (value) suspend(); else void flush();
+    },
+    cancel,
+    async persistRevision(state,prompt,telemetry) {
+      revisions.append(state,prompt,telemetry,configured);
+      void flush();
+    },
+    dispose() {
+      disposed=true;
+      suspend();
+      globalThis.removeEventListener?.('offline',suspend);
+      globalThis.removeEventListener?.('online',onOnline);
+    }
+  };
+}
