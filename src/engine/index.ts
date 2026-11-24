@@ -86,7 +86,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  s=now/1000;if(rotate)az+=Math.min(dt,65)*.00008;const dpr=Math.min(software?1:2,window.devicePixelRatio||1)*quality;
  resize(Math.round(canvas.clientWidth*dpr),Math.round(canvas.clientHeight*dpr));render();stats.cpuMs=performance.now()-start;stats.quality=quality>.95?'Studio':'Adaptive';schedule();}
  function compileShader(next:string):ShaderResult{if(next===source)return {ok:true,log:''};try{const nextProgram=program(gl,geoVert,surfaceFrag(next));gl.deleteProgram(shader.id);shader=nextProgram;source=next;state=withActiveShader(state,source);return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
- if(initial.shader){compileShader(initial.shader);state=withActiveShader(initial,source);}document.addEventListener('visibilitychange',visibility);schedule();
+ if(initial.shader!==null){compileShader(initial.shader);state=withActiveShader(initial,source);}document.addEventListener('visibilitychange',visibility);schedule();
  return {
  setState(next){const changed=next.scene!==state.scene;if(changed||(next.structures!==state.structures&&JSON.stringify(next.structures)!==JSON.stringify(state.structures))){const nr=sceneResource(gl,makeScene(next),next.scene==='torii');if(selection?.resource===res)selection=null;releaseScene(gl,res);res=nr;}
  if(changed){cam=cameras[next.scene];az=cam[0];el=cam[1];dist=cam[2];}compileShader(next.shader??defaultShader);state=withActiveShader(next,source);},
