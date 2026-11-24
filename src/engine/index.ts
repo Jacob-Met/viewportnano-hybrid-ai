@@ -4,22 +4,23 @@ import {updateVisible} from './visibility';
 import {pick} from './picking';
 import {viewProjection,type Part} from './geometry';
 import {makeScene,cameras} from './scenes';
-import {defaultShader,geoVert,maskVert,maskFrag,shadowVert,shadowFrag,fullVert,atmosphereFrag,skyFrag,surfaceFrag,blurFrag,toneFrag} from './shaders';
+import {defaultShader,geoVert,maskVert,maskFrag,shadowVert,shadowFrag,fullVert,atmosphereFrag,skyFrag,surfaceFrag,mayReadMaterialTime,blurFrag,toneFrag} from './shaders';
 import {exportGLB,exportHTML} from './exports';
 import {program,target,release,sceneResource,releaseScene,updateSpecimenMaterials,type Res,type Target,type Program} from './gpu';
+type MaterialProgram=Program & {readsTime:boolean};
 type PausableEngine=Engine & {setPaused(value:boolean):void};
 const sceneIndex={torii:0,reactor:1,alpine:2,lab:3};
 function withActiveShader(state:SceneState,active:string):SceneState{
  return (state.shader??defaultShader)===active?state:{...state,shader:active===defaultShader?null:active};
 }
 function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:SceneState,restored?:OrbitSnapshot):PausableEngine & {captureOrbit():OrbitSnapshot}{
- let state=initial,res=sceneResource(gl,makeScene(state),state.scene==='torii'),previous:SceneState|null=null,before:Res|null=null,beforeProgram:Program|null=null;
+ let state=initial,res=sceneResource(gl,makeScene(state),state.scene==='torii'),previous:SceneState|null=null,before:Res|null=null,beforeProgram:MaterialProgram|null=null;
  let selection:{part:Part;resource:Res;group:Res['groups'][number]}|null=null,showOutline=false;
  const mask=program(gl,maskVert,maskFrag);
  function materialProgram(src:string){
   // Keep private scene animation separate from the public authored clock, including legacy GLSL names.
   let clock='viewportNanoSceneTime';while(src.includes(clock))clock+='_';
-  const p=program(gl,geoVert,surfaceFrag(src,clock));p.u.sceneClock=p.u[clock];return p;
+  const p=program(gl,geoVert,surfaceFrag(src,clock));p.u.sceneClock=p.u[clock];return {...p,readsTime:mayReadMaterialTime(src)};
  }
  let source=defaultShader,shader=materialProgram(source);
  const sun=program(gl,shadowVert,shadowFrag),sky=program(gl,fullVert,skyFrag),blur=program(gl,fullVert,blurFrag),tone=program(gl,fullVert,toneFrag);
@@ -78,13 +79,13 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,r.env.f);gl.viewport(0,0,r.env.w,r.env.h);
  full(atmosphere);gl.uniform1i(atmosphere.u.scene,sceneIndex[st.scene]);gl.uniform1f(atmosphere.u.warmth,r.warmth);triangle();
  if(st.scene==='lab'){texture(4,r.env.t);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}}
- function prepareReflection(st:SceneState,r:Res,p:Program){
+ function prepareReflection(st:SceneState,r:Res,p:MaterialProgram){
   const q=st.params;if(st.scene!=='torii'||q.wetness<.005)return;
   const cache=r.reflection,w=Math.max(1,base!.w>>1),h=Math.max(1,base!.h>>1);
   if(cache.target?.w!==w||cache.target.h!==h){
    if(cache.target)release(gl,cache.target);cache.target=target(gl,w,h,true);cache.program=null;
   }
-  if((p.u.time==null||cache.materialTime===s)&&cache.program===p.id&&cache.az===az&&cache.el===el&&cache.dist===dist&&cache.wire===wire&&
+  if((!p.readsTime||cache.materialTime===s)&&cache.program===p.id&&cache.az===az&&cache.el===el&&cache.dist===dist&&cache.wire===wire&&
    cache.roughness===q.roughness&&cache.metalness===q.metalness&&cache.wetness===q.wetness&&cache.warmth===q.lightWarmth&&cache.fog===q.fog)return;
   paint(st,r,p,0,w,true);cache.materialTime=s;cache.program=p.id;cache.az=az;cache.el=el;cache.dist=dist;cache.wire=wire;
   cache.roughness=q.roughness;cache.metalness=q.metalness;cache.wetness=q.wetness;cache.warmth=q.lightWarmth;cache.fog=q.fog;
