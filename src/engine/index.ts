@@ -29,7 +29,8 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(reflected)release(gl,reflected);reflected=target(gl,Math.max(1,w>>1),Math.max(1,h>>1),true);refState=null;canvas.width=w;canvas.height=h;base=target(gl,w,h,true);half=target(gl,Math.max(1,w>>1),Math.max(1,h>>1),false);quarter=target(gl,Math.max(1,w>>2),Math.max(1,h>>2),false);up=target(gl,half.w,half.h,false);stats.width=w;stats.height=h;}
  function texture(unit:number,t:WebGLTexture){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);}
  function draw(r:Res,lines:boolean){for(let i=0;i<r.groups.length;i++){const g=r.groups[i];gl.bindVertexArray(g.vao);
- if(lines)gl.drawElementsInstanced(gl.LINES,g.count*2,gl.UNSIGNED_SHORT,0,g.instances);else gl.drawArraysInstanced(gl.TRIANGLES,0,g.count,g.instances);stats.drawCalls++;if(!lines)stats.triangles+=g.count/3*g.instances;}}
+ if(g.wired!==lines){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,lines?g.wire:g.fill);g.wired=lines;}
+ gl.drawElementsInstanced(lines?gl.LINES:gl.TRIANGLES,lines?g.count*2:g.count,gl.UNSIGNED_SHORT,0,g.instances);stats.drawCalls++;if(!lines)stats.triangles+=g.count/3*g.instances;}}
  function shadow(r:Res){if(!r.dirty)return;r.dirty=false;gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,r.f);gl.viewport(0,0,1024,1024);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(sun.id);gl.uniformMatrix4fv(sun.u.vp,false,lightVP);draw(r,false);}
  function full(p:Program){gl.useProgram(p.id);gl.bindVertexArray(quad);}
  function triangle(){gl.drawArrays(gl.TRIANGLES,0,3);stats.drawCalls++;}
@@ -73,7 +74,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
   const aspect=canvas.width/canvas.height,distance=dist*(aspect<1?1+(1/aspect-1)*.56:1);
   return pick(selectedGeometry.parts,x,y,aspect,cameraAzimuth(selectedState,aspect),el,distance,cameras[selectedState.scene]);
  },
- setPaused(value){paused=value;if(paused)suspend();else schedule();},
+ setPaused(value){if(paused===value)return;paused=value;if(paused){suspend();if(!gl.isContextLost())gl.flush();}else schedule();},
  setWireframe(v){wire=v;refState=null;},setAutoRotate(v){rotate=v;},compileShader,getShader:()=>source,
  getMetrics(){if(!stats.glError)stats.glError=gl.getError();if(used){const sorted=freq.slice(0,used).sort();stats.p95FrameMs=sorted[Math.ceil(used*.95)-1];}return stats;},
  exportGLB:()=>exportGLB(state,res.parts),exportHTML:()=>exportHTML({...state,shader:source}),
