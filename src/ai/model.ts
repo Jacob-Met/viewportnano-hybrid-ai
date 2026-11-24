@@ -46,10 +46,11 @@ export async function browserReady(signal?:AbortSignal) {
 }
 export function modelPrompt(command: string, state: SceneState,target?:MaterialEdit) {
   if(target) {
-    const current={roughness:materialValue(state,target.id,'roughness'),metalness:materialValue(state,target.id,'metalness')};
+    const {id,...resolvedFactors}=target;
+    const current={roughness:materialValue(state,id,'roughness'),metalness:materialValue(state,id,'metalness')};
     return [
-      'Edit only the captured Lab specimen. Return JSON with summary (1–240 characters) and materials, an array containing exactly one edit with this id. Include exactly the requested factors; numbers are absolute values in [0,1], reset is null. No other fields or text.',
-      JSON.stringify({command,id:target.id,current,defaults:materialDefaults(target.id),requestedFactors:Object.keys(target).filter(k=>k!=='id')})
+      'Edit only the captured Lab specimen. Return JSON with summary (1–240 characters) and materials, an array containing exactly one edit with this id. Copy the resolvedFactors keys and values exactly. Numbers are absolute values in [0,1]; null resets a factor. No other fields or text.',
+      JSON.stringify({command,id,current,defaults:materialDefaults(id),resolvedFactors})
     ].join('\n');
   }
   return [
