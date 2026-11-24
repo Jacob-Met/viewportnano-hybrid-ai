@@ -1,0 +1,85 @@
+export const defaultShader='vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) {\n    return color;\n}';
+export const geoVert=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos; layout(location=1) in vec3 normal;
+layout(location=2) in mat4 model; layout(location=6) in vec4 tint; layout(location=7) in vec4 properties;
+uniform mat4 vp, lightVP; out vec3 world,norm; out vec4 lightPos; flat out vec4 paint,matProps;
+void main(){vec4 p=model*vec4(pos,1);world=p.xyz;
+norm=normalize(mat3(model[0].xyz/dot(model[0].xyz,model[0].xyz),model[1].xyz/dot(model[1].xyz,model[1].xyz),model[2].xyz/dot(model[2].xyz,model[2].xyz))*normal);
+lightPos=lightVP*p;paint=tint;matProps=properties;gl_Position=vp*p;}`;
+export const shadowVert=`#version 300 es
+layout(location=0) in vec3 pos;layout(location=2) in mat4 model;uniform mat4 vp;
+void main(){gl_Position=vp*model*vec4(pos,1);}`;
+export const shadowFrag=`#version 300 es
+precision mediump float;void main(){}`;
+const air=`
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+vec3 sky(vec3 d,int scene,float warmth){
+ float y=clamp(d.y,0.,1.);vec3 horizon=mix(vec3(.58,.66,.66),vec3(.95,.73,.52),warmth*.76);
+ vec3 upper=mix(vec3(.23,.35,.40),vec3(.36,.43,.43),warmth);
+ if(scene==1)return mix(vec3(.10,.13,.14),vec3(.035,.052,.06),smoothstep(-.1,.8,d.y));
+ if(scene==3)return mix(vec3(.61,.60,.53),vec3(.25,.32,.33),smoothstep(-.1,.9,d.y));
+ vec3 sun=normalize(vec3(-.53,.23,-1));float s=max(dot(d,sun),0.);
+ float cloud=noise(d.xz*4.+d.xy*vec2(2.,19.))*.68+noise(d.xz*13.+d.xy*vec2(5.,43.))*.32;
+ vec3 c=mix(horizon,upper,smoothstep(-.04,.80,y))*(.89+.18*cloud);
+ c+=vec3(.62,.36,.14)*pow(s,24.)+vec3(2.8,1.84,.82)*smoothstep(.9976,.9981,s);
+ return c;}`;
+export const fullVert=`#version 300 es
+out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,1.,1.);}`;
+export const skyFrag=`#version 300 es
+precision highp float;in vec2 uv;out vec4 fc;uniform vec3 eye,target;uniform float aspect,warmth;uniform int scene;`+air+`
+void main(){vec3 f=normalize(target-eye),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec2 p=uv*2.-1.;vec3 d=normalize(f+(r*p.x*aspect+u*p.y)/2.12);fc=vec4(sky(d,scene,warmth)*.25,1);}`;
+export function surfaceFrag(user:string){return `#version 300 es
+precision highp float;precision highp sampler2DShadow;
+in vec3 world,norm;in vec4 lightPos;flat in vec4 paint,matProps;
+uniform vec3 eye;uniform vec4 tuning;uniform vec3 climate;uniform float time;uniform int scene;
+uniform sampler2DShadow depthMap;out vec4 fc;
+`+air+'\n#line 1\n'+user+'\n#line 1000\n'+`
+float visibility(vec3 N,vec3 L){vec3 p=lightPos.xyz/lightPos.w*.5+.5; if(any(lessThan(p,vec3(0)))||any(greaterThan(p,vec3(1))))return 1.;
+ float bias=max(.00065,.0018*(1.-max(dot(N,L),0.)));vec2 px=vec2(1.55/1024.);float s=0.;
+ for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)-.5;s+=texture(depthMap,vec3(p.xy+k*px,p.z-bias));}return s*.25;}
+vec3 reflectedGate(vec3 p,vec3 d,vec3 skyColor){
+ if(abs(d.z)<.001)return skyColor;
+ for(int i=0;i<3;i++){float sc=1.-float(i)*.075;float t=(-float(i)*7.2-p.z)/d.z;if(t<0.)continue;vec2 h=(p.xy+t*d.xy-vec2(0,.08+float(i)*.13))/sc;
+ float col=1.-smoothstep(.31,.55,abs(abs(h.x)-(3.45-.04*h.y)));col*=smoothstep(.2,.6,h.y)*(1.-smoothstep(6.1,6.5,h.y));
+ float beam=(1.-smoothstep(.13,.30,abs(h.y-4.98)))*(1.-smoothstep(4.1,4.5,abs(h.x)));
+ float top=(1.-smoothstep(.22,.49,abs(h.y-6.58-.4*pow(abs(h.x)/5.,3.))))*(1.-smoothstep(4.8,5.2,abs(h.x)));
+ skyColor=mix(skyColor,vec3(.23,.067,.032),max(col,beam)*.84);skyColor=mix(skyColor,vec3(.085,.105,.10),top*.89);
+ }return skyColor;}
+void main(){
+ vec3 N=normalize(norm),V=normalize(eye-world);if(dot(N,V)<0.)N=-N;
+ vec3 L=normalize(vec3(-.51,.86,.43)),H=normalize(L+V);
+ float kind=matProps.x,wet=tuning.z,grain=noise(world.xz*2.4+world.xy*.35),fine=noise(world.xz*15.+world.xy*13.);
+ vec3 base=pow(max(paint.rgb,vec3(.003)),vec3(1.75));
+ base*=.93+.14*grain;
+ if(kind>.5&&kind<1.5){base*=.77+.37*grain+.16*fine;N=normalize(N+vec3(fine-.5,.0,grain-.5)*.13);}
+ float water=(kind>1.5&&kind<2.5)?wet*smoothstep(.03,.75,grain)*smoothstep(.6,.96,N.y):0.;
+ float r=clamp(matProps.z+tuning.x-.48-water*.46,.055,.98),metal=clamp(matProps.w+tuning.y-.32,0.,1.);
+ if(kind>2.5){float bands=.5+.5*sin(world.y*20.+sin(world.x*5.+time)*2.);base*=.64+.7*bands;}
+ base=max(vec3(0.),shadeMaterial(base,N,world,time));float nv=max(.001,dot(N,V)),nl=max(0.,dot(N,L)),nh=max(.001,dot(N,H)),vh=max(.001,dot(V,H));
+ float a=r*r,a2=a*a,den=nh*nh*(a2-1.)+1.;float D=a2/(3.14159*den*den+.00002),k=(r+1.)*(r+1.)/8.;
+ vec3 f0=mix(vec3(.045),base,metal),F=f0+(1.-f0)*pow(1.-vh,5.);
+ float G=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));
+ vec3 sunColor=mix(vec3(.84,.93,1.),vec3(1.,.80,.56),climate.x);
+ float sh=visibility(N,L);vec3 rgb=(base*(1.-metal)+min(vec3(3.2),D*F*G/(4.*nv*nl+.001)))*nl*sh*sunColor*1.9;
+ rgb+=base*mix(vec3(.25,.23,.19),vec3(.83,.88,.85),N.y*.5+.5)*(.81-.19*metal);
+ vec3 R=reflect(-V,N);R.xz+=(vec2(grain,fine)-.5)*.045*water;vec3 env=sky(R,scene,climate.x);
+ if(scene==0 && water>.02)env=reflectedGate(world,R,env);
+ float fres=pow(1.-nv,3.);rgb=mix(rgb,env,clamp(water*(.14+.71*fres)+metal*(.08+.4*fres),0.,.94));
+ rgb+=sunColor*pow(1.-nv,4.)*.095*(.3+nl)+base*matProps.y*(1.+.022*sin(time*5.));
+ if(scene==0||scene==1){vec3 lampPos=scene==0?vec3(2.85,1.57,5.6):vec3(0,3.6,0);vec3 to=lampPos-world;rgb+=vec3(1.,.39,.09)*base*(1.4+.07*sin(time*6.))*max(dot(N,normalize(to)),0.)/(.7+dot(to,to)*.22);}
+ float dist=length(eye-world),fog=1.-exp(-pow(dist*(.0019+climate.y*.015),1.31));
+ rgb=mix(rgb,sky(normalize(world-eye),scene,climate.x),clamp(fog,0.,.94));
+ fc=vec4(rgb*.25,1);}`;}
+export const blurFrag=`#version 300 es
+precision highp float;in vec2 uv;out vec4 fc;uniform sampler2D source;uniform vec2 stepSize;uniform int first;
+void main(){vec3 c=texture(source,uv).rgb*4.;
+c+=texture(source,uv+stepSize).rgb+texture(source,uv-stepSize).rgb+texture(source,uv+vec2(stepSize.x,-stepSize.y)).rgb+texture(source,uv+vec2(-stepSize.x,stepSize.y)).rgb;c*=.125;
+if(first==1)c*=smoothstep(.17,.42,max(c.r,max(c.g,c.b)));fc=vec4(c,1);}`;
+export const toneFrag=`#version 300 es
+precision highp float;in vec2 uv;out vec4 fc;uniform sampler2D source,glow;uniform vec2 grade;
+void main(){vec3 x=(texture(source,uv).rgb+texture(glow,uv).rgb*grade.y*.68)*4.*grade.x;
+x=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);
+float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+fc=vec4(pow(x,vec3(1./2.2))*(1.-.055*dot(uv-.5,uv-.5))+grain/255.,1);}`;
