@@ -38,6 +38,8 @@ The provided rules restrict `users/{uid}/...` to that authenticated user. There 
 
 Select Cloud and apply a structural prompt. Confirm **Firebase AI · cloud**, `InferenceSource.IN_CLOUD`, valid App Check, and the authenticated user's Firestore revision. Test access isolation with another user. Switch to Airplane Mode during an outstanding request, then restore connectivity and check queued synchronization. Cloud-only mode must refuse an offline request.
 
+Reload with Airplane Mode enabled and confirm the badge and device-only route remain selected. Stored routing is applied before pending revisions can synchronize; leaving Airplane Mode restores Auto, which can replay the queue. Choosing the device-only route while online also suspends cloud synchronization.
+
 For device inference, use a compatible browser with an already resident LanguageModel. Check the returned inference source and measured latency. No model download starts automatically. Adapter fixtures do not prove a particular Nano version or real hardware latency.
 
 If the app remains local, rebuild and check configuration completeness. App Check failures usually require verifying the Enterprise key, domain or debug-token registration. Cloud failures require checking AI Logic, the model ID, quota, and project billing. Do not record live success until these checks pass.

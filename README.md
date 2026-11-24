@@ -10,6 +10,8 @@ This revision adds exact mesh selection with a depth-tested outline, two-finger 
 
 Material Lab now uses a darker studio environment with shaped highlights so surface differences remain legible. Parameter rails scrub relative to their starting value, support fine adjustment, and keep each drag in one undo step. The shader editor compiles from the keyboard and selects reported error lines. HTML exports retain the current orbit and zoom; GLB exports include a standard perspective camera with the chosen framing.
 
+Airplane Mode and the selected inference route survive reloads. The transport gate is restored before any queued cloud synchronization starts. Repeated device edits reuse a Firebase model within the owning router's lifetime; a canceled native operation cannot start overlapping work while it is still finishing.
+
 ## Run
 
 ```sh
