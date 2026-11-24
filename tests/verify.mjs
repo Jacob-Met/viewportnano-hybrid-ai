@@ -277,6 +277,33 @@ try {
       quantizedColors: colors,
     });
   }
+  // The central silver sphere is sample 3 in the lab's default camera.
+  const stage = page.locator('canvas.stage');
+  const box = await stage.boundingBox();
+  await stage.click({ position: { x: box.width * 0.495, y: box.height * 0.382 } });
+  const selected = await page.locator('.selection').textContent();
+  assert.match(
+    selected,
+    /BRDF sample 3/,
+    'Click on the visible silver sphere selected a different object'
+  );
+  await page.keyboard.press('w');
+  assert.equal(await page.locator('[data-act="wire"]').getAttribute('aria-pressed'), 'true');
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  );
+  assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getMetrics().glError), 0);
+  await page.keyboard.press('w');
+  await page.keyboard.press('2');
+  assert.equal((await getState(page)).scene, 'reactor');
+  assert.equal(
+    await page.locator('.selection').evaluate((el) => el.hidden),
+    true,
+    'Scene change kept a stale selection'
+  );
+  await page.keyboard.press('4');
+  assert.equal((await getState(page)).scene, 'lab');
+  report.viewportTools = { picked: selected, wireframe: true, selectionClearedOnSceneChange: true };
   await page.locator('[data-act="inspector"]').click();
   const rail = page.getByRole('slider', { name: 'Roughness' }),
     initial = Number(await rail.getAttribute('aria-valuenow'));
