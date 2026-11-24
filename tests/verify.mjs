@@ -43,13 +43,17 @@ async function sample(page) {
     const extension=gl.getExtension('WEBGL_debug_renderer_info');
     const renderer=extension?gl.getParameter(extension.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
     const stage=canvas.getBoundingClientRect();
+    const overlayArea=['.topbar','footer','.scenes','.viewtools','.command form'].reduce((sum,selector)=>{
+      const rect=document.querySelector(selector).getBoundingClientRect();
+      return sum+rect.width*rect.height;
+    },0);
     return {renderer,glError:gl.getError(),samples:intervals.length,rafFPS:+(intervals.length/seconds).toFixed(2),
       rafP95Ms:+intervals[Math.ceil(intervals.length*.95)-1].toFixed(2),metrics:window.__VIEWPORTNANO__.getMetrics(),
-      canvasCoverage:stage.width*stage.height/(innerWidth*innerHeight),horizontalOverflow:document.documentElement.scrollWidth>innerWidth};
+      canvasCoverage:stage.width*stage.height/(innerWidth*innerHeight),visibleViewportFraction:1-overlayArea/(innerWidth*innerHeight),horizontalOverflow:document.documentElement.scrollWidth>innerWidth};
   });
 }
 async function picture(page,name) {
-  const data=await page.screenshot({path:join(media,name),animations:'disabled'});
+  const data=await page.screenshot({...(name?{path:join(media,name)}:{}),animations:'disabled'});
   const palette=await page.evaluate(async b64=>{
     const img=new Image();img.src='data:image/png;base64,'+b64;await img.decode();
     const canvas=document.createElement('canvas');canvas.width=72;canvas.height=48;
@@ -65,7 +69,7 @@ async function picture(page,name) {
 }
 async function getState(page) {return page.evaluate(()=>window.__VIEWPORTNANO__.getState());}
 function validateMeasurement(m) {
-  assert.equal(m.glError,0);assert.ok(m.canvasCoverage>=.85);assert.equal(m.horizontalOverflow,false);
+  assert.equal(m.glError,0);assert.ok(m.canvasCoverage>=.85);assert.ok(m.visibleViewportFraction>=.85,'Opaque controls cover more than 15% of the stage');assert.equal(m.horizontalOverflow,false);
   assert.ok(m.rafFPS>0);assert.ok(m.metrics.drawCalls>0);assert.ok(m.metrics.triangles>0);
 }
 async function saveExport(page,ext) {
@@ -95,7 +99,13 @@ try {
     await page.locator('[data-scene="'+id+'"]').click();
     await page.waitForFunction(id=>window.__VIEWPORTNANO__.getState().scene===id,id);
     const m=await page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return window.__VIEWPORTNANO__.getMetrics();});
-    assert.ok(m.drawCalls>0 && m.triangles>0);report.scenes.push({scene:id,drawCalls:m.drawCalls,triangles:m.triangles});
+    assert.ok(m.drawCalls>0 && m.triangles>0);
+    let colors=primary.quantizedColors;
+    if(id!=='torii'){
+      await page.locator('.message').waitFor({state:'hidden',timeout:15000});
+      colors=await picture(page,id+'-1920x1080.png');
+    }
+    report.scenes.push({scene:id,drawCalls:m.drawCalls,triangles:m.triangles,quantizedColors:colors});
   }
   await page.locator('[data-act="inspector"]').click();
   const rail=page.getByRole('slider',{name:'Roughness'}), initial=Number(await rail.getAttribute('aria-valuenow'));
@@ -145,7 +155,7 @@ try {
   await standalone.waitForFunction(()=>document.querySelector('canvas')?.width>0);
   await standalone.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   assert.equal(await standalone.evaluate(()=>!!document.querySelector('canvas').getContext('webgl2')),true);
-  report.exports.html={bytes:html.length,offline:true};
+  report.exports.html={bytes:html.length,offline:true,quantizedColors:await picture(standalone)};
   await desktop.close();
   const mobile=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   const phone=await mobile.newPage();await boot(phone);const small=await sample(phone);validateMeasurement(small);report.devices.mobile=small;

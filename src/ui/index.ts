@@ -35,7 +35,7 @@ export function createUI(root:HTMLElement, actions:UIActions):UIView {
     </aside>
     <aside class="exports" id="vn-export" hidden><h2>Export scene</h2>${[['glb','3D model','.glb'],['png','Studio image','.png'],['html','Standalone viewer','.html']].map(([f,label,ext])=>`<button type="button" data-export="${f}">${label}<b>${ext}</b></button>`).join('')}</aside>
     <section class="editor" hidden aria-label="GLSL editor"><div class="panelhead"><strong>GLSL editor</strong>${button('close','×')}</div><label class="sr" for="vn-code">Shader source</label><div class="source"><pre aria-hidden="true"></pre><textarea id="vn-code" spellcheck="false"></textarea></div><div class="compile"><output></output>${button('compile','Compile shader')}</div></section>
-    <div class="command"><output class="message" role="status" hidden></output><form><span class="prompt-icon" aria-hidden="true">›</span><input aria-label="Scene prompt" placeholder="Describe a scene edit…" maxlength="2000" autocomplete="off"><button type="submit" aria-label="Apply scene prompt">Apply <b>↵</b></button></form></div>
+    <div class="command"><output class="message" role="status" hidden></output><form><span class="prompt-icon" aria-hidden="true">›</span><input aria-label="Scene prompt" placeholder="Try ‘warmer light and wetter stone’" maxlength="2000" autocomplete="off"><button type="submit" aria-label="Apply scene prompt">Apply <b>↵</b></button></form></div>
     <footer><span class="backend"><i></i><b>Initializing</b></span><span class="metric"></span><span class="revision">REV 000</span></footer>`;
   const $ = <T extends HTMLElement=HTMLElement>(s:string) => root.querySelector<T>(s)!;
   const canvas = $<HTMLCanvasElement>('.stage');
