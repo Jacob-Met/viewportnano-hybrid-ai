@@ -60,8 +60,8 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  function triangle(){gl.drawArrays(gl.TRIANGLES,0,3);stats.drawCalls++;}
  let lastState:SceneState|null=null,lastProgram:Program|null=null,lastAz=NaN,lastEl=NaN,lastDist=NaN,lastAspect=NaN,lastMirror=false;
  function cameraAzimuth(st:SceneState,aspect:number){return az+portraitYaw(st.scene,aspect);}
- function paint(st:SceneState,r:Res,p:Program,clip:number,mirror=false){
- const b=mirror?r.reflection.target!:base!,w=b.w,h=b.h;gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,w,h);if(clip>=0){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,Math.round(w*clip),h);}else gl.disable(gl.SCISSOR_TEST);
+ function paint(st:SceneState,r:Res,p:Program,left:number,right:number,mirror=false){
+ const b=mirror?r.reflection.target!:base!,w=b.w,h=b.h;gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,w,h);if(left>0||right<w){gl.enable(gl.SCISSOR_TEST);gl.scissor(left,0,right-left,h);}else gl.disable(gl.SCISSOR_TEST);
  gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);full(sky);texture(4,r.env.t);
  const a=w/h,changed=st!==lastState||p!==lastProgram||az!==lastAz||el!==lastEl||dist!==lastDist||a!==lastAspect||mirror!==lastMirror;
  if(changed){const c=cameras[st.scene],heading=cameraAzimuth(st,a),distance=dist*portraitDistance(a);eye[0]=c[3]+Math.sin(heading)*Math.cos(el)*distance;eye[1]=c[4]+Math.sin(el)*distance;eye[2]=c[5]+Math.cos(heading)*Math.cos(el)*distance;
@@ -81,14 +81,37 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
   }
   if(cache.program===p.id&&cache.az===az&&cache.el===el&&cache.dist===dist&&cache.wire===wire&&
    cache.roughness===q.roughness&&cache.metalness===q.metalness&&cache.wetness===q.wetness&&cache.warmth===q.lightWarmth&&cache.fog===q.fog)return;
-  paint(st,r,p,-1,true);cache.program=p.id;cache.az=az;cache.el=el;cache.dist=dist;cache.wire=wire;
+  paint(st,r,p,0,w,true);cache.program=p.id;cache.az=az;cache.el=el;cache.dist=dist;cache.wire=wire;
   cache.roughness=q.roughness;cache.metalness=q.metalness;cache.wetness=q.wetness;cache.warmth=q.lightWarmth;cache.fog=q.fog;
  }
- function render(compare=true){showOutline=compare&&selection!==null;stats.drawCalls=0;stats.triangles=0;shadow(res);prepareSky(state,res);if(compare&&before&&previous){shadow(before);prepareSky(previous,before);}prepareReflection(state,res,shader);paint(state,res,shader,-1);if(compare&&previous&&before){prepareReflection(previous,before,beforeProgram||shader);paint(previous,before,beforeProgram||shader,split);}
- gl.disable(gl.DEPTH_TEST);const b=base!,h=half!,q=quarter!,u=up!;full(blur);blurStep(b,h,1,1.4);blurStep(h,q,0,2.4);blurStep(q,u,0,1.6);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,b.w,b.h);full(tone);texture(0,b.t);texture(1,u.t);gl.uniform1i(tone.u.outline,showOutline?1:0);if(showOutline){gl.uniform2f(tone.u.edgeStep,1.05/Math.max(b.w,canvas.clientWidth*.75),1.05/Math.max(b.h,canvas.clientHeight*.75));
- const edge=Math.round(b.w*split)/b.w,halfPixel=.5/b.w;gl.uniform2f(tone.u.outlineRange,previous&&selection?.resource===res?edge+halfPixel:0,previous&&selection?.resource===before?edge-halfPixel:1);}gl.uniform2f(tone.u.grade,state.params.exposure,state.params.bloom);triangle();
- if(compare&&previous){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,Math.round(b.w*split),b.h);gl.uniform2f(tone.u.grade,previous.params.exposure,previous.params.bloom);triangle();gl.disable(gl.SCISSOR_TEST);}}
+ function render(compare=true){
+  showOutline=compare&&selection!==null;stats.drawCalls=0;stats.triangles=0;
+  const b=base!,w=b.w,h=b.h,cut=compare&&previous&&before?Math.round(w*split):0;
+  // Warm both reflection caches at the same scene time, even for a collapsed comparison pane.
+  shadow(res);prepareSky(state,res);prepareReflection(state,res,shader);
+  if(cut<w)paint(state,res,shader,cut,w);
+  if(compare&&previous&&before){
+   const p=beforeProgram||shader;shadow(before);prepareSky(previous,before);prepareReflection(previous,before,p);
+   if(cut>0)paint(previous,before,p,0,cut);
+  }
+  gl.disable(gl.DEPTH_TEST);
+  const down=half!,small=quarter!,glow=up!;
+  // Bloom samples the combined HDR image across the divider.
+  full(blur);blurStep(b,down,1,1.4);blurStep(down,small,0,2.4);blurStep(small,glow,0,1.6);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);full(tone);texture(0,b.t);texture(1,glow.t);
+  gl.uniform1i(tone.u.outline,showOutline?1:0);if(showOutline){
+   gl.uniform2f(tone.u.edgeStep,1.05/Math.max(w,canvas.clientWidth*.75),1.05/Math.max(h,canvas.clientHeight*.75));
+   const halfPixel=.5/w;gl.uniform2f(tone.u.outlineRange,previous&&selection?.resource===res?cut/w+halfPixel:0,previous&&selection?.resource===before?cut/w-halfPixel:1);
+  }
+  if(cut<w){
+   if(cut>0){gl.enable(gl.SCISSOR_TEST);gl.scissor(cut,0,w-cut,h);}
+   gl.uniform2f(tone.u.grade,state.params.exposure,state.params.bloom);triangle();
+  }
+  if(cut>0&&previous){
+   gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,cut,h);gl.uniform2f(tone.u.grade,previous.params.exposure,previous.params.bloom);triangle();
+  }
+  gl.disable(gl.SCISSOR_TEST);
+ }
  function schedule(){if(running&&!paused&&!document.hidden&&!gl.isContextLost()&&!frame)frame=requestAnimationFrame(tick);}
  function suspend(){if(frame)cancelAnimationFrame(frame);frame=0;prevTime=0;}
  function visibility(){if(document.hidden)suspend();else schedule();}
@@ -109,7 +132,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(prev){before=sceneResource(gl,makeScene(prev),prev.scene==='torii');try{beforeProgram=program(gl,geoVert,surfaceFrag(prev.shader||defaultShader));}catch{beforeProgram=null;}}},
  orbit(dx,dy){az-=dx*.005;el=Math.max(-.10,Math.min(1.24,el+dy*.004));},zoom(delta){dist=Math.max(5.8,Math.min(68,dist*Math.exp(Math.max(-600,Math.min(600,delta))*.001)));},
  select(x,y){
-  const onPrevious=previous!==null&&before!==null&&x<split;
+  const onPrevious=previous!==null&&before!==null&&x*canvas.width<Math.round(canvas.width*split);
   const selectedState=onPrevious?previous!:state,selectedGeometry=onPrevious?before!:res;
   const aspect=canvas.width/canvas.height,distance=dist*portraitDistance(aspect);
   const part=pick(selectedGeometry.parts,x,y,aspect,cameraAzimuth(selectedState,aspect),el,distance,cameras[selectedState.scene]);
