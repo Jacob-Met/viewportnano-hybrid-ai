@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -263,6 +263,11 @@ async function saveExport(page, ext) {
   const file = join(temp, 'scene.' + ext);
   assert.ok(result.suggestedFilename().endsWith('.' + ext));
   await result.saveAs(file);
+  if (process.env.VIEWPORTNANO_EXPORT_DIR) {
+    await mkdir(process.env.VIEWPORTNANO_EXPORT_DIR, { recursive: true });
+    await copyFile(file, join(process.env.VIEWPORTNANO_EXPORT_DIR, 'scene.' + ext));
+  }
+  console.log('Downloaded', ext);
   return { file, buffer: await readFile(file) };
 }
 try {
@@ -298,9 +303,11 @@ try {
   });
   const page = await desktop.newPage();
   await boot(page);
+  console.log('WebGL2 ready', buildMeta.version, 'sampling desktop RAF');
   const primary = await sample(page);
   validateMeasurement(primary);
   report.devices.desktop = primary;
+  console.log('Desktop cold RAF', primary.rafFPS, 'settling');
   report.steadyState = { desktop: await sampleSteady(page) };
   console.log('Desktop steady sample', JSON.stringify(report.steadyState.desktop));
   await page.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
@@ -436,6 +443,7 @@ try {
   };
   await page.keyboard.press('Escape');
   report.specimen = await verifySpecimenEditor(page, picture);
+  console.log('Selected specimen authoring, comparison and snapshot verified');
   await page.locator('[data-act="offline"]').click();
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.offline()), true);
   const before = await getState(page);
@@ -798,6 +806,7 @@ try {
   const small = await sample(phone);
   validateMeasurement(small);
   report.devices.mobile = small;
+  console.log('Mobile cold RAF', small.rafFPS, 'settling');
   report.steadyState.mobile = await sampleSteady(phone);
   if (/swiftshader|llvmpipe|software/i.test(small.renderer)) {
     const steady = report.steadyState.mobile;
