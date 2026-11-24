@@ -2,9 +2,14 @@ export type SceneId = 'torii' | 'reactor' | 'alpine' | 'lab';
 export type RoutingMode = 'prefer_on_device' | 'only_on_device' | 'only_in_cloud';
 export interface SceneParams { exposure: number; roughness: number; metalness: number; wetness: number; lightWarmth: number; fog: number; bloom: number; }
 export type ParamKey = keyof SceneParams;
+export type MaterialId = `lab.v1/specimen/${1 | 2 | 3 | 4 | 5}`;
+export type MaterialKey = 'roughness' | 'metalness';
+export interface MaterialOverride { id: MaterialId; roughness?: number; metalness?: number; }
+export interface MaterialEdit { id: MaterialId; roughness?: number | null; metalness?: number | null; }
+export interface EditSelection { id: MaterialId | null; side: 'before' | 'after'; }
 export interface StructurePart { shape: 'box' | 'cylinder' | 'sphere' | 'torus'; position: [number,number,number]; rotation: [number,number,number]; scale: [number,number,number]; color: [number,number,number]; roughness?: number; metalness?: number; }
-export interface SceneState { scene: SceneId; params: SceneParams; shader: string | null; structures?: StructurePart[]; }
-export interface ScenePatch { scene?: SceneId; params?: Partial<SceneParams>; shader?: string; structures?: StructurePart[]; summary: string; }
+export interface SceneState { scene: SceneId; params: SceneParams; shader: string | null; structures?: StructurePart[]; materialOverrides?: MaterialOverride[]; }
+export interface ScenePatch { scene?: SceneId; params?: Partial<SceneParams>; shader?: string; structures?: StructurePart[]; materials?: MaterialEdit[]; summary: string; }
 export interface ShaderResult { ok: boolean; log: string; line?: number; }
 export interface EngineMetrics { fps: number; frameMs: number; p95FrameMs: number; cpuMs: number; drawCalls: number; triangles: number; renderer: string; width: number; height: number; quality: string; }
 export interface Engine {
@@ -14,6 +19,8 @@ export interface Engine {
  orbit(dx: number, dy: number): void;
  zoom(delta: number): void;
  select(x: number, y: number): string | null;
+ getSelectedMaterial?(): MaterialId | null;
+ clearSelection?(): void;
  setWireframe(enabled: boolean): void;
  setAutoRotate(enabled: boolean): void;
  compileShader(source: string): ShaderResult;
@@ -30,7 +37,7 @@ export interface AICapabilities { browser: boolean; firebase: boolean; label: st
 export interface AIRouter {
  setMode?(mode: RoutingMode): void;
  capabilities(): Promise<AICapabilities>;
- run(prompt: string, state: SceneState, mode: RoutingMode, onPreview?: (result: AIResult) => void): Promise<AIResult>;
+ run(prompt: string, state: SceneState, mode: RoutingMode, onPreview?: (result: AIResult) => void, selection?: EditSelection): Promise<AIResult>;
  setOffline(offline: boolean): void;
  cancel(): void;
  persistRevision(state: SceneState, prompt: string, telemetry: AITelemetry): Promise<void>;
@@ -38,6 +45,8 @@ export interface AIRouter {
 }
 export interface UIActions {
  scene(id: SceneId): void; param(key: ParamKey, value: number, gesture?: number): void;
+ material?(id: MaterialId, key: MaterialKey, value: number, gesture?: number): void;
+ clearSelection?(): void;
  prompt(text: string): void; mode(value: RoutingMode): void;
  offline(value: boolean): void; compare(enabled: boolean): void; split(value: number): void;
  undo(): void; redo(): void; wireframe(enabled: boolean): void; autoRotate(enabled: boolean): void;
@@ -47,6 +56,7 @@ export interface UIActions {
 export interface UIView {
  canvas: HTMLCanvasElement;
  setRouting?(mode: RoutingMode, offline: boolean): void;
+ setMaterialTarget?(id: MaterialId | null): void;
  updateState(state: SceneState, revision: number): void;
  updateTelemetry(metrics: EngineMetrics, ai: AITelemetry | null): void;
  setCapabilities(value: AICapabilities): void;
