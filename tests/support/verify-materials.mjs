@@ -103,7 +103,8 @@ export async function verifySpecimenEditor(page, picture) {
   await page.getByRole('button', { name: 'Undo edit' }).click();
   assert.deepEqual((await state()).materialOverrides, [authoredSpecimen]);
   await page.locator('[data-act="compare"]').click();
-  await page.evaluate(() => window.__VIEWPORTNANO__.setComparison(true, 0.84));
+  const divider = page.getByRole('slider', { name: 'Before and after split' });
+  for (let i = 0; i < 5; i++) await divider.press('ArrowRight');
   await pickSpecimen(page);
   assert.match(await page.locator('.selection').textContent(), /BRDF sample 3/);
   assert.equal(
@@ -111,6 +112,7 @@ export async function verifySpecimenEditor(page, picture) {
     true,
     'Before pane entered the editable material scope'
   );
+  for (let i = 0; i < 5; i++) await divider.press('ArrowLeft');
   await page.locator('[data-act="compare"]').click();
   await pickSpecimen(page);
   await page.getByRole('button', { name: 'Scene controls' }).click();
