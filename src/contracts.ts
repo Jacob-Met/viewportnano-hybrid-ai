@@ -8,6 +8,7 @@ export interface ScenePatch { scene?: SceneId; params?: Partial<SceneParams>; sh
 export interface ShaderResult { ok: boolean; log: string; line?: number; }
 export interface EngineMetrics { fps: number; frameMs: number; p95FrameMs: number; cpuMs: number; drawCalls: number; triangles: number; renderer: string; width: number; height: number; quality: string; }
 export interface Engine {
+ setPaused?(paused: boolean): void;
  setState(state: SceneState): void;
  setComparison(before: SceneState | null, split: number): void;
  orbit(dx: number, dy: number): void;
