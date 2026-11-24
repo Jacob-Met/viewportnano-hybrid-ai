@@ -46,7 +46,7 @@ export function sceneResource(gl:GL,parts:Part[],reflective:boolean){
  gl.bindVertexArray(null);const f=gl.createFramebuffer()!,t=gl.createTexture()!;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1024,1024,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return {parts,groups,f,t,dirty:true,env:target(gl,384,384,false),warmth:NaN,
- reflection:{target:null as Target|null,vp:new Float32Array(16),program:null as WebGLProgram|null,az:NaN,el:NaN,dist:NaN,wire:false,
+ reflection:{target:null as Target|null,vp:new Float32Array(16),program:null as WebGLProgram|null,materialTime:NaN,az:NaN,el:NaN,dist:NaN,wire:false,
  roughness:NaN,metalness:NaN,wetness:NaN,warmth:NaN,fog:NaN},cullVP:new Float32Array(16),mirrorCullVP:new Float32Array(16),planes:new Float32Array(24)};}
 export type Res=ReturnType<typeof sceneResource>;
 export function updateSpecimenMaterials(gl:GL,resource:Res,state:SceneState){
