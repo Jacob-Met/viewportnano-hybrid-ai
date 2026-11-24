@@ -337,10 +337,30 @@ try {
     railRevision,
     'Stationary press created a revision'
   );
+  await page.mouse.move(startX + distance / 2, y);
+  await wait(500);
   await page.mouse.move(startX + distance, y, { steps: 4 });
   await page.mouse.up();
   const normalDelta = (await getState(page)).params.roughness - initial;
   assert.ok(normalDelta > 0.18 && normalDelta < 0.22);
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()),
+    railRevision + 1,
+    'A pause during the drag split its revision'
+  );
+  await page.mouse.move(startX, y);
+  await page.mouse.down();
+  await page.mouse.move(startX + distance / 2, y);
+  await page.mouse.up();
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()),
+    railRevision + 2,
+    'Second drag did not create a new revision'
+  );
+  await page.getByRole('button', { name: 'Undo edit' }).click();
+  assert.ok(Math.abs((await getState(page)).params.roughness - initial - normalDelta) < 0.001);
+  await page.getByRole('button', { name: 'Undo edit' }).click();
+  assert.equal((await getState(page)).params.roughness, initial);
   await rail.dblclick();
   assert.equal((await getState(page)).params.roughness, initial);
   await page.keyboard.down('Shift');
@@ -367,7 +387,14 @@ try {
   assert.ok(Math.abs((await getState(page)).params.roughness - initial - 0.01) < 0.00001);
   await rail.dblclick();
   assert.equal((await getState(page)).params.roughness, initial);
-  report.parameterRail = { pressKeptValue: true, normalDelta, fineDelta, keyboardFineStep: 0.001 };
+  report.parameterRail = {
+    pressKeptValue: true,
+    pausedDragSingleRevision: true,
+    separateDragsUndoIndependently: true,
+    normalDelta,
+    fineDelta,
+    keyboardFineStep: 0.001,
+  };
   await page.keyboard.press('Escape');
   await page.locator('[data-act="offline"]').click();
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.offline()), true);
