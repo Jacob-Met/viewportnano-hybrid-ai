@@ -4,9 +4,11 @@ An offline-ready 3D look development instrument. Orbit procedural scenes, scrub 
 
 ![ViewportNano shrine workspace](media/desktop-1920x1080.png)
 
-The v1.1.0 browser verification and measured limitations are recorded in [media/README.md](media/README.md).
+The v1.2.0 browser verification and measured limitations are recorded in [media/README.md](media/README.md).
 
 This revision adds exact mesh selection with a depth-tested outline, two-finger viewport zoom, reliable manual shader restoration, relative material instructions, and intent-aware hybrid routing. Cached comparison reflections and resident instance buffers reduce redundant rendering work. Software-rendered phone viewports retain a minimum 224-pixel short edge instead of sacrificing scene legibility to the FPS readout.
+
+Material Lab now uses a darker studio environment with shaped highlights so surface differences remain legible. Parameter rails scrub relative to their starting value, support fine adjustment, and keep each drag in one undo step. The shader editor compiles from the keyboard and selects reported error lines. HTML exports retain the current orbit and zoom; GLB exports include a standard perspective camera with the chosen framing.
 
 ## Run
 
@@ -36,6 +38,9 @@ For precise directions, try **“reduce fog and bloom by 20%”** or **“set ex
 | Ctrl or Cmd + Z / Shift + Z | Undo / redo |
 | Double-click a rail | Reset parameter |
 | Arrow keys on a rail | Fine adjustment |
+| Shift + drag / arrow key | Tenth-speed scrub / 0.001 step |
+| Ctrl or Cmd + Enter in GLSL | Compile the current draft |
+| F8 / Shift + F8 in GLSL | Next / previous reported error |
 | Escape | Close panel |
 
 ## Verify
