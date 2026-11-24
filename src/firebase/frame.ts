@@ -5,7 +5,7 @@ export function createCloudFrame(config:Record<string,string>,threshold:(value:n
   const frame=document.createElement('iframe');
   frame.hidden=true;
   frame.title='Firebase connection';
-  frame.srcdoc='<!doctype html><meta charset="utf-8"><script type="module" src="/runtime.js"></script>';
+  frame.src='/firebase-runtime.html';
   const channel=new MessageChannel();
   let resolveReady!:()=>void;
   let rejectReady!:(error:Error)=>void;
@@ -28,6 +28,7 @@ export function createCloudFrame(config:Record<string,string>,threshold:(value:n
     finally {
       frame.remove();
       channel.port1.close();
+      channel.port2.close();
       rejectReady(reason);
       for(const request of requests.values()) request.reject(reason);
       requests.clear();
@@ -54,18 +55,22 @@ export function createCloudFrame(config:Record<string,string>,threshold:(value:n
   document.body.append(frame);
 
   async function request(command:CloudCommand,signal?:AbortSignal) {
-    await ready;
     signal?.throwIfAborted();
     if(closed) throw new Error('Firebase connection closed.');
+    let sent=false;
     const abort=()=>{
-      if(!closed) channel.port1.postMessage({type:'cancel',id:command.id} satisfies CloudCommand);
+      if(sent && !closed) channel.port1.postMessage({type:'cancel',id:command.id} satisfies CloudCommand);
       requests.get(command.id)?.reject(new DOMException('Cancelled','AbortError'));
     };
     try {
       return await new Promise<ModelOutput|undefined>((resolve,reject)=>{
         requests.set(command.id,{resolve,reject});
         signal?.addEventListener('abort',abort,{once:true});
-        channel.port1.postMessage(command);
+        void ready.then(()=>{
+          if(closed || signal?.aborted) return;
+          channel.port1.postMessage(command);
+          sent=true;
+        }).catch(reject);
       });
     } finally {
       signal?.removeEventListener('abort',abort);
