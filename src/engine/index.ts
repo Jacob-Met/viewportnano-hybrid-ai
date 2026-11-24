@@ -1,4 +1,5 @@
 import type {Engine,EngineMetrics,SceneState,ShaderResult} from '../contracts';
+import {pick} from './picking';
 import {viewProjection} from './geometry';
 import {makeScene,cameras} from './scenes';
 import {defaultShader,geoVert,shadowVert,shadowFrag,fullVert,skyFrag,surfaceFrag,blurFrag,toneFrag} from './shaders';
@@ -30,11 +31,12 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  function full(p:Program){gl.useProgram(p.id);gl.bindVertexArray(quad);}
  function triangle(){gl.drawArrays(gl.TRIANGLES,0,3);stats.drawCalls++;}
  let lastState:SceneState|null=null,lastProgram:Program|null=null,lastAz=NaN,lastEl=NaN,lastDist=NaN,lastAspect=NaN,lastMirror=false;
+ function cameraAzimuth(st:SceneState,aspect:number){return az-(st.scene==='torii'&&aspect<1?.15*Math.min(1,(1-aspect)*2):0);}
  function paint(st:SceneState,r:Res,p:Program,clip:number,mirror=false){
  const b=mirror?reflected!:base!,w=b.w,h=b.h;gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,w,h);if(clip>=0){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,Math.round(w*clip),h);}else gl.disable(gl.SCISSOR_TEST);
  gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);full(sky);
  const a=w/h,changed=st!==lastState||p!==lastProgram||az!==lastAz||el!==lastEl||dist!==lastDist||a!==lastAspect||mirror!==lastMirror;
- if(changed){const c=cameras[st.scene],distance=dist*(a<1?1+(1/a-1)*.56:1);eye[0]=c[3]+Math.sin(az)*Math.cos(el)*distance;eye[1]=c[4]+Math.sin(el)*distance;eye[2]=c[5]+Math.cos(az)*Math.cos(el)*distance;
+ if(changed){const c=cameras[st.scene],heading=cameraAzimuth(st,a),distance=dist*(a<1?1+(1/a-1)*.56:1);eye[0]=c[3]+Math.sin(heading)*Math.cos(el)*distance;eye[1]=c[4]+Math.sin(el)*distance;eye[2]=c[5]+Math.cos(heading)*Math.cos(el)*distance;
  const ty=mirror?-c[4]:c[4];if(mirror)eye[1]=-eye[1];viewProjection(vp,eye,c[3],ty,c[5],a);if(mirror)reflectVP.set(vp);gl.uniform3fv(sky.u.eye,eye);gl.uniform3f(sky.u.target,c[3],ty,c[5]);gl.uniform1f(sky.u.aspect,a);gl.uniform1i(sky.u.scene,sceneIndex[st.scene]);gl.uniform1f(sky.u.warmth,st.params.lightWarmth);}triangle();
  gl.enable(gl.DEPTH_TEST);gl.useProgram(p.id);gl.uniform1f(p.u.time,s);if(changed){gl.uniformMatrix4fv(p.u.vp,false,vp);gl.uniformMatrix4fv(p.u.lightVP,false,lightVP);gl.uniform3fv(p.u.eye,eye);
  const q=st.params;gl.uniform4f(p.u.tuning,q.roughness,q.metalness,q.wetness,0);gl.uniform3f(p.u.climate,q.lightWarmth,q.fog,0);gl.uniform1i(p.u.scene,sceneIndex[st.scene]);gl.uniform1i(p.u.depthMap,2);gl.uniform1i(p.u.mirrorPass,mirror?1:0);gl.uniformMatrix4fv(p.u.reflectVP,false,reflectVP);gl.uniform1i(p.u.reflection,3);lastState=st;lastProgram=p;lastAz=az;lastEl=el;lastDist=dist;lastAspect=a;lastMirror=mirror;}texture(2,r.t);texture(3,mirror?quarter!.t:reflected!.t);draw(r,wire);gl.disable(gl.SCISSOR_TEST);}
@@ -59,9 +61,12 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  setComparison(prev,amount){split=Math.max(0,Math.min(1,amount));if(prev===previous)return;if(before){releaseScene(gl,before);before=null;}if(beforeProgram){gl.deleteProgram(beforeProgram.id);beforeProgram=null;}previous=prev;
  if(prev){before=sceneResource(gl,makeScene(prev));try{beforeProgram=program(gl,geoVert,surfaceFrag(prev.shader||defaultShader));}catch{beforeProgram=null;}}},
  orbit(dx,dy){az-=dx*.005;el=Math.max(-.10,Math.min(1.24,el+dy*.004));},zoom(delta){dist=Math.max(5.8,Math.min(68,dist*Math.exp(Math.max(-600,Math.min(600,delta))*.001)));},
- select(x,y){const nx=x*2-1,ny=1-y*2;let winner:string|null=null,best=Infinity;
- for(const p of res.parts){const m=p.mat,wx=m[12],wy=m[13],wz=m[14],w=vp[3]*wx+vp[7]*wy+vp[11]*wz+vp[15];if(w<=0||p.shape==='ridge'||Math.abs(m[0])>30)continue;
- const dx=((vp[0]*wx+vp[4]*wy+vp[8]*wz+vp[12])/w-nx)*canvas.width/canvas.height,dy=(vp[1]*wx+vp[5]*wy+vp[9]*wz+vp[13])/w-ny,d=Math.hypot(dx,dy),radius=Math.max(.045,Math.min(.28,Math.max(Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]))/w));if(d<radius&&d<best){best=d;winner=p.name;}}return winner;},
+ select(x,y){
+  const onPrevious=previous!==null&&before!==null&&x<split;
+  const selectedState=onPrevious?previous!:state,selectedGeometry=onPrevious?before!:res;
+  const aspect=canvas.width/canvas.height,distance=dist*(aspect<1?1+(1/aspect-1)*.56:1);
+  return pick(selectedGeometry.parts,x,y,aspect,cameraAzimuth(selectedState,aspect),el,distance,cameras[selectedState.scene]);
+ },
  setWireframe(v){wire=v;refState=null;},setAutoRotate(v){rotate=v;},compileShader,getShader:()=>source,
  getMetrics(){if(!stats.glError)stats.glError=gl.getError();if(used){const sorted=freq.slice(0,used).sort();stats.p95FrameMs=sorted[Math.ceil(used*.95)-1];}return stats;},
  exportGLB:()=>exportGLB(state,res.parts),exportHTML:()=>exportHTML({...state,shader:source}),

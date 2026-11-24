@@ -64,6 +64,14 @@ export function makeScene(state:SceneState):Part[]{
    if(i<3)for(let k=0;k<6;k++){const t=k/6,v=(k+1)/6;rod('Overhead feeder',[x,6.81-.66*Math.sin(t*Math.PI),z-t*9],[x,6.81-.66*Math.sin(v*Math.PI),z-v*9],.027,ink);}
   }
  }
+ // The approach opens into a broad apron near the portrait camera.
+ for(let row=1;row<=16;row++){
+  const z=12+row*1.34,spread=1.51+Math.min(row,10)*.053,bend=.014*Math.min(row,11)**2;
+  for(let col=-1;col<=1;col++){
+   const shade=.105+rnd()*.068;
+   add('Wet approach stones','box',col*spread+bend,.007,z,spread-.02,.22,1.32,[shade,shade*1.10,shade*1.08],2,0,0,(rnd()-.5)*.021);
+  }
+ }
  }else if(state.scene==='reactor'){
  add('Orbital hangar deck','box',0,-.42,0,85,.8,85,ink,2);
  for(let i=0;i<3;i++)add('Machined reactor plinth','cylinder',0,.2+i*.28,0,9.2-i*.44,.32,9.2-i*.44,i%2?ink:steel);
