@@ -248,10 +248,13 @@ function validateMeasurement(m) {
 }
 async function saveExport(page, ext) {
   await page.getByRole('button', { name: 'Export', exact: false }).first().click();
-  const download = page.waitForEvent('download', { timeout: 60000 });
-  await page.locator('[data-export="' + ext + '"]').click();
-  const result = await download,
-    file = join(temp, 'scene.' + ext);
+  // Rendering a full-size studio image can occupy the software GPU during click dispatch.
+  const timeout = ext === 'png' ? 180000 : 60000;
+  const [result] = await Promise.all([
+    page.waitForEvent('download', { timeout }),
+    page.locator('[data-export="' + ext + '"]').click({ timeout }),
+  ]);
+  const file = join(temp, 'scene.' + ext);
   assert.ok(result.suggestedFilename().endsWith('.' + ext));
   await result.saveAs(file);
   return { file, buffer: await readFile(file) };
