@@ -12,6 +12,7 @@ function boot() {
   let port:MessagePort|undefined;
   let services:CloudServices|undefined;
   function stop() {
+    if(disposed) return;
     disposed=true;
     modelLifetime.abort();
     stopTransport();
