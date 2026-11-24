@@ -22,7 +22,7 @@ export function requestedHolds(prompt:string) {
       structures ||= geometry.test(subject);
       source ||= shader.test(subject);
       if(/\b(?:lights?|lighting)\b/.test(subject)) for(const key of ['lightWarmth','exposure','bloom'] as const) params.add(key);
-      if(/\b(?:materials?|surface)\b/.test(subject)) for(const key of ['roughness','wetness','metalness'] as const) params.add(key);
+      if(/\b(?:materials?|surface|specimens?|samples?)\b/.test(subject) && !namedControls(subject).length) for(const key of ['roughness','wetness','metalness'] as const) params.add(key);
       if(/\b(?:all parameters|all controls)\b/.test(subject)) for(const key of ['lightWarmth','exposure','bloom','roughness','wetness','metalness','fog'] as const) params.add(key);
       // A material descriptor in “keep the fog shader” identifies the authored
       // program. It is not an instruction to freeze the independent fog rail.
@@ -39,6 +39,16 @@ export function respectHolds(patch:ScenePatch,holds:ReturnType<typeof requestedH
   if(patch.scene!==undefined) {if(holds.scene) removed=true;else result.scene=patch.scene;}
   if(patch.structures!==undefined) {if(holds.structures) removed=true;else result.structures=patch.structures;}
   if(patch.shader!==undefined) {if(holds.shader) removed=true;else result.shader=patch.shader;}
+  if(patch.materials) {
+    const materials=patch.materials.map(edit=>{
+      const kept={...edit};
+      for(const key of ['roughness','metalness'] as const) {
+        if(holds.params.has(key) && key in kept) {delete kept[key];removed=true;}
+      }
+      return kept;
+    }).filter(edit=>edit.roughness!==undefined || edit.metalness!==undefined);
+    if(materials.length) result.materials=materials;
+  }
   if(patch.params) {
     const params:ScenePatch['params']={};
     for(const key of Object.keys(patch.params) as ParamKey[]) {
@@ -48,6 +58,6 @@ export function respectHolds(patch:ScenePatch,holds:ReturnType<typeof requestedH
     if(Object.keys(params).length) result.params=params;
   }
   if(Object.keys(result).length===1) return null;
-  if(removed) result.summary=['Edited',...Object.keys(result.params??{}),result.scene&&'scene',result.structures&&'geometry',result.shader&&'shader'].filter(Boolean).join(' · ');
+  if(removed) result.summary=['Edited',...Object.keys(result.params??{}),result.scene&&'scene',result.structures&&'geometry',result.shader&&'shader',result.materials&&'specimen material'].filter(Boolean).join(' · ');
   return result;
 }

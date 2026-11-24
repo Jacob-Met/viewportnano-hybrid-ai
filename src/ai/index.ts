@@ -1,3 +1,5 @@
+import {enforceSelection,selectedEdit} from './selected';
+import {materialDefaults} from '../materials';
 import { requestedHolds, respectHolds } from './holds';
 import { needsRefinement } from './complexity';
 import type { AIRouter, AIResult, AITelemetry, RoutingMode, SceneState } from '../contracts';
@@ -95,18 +97,22 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
       return {browser:browserProven && resident,firebase:configured,label:browserProven && resident ? labels.browser : configured ? 'Firebase configured' : labels.local,
         detail: [configured ? 'Firebase AI Logic with App Check' : 'Deterministic scene compiler',resident ? 'Browser model reports ready' : 'No resident browser model',!online() && 'Offline'].filter(Boolean).join(' · ')};
     },
-    async run(raw,state,requested,onPreview) {
+    async run(raw,state,requested,onPreview,selection) {
       cancel();
       if (disposed) throw new Error('AI router closed.');
       const prompt = raw.trim();
       if (!prompt || prompt.length>4000) throw new Error('Enter a prompt of 1–4000 characters.');
       if (!Object.hasOwn({prefer_on_device:1,only_on_device:1,only_in_cloud:1},requested)) throw new Error('Unknown routing mode.');
+      const start=performance.now();
+      const target=selectedEdit(prompt,state,selection);
       setMode(requested);
+      if(target && requested!=='only_in_cloud') {
+        return local({summary:materialDefaults(target.id).label+' · '+Object.keys(target).filter(k=>k!=='id').join(', '),materials:[target]},start);
+      }
       const controller = new AbortController();
       pending = controller;
       const signal = controller.signal;
-      const start = performance.now();
-      const heavy = needsRefinement(prompt,threshold);
+      const heavy = !target && needsRefinement(prompt,threshold);
       if (requested === 'only_in_cloud' && !cloudAllowed()) throw new Error('Cloud unavailable. Check Firebase and App Check configuration or Airplane Mode.');
       const effective: RoutingMode = !online() || requested === 'only_on_device' ? 'only_on_device' : heavy && configured ? 'only_in_cloud' : requested;
       const resident = effective !== 'only_in_cloud' && !!languageModel() && await browserReady(signal);
@@ -118,7 +124,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
           const preview=compileLocal(prompt,state,true);
           if(preview) onPreview(local(preview,start,true));
         }
-        const input = modelPrompt(prompt,state);
+        const input = modelPrompt(prompt,state,target);
         const result = await generatePatch(input,signal,async text=>{
           if (!configured) return browserInfer(text,signal);
           if (effective==='only_on_device') {
@@ -131,7 +137,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
           if (!cloudAllowed()) throw new Error('Cloud connection cancelled.');
           cloudAttempted = true;
           return cloud.infer(effective,text,signal);
-        });
+        },patch=>enforceSelection(patch,target));
         signal.throwIfAborted();
         const output = result.output;
         browserProven ||= output.backend==='browser' || output.backend==='firebase-device';

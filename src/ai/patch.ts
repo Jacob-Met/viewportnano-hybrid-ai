@@ -1,3 +1,4 @@
+import {readMaterialEntries} from './selected';
 import { requestedHolds, respectHolds } from './holds';
 import { LIMITS, boundParam, editMaterial, namesRoughness } from './material';
 import { localShader, usableShader } from './shader';
@@ -12,7 +13,7 @@ const triple = (v: unknown, low: number, high: number) => Array.isArray(v) && v.
 const invalid = (): never => { throw new Error('The model returned an invalid scene edit.'); };
 export function validatePatch(value: unknown): ScenePatch {
   if (!record(value) || typeof value.summary !== 'string' || !value.summary.trim() || value.summary.length > 240) return invalid();
-  if (Object.keys(value).some(k => !['summary','scene','params','shader','structures'].includes(k))) return invalid();
+  if (Object.keys(value).some(k => !['summary','scene','params','shader','structures','materials'].includes(k))) return invalid();
   const patch: ScenePatch = {summary: value.summary.trim()};
   if ('scene' in value) {
     if (typeof value.scene!=='string' || !scenes.includes(value.scene)) return invalid();
@@ -41,6 +42,10 @@ export function validatePatch(value: unknown): ScenePatch {
       return p as unknown as StructurePart;
     });
   }
+  if ('materials' in value) {
+    if(patch.scene && patch.scene!=='lab') return invalid();
+    patch.materials=readMaterialEntries(value.materials,true);
+  }
   if (Object.keys(patch).length === 1) return invalid();
   return patch;
 }
@@ -64,7 +69,10 @@ export function readSavedScene(value: unknown): SceneState | null {
       ...('structures' in value ? {structures:value.structures} : {})
     });
     if (!patch.scene || !patch.params || Object.keys(patch.params).length !== Object.keys(LIMITS).length) return null;
+    const overrides='materialOverrides' in value ? readMaterialEntries(value.materialOverrides,false) : undefined;
+    if(overrides && patch.scene!=='lab') return null;
     return {
+      ...(overrides?.length ? {materialOverrides:overrides} : {}),
       scene:patch.scene, params:patch.params as SceneState['params'], shader,
       ...(patch.structures ? {structures:structuredClone(patch.structures)} : {})
     };
