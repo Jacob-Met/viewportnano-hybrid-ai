@@ -1,0 +1,120 @@
+// Run in a fresh Bun process so these adapters cannot affect other unit tests.
+import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { mock } from 'bun:test';
+import { validatePatch } from '../../src/ai/patch';
+
+const project = resolve(import.meta.dir, '../..');
+const store = new Map();
+const noop = () => {};
+globalThis.window = globalThis;
+globalThis.document = { getElementById: () => ({}) };
+globalThis.localStorage = {
+  getItem: (key) => store.get(key) ?? null,
+  setItem: (key, value) => store.set(key, value),
+};
+const telemetry = {
+  backend: 'local',
+  label: 'Local Hybrid Demo',
+  latencyMs: 1,
+  inputTokens: null,
+  outputTokens: null,
+  costUSD: 0,
+  offline: false,
+  speculative: true,
+};
+const defaultShader =
+  'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) { return color; }';
+let shader = defaultShader,
+  displayed,
+  comparison,
+  actions,
+  release;
+const engine = {
+  getShader: () => shader,
+  compileShader: (value) => {
+    shader = value;
+    return { ok: true, log: '' };
+  },
+  setState: (state) => {
+    shader = state.shader ?? defaultShader;
+  },
+  setComparison: (before) => {
+    comparison = before;
+  },
+  getMetrics: () => ({ quality: 'Studio', renderer: 'Test adapter', drawCalls: 1 }),
+  dispose: noop,
+};
+const view = {
+  canvas: {},
+  setShader: noop,
+  setStatus: noop,
+  setCapabilities: noop,
+  setSelection: noop,
+  updateTelemetry: noop,
+  dispose: noop,
+  updateState: (state) => {
+    displayed = structuredClone(state);
+  },
+};
+const reply = new Promise((resolve) => {
+  release = resolve;
+});
+const router = {
+  capabilities: async () => ({}),
+  setOffline: noop,
+  cancel: noop,
+  persistRevision: async () => {},
+  dispose: noop,
+  async run(_text, _state, _mode, onPreview) {
+    onPreview({ patch: { summary: 'Preview', params: { lightWarmth: 0.23 } }, telemetry });
+    await reply;
+    return { patch: { summary: 'Late result', params: { fog: 0.95 } }, telemetry };
+  },
+};
+mock.module(resolve(project, 'src/engine/index.ts'), () => ({ createEngine: () => engine }));
+mock.module(resolve(project, 'src/ai/index.ts'), () => ({
+  createAIRouter: () => router,
+  validatePatch,
+}));
+mock.module(resolve(project, 'src/ui/index.ts'), () => ({
+  createUI: (_root, handlers) => {
+    actions = handlers;
+    return view;
+  },
+}));
+
+await import('../../src/main.ts');
+const qa = globalThis.__VIEWPORTNANO__;
+const initial = qa.getState(),
+  revision = qa.currentRevision();
+const task = qa.runPrompt('complex blue glow');
+assert.equal(displayed.params.lightWarmth, 0.23, 'preview did not render through the view');
+actions.offline(true);
+release();
+await task;
+assert.deepEqual(qa.getState(), initial, 'a cancelled preview entered the canonical scene');
+assert.deepEqual(displayed, initial, 'the cancelled preview remained visible');
+assert.equal(qa.currentRevision(), revision);
+assert.equal(qa.getAI(), null, 'a cancelled preview replaced committed telemetry');
+
+actions.param('roughness', 0.65);
+const shaderRevision = defaultShader.replace('return color;', 'return color * 0.8;');
+actions.shader(shaderRevision);
+const compiled = qa.getState(),
+  compiledRevision = qa.currentRevision();
+actions.param('roughness', 0.7);
+assert.equal(
+  qa.currentRevision(),
+  compiledRevision + 1,
+  'new rail edit coalesced across shader commit'
+);
+actions.compare(true);
+assert.deepEqual(comparison, compiled, 'comparison does not reference the prior complete revision');
+actions.undo();
+assert.deepEqual(qa.getState(), compiled, 'undo discarded the previous shader revision');
+actions.redo();
+assert.equal(qa.getState().params.roughness, 0.7);
+assert.equal(qa.getState().shader, shaderRevision);
+assert.deepEqual(JSON.parse(store.get('viewportnano.scene.v1')), qa.getState());
+process.exit(0);
