@@ -151,6 +151,7 @@ async function getState(page) {
 }
 function validateMeasurement(m) {
   assert.equal(m.glError, 0);
+  assert.equal(m.metrics.glError, 0, 'Engine recorded a WebGL error during rendering');
   assert.ok(m.canvasCoverage >= 0.85);
   assert.ok(m.visibleViewportFraction >= 0.85, 'Opaque controls cover more than 15% of the stage');
   assert.equal(m.horizontalOverflow, false);
@@ -215,6 +216,7 @@ try {
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       return window.__VIEWPORTNANO__.getMetrics();
     });
+    assert.equal(m.glError, 0, 'Engine recorded a WebGL error in ' + id);
     assert.ok(m.drawCalls > 0 && m.triangles > 0);
     let colors = primary.quantizedColors;
     if (id !== 'torii') {
@@ -295,6 +297,11 @@ try {
   assert.equal(png.readUInt32BE(16), 1920);
   assert.equal(png.readUInt32BE(20), 1080);
   report.exports.png = { bytes: png.length, width: 1920, height: 1080 };
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.getMetrics().glError),
+    0,
+    'WebGL error while comparing, compiling or exporting'
+  );
   const { file, buffer: html } = await saveExport(page, 'html');
   assert.ok(html.toString().toLowerCase().includes('<canvas'));
   await page.evaluate(() => window.__VIEWPORTNANO__?.setPaused?.(true));
