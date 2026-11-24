@@ -7,21 +7,34 @@ import type { AITelemetry, Engine, ParamKey, RoutingMode, SceneId, ScenePatch, S
 
 const root = document.getElementById('app')!;
 const HISTORY_LIMIT = 48;
+const ROUTING_STORAGE_KEY = 'viewportnano.routing.v1';
 const clone = (state:SceneState):SceneState => structuredClone(state);
 let state:SceneState = {scene:'torii',params:{...DEFAULT_PARAMS},shader:null};
 let before:SceneState|null=null;
 const undoStack:SceneState[]=[];
 const redoStack:SceneState[]=[];
 let revision=1, comparing=false, split=0.5, mode:RoutingMode='prefer_on_device', offline=false;
+try {
+ const raw=localStorage.getItem(ROUTING_STORAGE_KEY);
+ if(raw&&raw.length<256){
+  const saved:unknown=JSON.parse(raw);
+  if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&'offline' in saved&&typeof saved.offline==='boolean'&&'mode' in saved&&(saved.mode==='prefer_on_device'||saved.mode==='only_on_device'||saved.mode==='only_in_cloud')){
+   offline=saved.offline;mode=offline?'only_on_device':saved.mode;
+  }
+ }
+}catch{/* Optional preferences must never prevent a cold start. */}
 let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:ParamKey|null=null, paramTime=0, paramGesture:number|undefined;
 let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
 const router=createAIRouter();
+// Restore the transport gate before the router's queued revision sync can run.
+router.setOffline(offline);router.setMode(mode);
 let savedState:SceneState|null=null;
 try {const raw=localStorage.getItem('viewportnano.scene.v1');if(raw)savedState=readSavedScene(JSON.parse(raw));} catch { /* Storage is optional in private browsing. */ }
 if(savedState)state=clone(savedState);
 let renderedState=state,renderedBefore:SceneState|null=null,selectionSide:'before'|'after'|null=null;
 function persist(){try{localStorage.setItem('viewportnano.scene.v1',JSON.stringify(state));}catch{/* Optional local persistence. */}}
+function persistRouting(){try{localStorage.setItem(ROUTING_STORAGE_KEY,JSON.stringify({mode,offline}));}catch{/* Optional local preferences. */}}
 function clearSelection(){selectionSide=null;view.setSelection(null);}
 function displayState(next:SceneState){if(selectionSide==='after'&&(next.scene!==renderedState.scene||JSON.stringify(next.structures)!==JSON.stringify(renderedState.structures)))clearSelection();engine?.setState(next);renderedState=next;}
 function displayComparison(next:SceneState|null){if(selectionSide==='before'&&next!==renderedBefore)clearSelection();engine?.setComparison(next,split);renderedBefore=next;}
@@ -52,7 +65,14 @@ async function runPrompt(text:string){
   void router.persistRevision(state,prompt,result.telemetry).catch(()=>{});
  }catch(error){if(request!==epoch)return;previewActive=false;lastTelemetry=previewPreviousTelemetry;state=base;displayState(state);view.updateState(state,revision);view.setStatus(error instanceof Error?error.message:'Could not apply that revision');}
 }
-function setOffline(value:boolean){offline=value;cancelPending();router.setOffline(value);if(value)mode='only_on_device';else if(mode==='only_on_device')mode='prefer_on_device';router.setMode?.(mode);view.setStatus(value?'Airplane Mode · all requests stay on this device':'Auto hybrid routing restored');}
+function setOffline(value:boolean){offline=value;cancelPending();router.setOffline(value);if(value)mode='only_on_device';else if(mode==='only_on_device')mode='prefer_on_device';router.setMode(mode);persistRouting();view.setRouting?.(mode,offline);view.setStatus(value?'Airplane Mode · all requests stay on this device':'Auto hybrid routing restored');}
+function setMode(value:RoutingMode){
+ if(value!=='prefer_on_device'&&value!=='only_on_device'&&value!=='only_in_cloud')return;
+ cancelPending();
+ if(offline&&value!=='only_on_device'){view.setRouting?.(mode,offline);view.setStatus('Leave Airplane Mode to change the inference route');return;}
+ mode=value;router.setMode(value);persistRouting();view.setRouting?.(mode,offline);
+ view.setStatus(value==='only_in_cloud'?'Cloud Gemini selected':value==='only_on_device'?'Device-only routing selected':'Auto hybrid routing selected');
+}
 function compileShader(source:string):ShaderResult{if(new TextEncoder().encode(source).byteLength>SAVED_SHADER_MAX_BYTES||source.includes('\0'))return {ok:false,log:'Shader source must be valid text within 64 KiB'};const result=engine?.compileShader(source)??{ok:false,log:'Renderer is not ready'};if(result.ok){cancelPending();commit({...clone(state),shader:source});view.setShader(source);view.setStatus('Shader compiled · revision saved');}else view.setStatus('Compile error · last working shader retained');return result;}
 async function exportBlob(format:'glb'|'html'|'png'){if(!engine)throw new Error('Renderer is not available');return format==='glb'?engine.exportGLB():format==='html'?await engine.exportHTML():await engine.exportPNG();}
 async function download(format:'glb'|'html'|'png'){
@@ -60,8 +80,9 @@ async function download(format:'glb'|'html'|'png'){
  view.setStatus(`Preparing ${format.toUpperCase()} export…`,true);
  try{const blob=await exportBlob(format);const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`viewportnano-${exportScene}-r${String(exportRevision).padStart(3,'0')}.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);view.setStatus(`${format.toUpperCase()} exported · revision ${String(exportRevision).padStart(3,'0')}`);}catch(error){view.setStatus(error instanceof Error?error.message:'Export unavailable');}
 }
-const actions:UIActions={scene:setScene,param:setParam,prompt:text=>void runPrompt(text),mode:value=>{cancelPending();if(offline&&value==='only_in_cloud'){view.setStatus('Leave Airplane Mode to use Cloud Gemini');return;}mode=value;router.setMode?.(value);view.setStatus(value==='only_in_cloud'?'Cloud Gemini selected':value==='only_on_device'?'Device-only routing selected':'Auto hybrid routing selected');},offline:setOffline,compare:enabled=>{comparing=enabled;displayComparison(enabled?before:null);if(enabled&&!before)view.setStatus('Make an edit to compare revisions');},split:value=>{split=Math.max(0.02,Math.min(0.98,value));displayComparison(comparing?before:null);},undo,redo,wireframe:value=>engine?.setWireframe(value),autoRotate:value=>engine?.setAutoRotate(value),orbit:(dx,dy)=>engine?.orbit(dx,dy),zoom:delta=>engine?.zoom(delta),select:(x,y)=>{const name=engine?.select(x,y)??null;selectionSide=name?(comparing&&before&&x<split?'before':'after'):null;view.setSelection(name);},shader:compileShader,export:format=>void download(format)};
+const actions:UIActions={scene:setScene,param:setParam,prompt:text=>void runPrompt(text),mode:setMode,offline:setOffline,compare:enabled=>{comparing=enabled;displayComparison(enabled?before:null);if(enabled&&!before)view.setStatus('Make an edit to compare revisions');},split:value=>{split=Math.max(0.02,Math.min(0.98,value));displayComparison(comparing?before:null);},undo,redo,wireframe:value=>engine?.setWireframe(value),autoRotate:value=>engine?.setAutoRotate(value),orbit:(dx,dy)=>engine?.orbit(dx,dy),zoom:delta=>engine?.zoom(delta),select:(x,y)=>{const name=engine?.select(x,y)??null;selectionSide=name?(comparing&&before&&x<split?'before':'after'):null;view.setSelection(name);},shader:compileShader,export:format=>void download(format)};
 const view=createUI(root,actions);
+view.setRouting?.(mode,offline);persistRouting();
 try {const renderer=createEngine(view.canvas,state);engine=renderer;const unavailable=renderer.getMetrics().quality==='Unavailable',rolledBack=!unavailable&&!!state.shader&&renderer.getShader()!==state.shader;if(rolledBack){state={...state,shader:null};savedState=clone(state);displayState(state);persist();}view.setShader(renderer.getShader());view.updateState(state,revision);if(unavailable){const notice=document.createElement('section');notice.className='render-unavailable';notice.textContent='WebGL2 is unavailable. Enable hardware acceleration and reload to view this scene. Scene editing and model export remain available.';root.append(notice);view.setStatus('3D preview unavailable');}else view.setStatus(rolledBack?'Saved shader could not compile · scene restored with default material':'Drag to orbit · describe a change below');}
 catch(error){view.setStatus(error instanceof Error?error.message:'WebGL2 is unavailable. Enable hardware acceleration and reload.');}
 view.canvas.addEventListener('webglcontextlost',()=>{clearSelection();view.setStatus('Graphics context lost · waiting for browser recovery',true);});
