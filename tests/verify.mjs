@@ -180,6 +180,8 @@ try {
     await wait(100);
   }
   assert.ok(ready, 'Built server never returned its index at ' + base);
+  const buildMeta = await (await fetch(new URL('/build-meta.json', base))).json();
+  report.build = { version: buildMeta.version, coreGzipBytes: buildMeta.coreGzipBytes };
   browser = await chromium.launch({
     headless: true,
     executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
@@ -192,6 +194,7 @@ try {
       '--disable-dev-shm-usage',
     ],
   });
+  report.chromium = browser.version();
   const desktop = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
     deviceScaleFactor: 1,

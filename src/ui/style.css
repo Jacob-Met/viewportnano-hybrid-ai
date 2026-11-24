@@ -182,7 +182,24 @@ body {
   margin-left: 7px;
 }
 .export-button span {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
   margin-left: 6px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+}
+.export-button span::before {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  width: 10px;
+  height: 1px;
+  background: currentColor;
+  content: '';
+  transform: rotate(-45deg);
+  transform-origin: right center;
 }
 .scene-id {
   position: absolute;
