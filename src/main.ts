@@ -26,6 +26,7 @@ try {
 let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:ParamKey|null=null, paramTime=0, paramGesture:number|undefined;
 let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
+let pageSuspended=false, disposed=false;
 const router=createAIRouter();
 // Restore the transport gate before the router's queued revision sync can run.
 router.setOffline(offline);router.setMode(mode);
@@ -65,11 +66,12 @@ async function runPrompt(text:string){
   void router.persistRevision(state,prompt,result.telemetry).catch(()=>{});
  }catch(error){if(request!==epoch)return;previewActive=false;lastTelemetry=previewPreviousTelemetry;state=base;displayState(state);view.updateState(state,revision);view.setStatus(error instanceof Error?error.message:'Could not apply that revision');}
 }
-function setOffline(value:boolean){offline=value;cancelPending();router.setOffline(value);if(value)mode='only_on_device';else if(mode==='only_on_device')mode='prefer_on_device';router.setMode(mode);persistRouting();view.setRouting?.(mode,offline);view.setStatus(value?'Airplane Mode · all requests stay on this device':'Auto hybrid routing restored');}
+function setOffline(value:boolean){if(value===offline){view.setRouting?.(mode,offline);return;}offline=value;cancelPending();router.setOffline(value);if(value)mode='only_on_device';else if(mode==='only_on_device')mode='prefer_on_device';router.setMode(mode);persistRouting();view.setRouting?.(mode,offline);view.setStatus(value?'Airplane Mode · all requests stay on this device':'Auto hybrid routing restored');}
 function setMode(value:RoutingMode){
  if(value!=='prefer_on_device'&&value!=='only_on_device'&&value!=='only_in_cloud')return;
- cancelPending();
  if(offline&&value!=='only_on_device'){view.setRouting?.(mode,offline);view.setStatus('Leave Airplane Mode to change the inference route');return;}
+ if(value===mode){view.setRouting?.(mode,offline);return;}
+ cancelPending();
  mode=value;router.setMode(value);persistRouting();view.setRouting?.(mode,offline);
  view.setStatus(value==='only_in_cloud'?'Cloud Gemini selected':value==='only_on_device'?'Device-only routing selected':'Auto hybrid routing selected');
 }
@@ -78,18 +80,29 @@ async function exportBlob(format:'glb'|'html'|'png'){if(!engine)throw new Error(
 async function download(format:'glb'|'html'|'png'){
  const exportScene=state.scene, exportRevision=revision;
  view.setStatus(`Preparing ${format.toUpperCase()} export…`,true);
- try{const blob=await exportBlob(format);const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`viewportnano-${exportScene}-r${String(exportRevision).padStart(3,'0')}.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);view.setStatus(`${format.toUpperCase()} exported · revision ${String(exportRevision).padStart(3,'0')}`);}catch(error){view.setStatus(error instanceof Error?error.message:'Export unavailable');}
+ try{const blob=await exportBlob(format);if(disposed)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`viewportnano-${exportScene}-r${String(exportRevision).padStart(3,'0')}.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);view.setStatus(`${format.toUpperCase()} exported · revision ${String(exportRevision).padStart(3,'0')}`);}catch(error){if(!disposed)view.setStatus(error instanceof Error?error.message:'Export unavailable');}
 }
 const actions:UIActions={scene:setScene,param:setParam,prompt:text=>void runPrompt(text),mode:setMode,offline:setOffline,compare:enabled=>{comparing=enabled;displayComparison(enabled?before:null);if(enabled&&!before)view.setStatus('Make an edit to compare revisions');},split:value=>{split=Math.max(0.02,Math.min(0.98,value));displayComparison(comparing?before:null);},undo,redo,wireframe:value=>engine?.setWireframe(value),autoRotate:value=>engine?.setAutoRotate(value),orbit:(dx,dy)=>engine?.orbit(dx,dy),zoom:delta=>engine?.zoom(delta),select:(x,y)=>{const name=engine?.select(x,y)??null;selectionSide=name?(comparing&&before&&x<split?'before':'after'):null;view.setSelection(name);},shader:compileShader,export:format=>void download(format)};
 const view=createUI(root,actions);
 view.setRouting?.(mode,offline);persistRouting();
 try {const renderer=createEngine(view.canvas,state);engine=renderer;const unavailable=renderer.getMetrics().quality==='Unavailable',rolledBack=!unavailable&&!!state.shader&&renderer.getShader()!==state.shader;if(rolledBack){state={...state,shader:null};savedState=clone(state);displayState(state);persist();}view.setShader(renderer.getShader());view.updateState(state,revision);if(unavailable){const notice=document.createElement('section');notice.className='render-unavailable';notice.textContent='WebGL2 is unavailable. Enable hardware acceleration and reload to view this scene. Scene editing and model export remain available.';root.append(notice);view.setStatus('3D preview unavailable');}else view.setStatus(rolledBack?'Saved shader could not compile · scene restored with default material':'Drag to orbit · describe a change below');}
 catch(error){view.setStatus(error instanceof Error?error.message:'WebGL2 is unavailable. Enable hardware acceleration and reload.');}
-view.canvas.addEventListener('webglcontextlost',()=>{clearSelection();view.setStatus('Graphics context lost · waiting for browser recovery',true);});
-view.canvas.addEventListener('webglcontextrestored',()=>{if(engine&&engine.getMetrics().quality!=='Unavailable'){view.setShader(engine.getShader());view.setStatus('3D preview recovered · revision preserved');}});
-void router.capabilities().then(c=>view.setCapabilities(c)).catch(()=>view.setCapabilities({browser:false,firebase:false,label:'Local Hybrid Demo',detail:'Offline scene compiler available'}));
-const telemetryTimer=setInterval(()=>{if(engine)view.updateTelemetry(engine.getMetrics(),lastTelemetry);},250);
+view.canvas.addEventListener('webglcontextlost',()=>{if(disposed)return;clearSelection();view.setStatus('Graphics context lost · waiting for browser recovery',true);});
+view.canvas.addEventListener('webglcontextrestored',()=>{if(!disposed&&engine&&engine.getMetrics().quality!=='Unavailable'){view.setShader(engine.getShader());view.setStatus('3D preview recovered · revision preserved');}});
+void router.capabilities().then(c=>{if(!disposed)view.setCapabilities(c);}).catch(()=>{if(!disposed)view.setCapabilities({browser:false,firebase:false,label:'Local Hybrid Demo',detail:'Offline scene compiler available'});});
+const updateTelemetry=()=>{if(engine)view.updateTelemetry(engine.getMetrics(),lastTelemetry);};
+let telemetryTimer:ReturnType<typeof setInterval>|undefined=setInterval(updateTelemetry,250);
 const qa={get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,restoreSaved:()=>{if(savedState){commit(savedState);savedState=null;}},getAI:()=>lastTelemetry,mode:()=>mode,offline:()=>offline};
 globalThis.__VIEWPORTNANO__=qa;
-window.addEventListener('pagehide',()=>{clearInterval(telemetryTimer);router.dispose();engine?.dispose();view.dispose();},{once:true});
+window.addEventListener('pagehide',event=>{
+ if(disposed)return;
+ clearInterval(telemetryTimer);telemetryTimer=undefined;
+ if(event.persisted){cancelPending();pageSuspended=true;router.setOffline(true);engine?.setPaused?.(true);return;}
+ disposed=true;epoch++;router.dispose();engine?.dispose();engine=undefined;view.dispose();
+});
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted||!pageSuspended||disposed)return;
+ pageSuspended=false;router.setOffline(offline);router.setMode(mode);engine?.setPaused?.(false);
+ telemetryTimer=setInterval(updateTelemetry,250);view.setRouting?.(mode,offline);view.setStatus('Workspace restored');
+});
 if('serviceWorker' in navigator&&location.protocol!=='file:'){void navigator.serviceWorker.register('/sw.js').catch(()=>{});}
