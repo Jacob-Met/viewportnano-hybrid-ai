@@ -5,6 +5,12 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { verifyFirebaseFrame } from './support/verify-firebase-frame.mjs';
+import {
+  verifySpecimenEditor,
+  captureMobileSpecimen,
+  authoredSpecimen,
+  specimenFactors,
+} from './support/verify-materials.mjs';
 
 const project = resolve(process.env.VIEWPORTNANO_PROJECT || join(import.meta.dir, '..'));
 const media = join(project, 'media');
@@ -332,6 +338,7 @@ try {
     /BRDF sample 3/,
     'Click on the visible silver sphere selected a different object'
   );
+  await page.keyboard.press('Escape');
   await page.keyboard.press('w');
   assert.equal(await page.locator('[data-act="wire"]').getAttribute('aria-pressed'), 'true');
   await page.evaluate(
@@ -428,6 +435,7 @@ try {
     keyboardFineStep: 0.001,
   };
   await page.keyboard.press('Escape');
+  report.specimen = await verifySpecimenEditor(page, picture);
   await page.locator('[data-act="offline"]').click();
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.offline()), true);
   const before = await getState(page);
@@ -508,6 +516,11 @@ try {
   assert.equal(glb.toString('ascii', 16, 20), 'JSON');
   const manifest = JSON.parse(glb.toString('utf8', 20, 20 + jsonLength));
   assert.ok(manifest.meshes.length && manifest.nodes.length);
+  const exportedFactors = specimenFactors(manifest);
+  assert.equal(manifest.extras.viewportNano.materialOverrides[0].id, authoredSpecimen.id);
+  assert.ok(
+    Math.abs(exportedFactors[authoredSpecimen.id].metalness - authoredSpecimen.metalness) < 0.000001
+  );
   const cameraNode = manifest.nodes.find((node) => typeof node.camera === 'number');
   assert.ok(cameraNode && cameraNode.mesh === undefined, 'Expected a standalone camera node');
   assert.equal(cameraNode.matrix.length, 16);
@@ -601,6 +614,10 @@ try {
     true
   );
   const orbit = await standalone.evaluate(() => window.__VIEWPORTNANO_CAMERA__);
+  assert.deepEqual(
+    await standalone.evaluate(() => window.__VIEWPORTNANO_SCENE__.materialOverrides),
+    [authoredSpecimen]
+  );
   assert.equal(orbit.scene, 'lab');
   assert.ok(Number.isFinite(orbit.distance) && orbit.distance > 0);
   assert.ok(Math.abs(orbit.aspect - projection.aspectRatio) < 0.015);
@@ -711,6 +728,7 @@ try {
   );
   await assertRouting(page, 'only_on_device', true);
   assert.equal(await page.locator('iframe[title="Firebase connection"]').count(), 0);
+  assert.deepEqual((await getState(page)).materialOverrides, [authoredSpecimen]);
   await page.locator('[data-act="offline"]').click();
   await page.locator('[data-act="inspector"]').click();
   await page.locator('[data-mode="only_in_cloud"]').click();
@@ -794,6 +812,7 @@ try {
   small.quantizedColors = await picture(phone, 'mobile-390x844.png');
   await phone.locator('[data-act="inspector"]').tap();
   assert.equal(await phone.getByRole('slider', { name: 'Roughness' }).isVisible(), true);
+  await captureMobileSpecimen(phone, picture);
   console.log('Mobile sampled', JSON.stringify(small));
   await mobile.close();
   assert.deepEqual(errors, [], 'Unexpected console, WebGL or page errors');
