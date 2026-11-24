@@ -2,6 +2,10 @@ import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 const fixtures = {
+  'Existing scene references and structural requests take distinct inference routes':
+    'route-intent-check.mjs',
+  'Relative material edits respect held parameters and explicit percentage changes':
+    'material-direction-check.mjs',
   'Manual shader revision round-trips without relaxing generated shader validation':
     'saved-scene-check.mjs',
   'Firebase adapters isolate transport lifetimes, frame messages and stored revisions':
