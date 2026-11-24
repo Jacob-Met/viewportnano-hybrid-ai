@@ -45,12 +45,22 @@ void main(){
  float kind=matProps.x,wet=tuning.z,grain=noise(world.xz*2.4+world.xy*.35),fine=noise(world.xz*15.+world.xy*13.);
  vec3 base=pow(max(paint.rgb,vec3(.003)),vec3(1.75));
  base*=.92+.16*grain;
+ if(scene==0 && paint.r>paint.g*2.6 && matProps.y<.1){
+ float streak=noise(vec2(world.x*25.+world.z*31.,world.y*1.6));
+ float worn=smoothstep(.74,.90,streak)*smoothstep(.39,.72,fine);
+ base=mix(base*(.89+.21*streak),vec3(.22,.11,.041),worn*.54);
+ }
+ if(scene==1 && kind<.5 && matProps.y<.1){
+ float brush=noise(vec2(world.y*48.,(world.x+world.z)*1.8));base*=.91+.15*brush;
+ }
+ if(scene==3&&kind<.5){vec3 R=reflect(-V,N);float softbox=smoothstep(.58,.75,R.y)*smoothstep(.32,.58,abs(R.x));base+=softbox*matProps.w*.11;}
  if(scene==0 && kind>1.5 && kind<2.5){float ripple=sin(world.z*12.+grain*1.5+sin(world.x*6.))*.011;
  N=normalize(N+vec3((fine-.5)*.035,0.,ripple));}
  if(scene==3 && kind>1.5){vec2 line=abs(fract(world.xz*1.0+.5)-.5)/max(fwidth(world.xz),vec2(.004));base*=1.-.23*(1.-smoothstep(.45,1.1,min(line.x,line.y)));}
  
  if(kind>.5&&kind<1.5){base*=.77+.37*grain+.16*fine;N=normalize(N+vec3(fine-.5,.0,grain-.5)*.13);}
  float water=(kind>1.5&&kind<2.5)?wet*smoothstep(.13,.84,grain)*smoothstep(.6,.96,N.y):0.;
+ if(scene==3)water*=.11;else if(scene==1)water*=.30;
  float r=clamp(matProps.z+tuning.x-.48-water*.46,.055,.98),metal=clamp(matProps.w+tuning.y-.32,0.,1.);
  if(kind>2.5){float bands=.5+.5*sin(world.y*20.+sin(world.x*5.+time)*2.);base*=.64+.7*bands;}
  base=max(vec3(0.),shadeMaterial(base,N,world,time));float nv=max(.001,dot(N,V)),nl=max(0.,dot(N,L)),nh=max(.001,dot(N,H)),vh=max(.001,dot(V,H));

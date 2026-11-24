@@ -21,6 +21,9 @@ export function makeScene(state:SceneState):Part[]{
  add('Lantern sill','box',x,1.24*s,z,.82*s,.2*s,.82*s,ink);
  add('Amber lantern','box',x,1.57*s,z,.56*s,.58*s,.56*s,amber,0,2.4);
  for(const t of [-1,1])for(const u of [-1,1])add('Lantern grille','box',x+.27*s*t,1.57*s,z+.27*s*u,.066*s,.70*s,.066*s,ink);
+ for(const sign of [-1,1])for(const y of [1.43,1.70]){
+ add('Bronze lattice','box',x,y*s,z+sign*.282*s,.56*s,.033*s,.039*s,ink);
+ add('Bronze lattice','box',x+sign*.282*s,y*s,z,.039*s,.033*s,.56*s,ink);}
  add('Pagoda lantern cap','cone',x,2*s,z,1.04*s,.47*s,1.04*s,ink);
  add('Brass finial','sphere',x,2.24*s,z,.16*s,.23*s,.16*s,brass);}
  function gate(z:number,s:number,y:number){
@@ -70,6 +73,12 @@ export function makeScene(state:SceneState):Part[]{
  rod('Hydraulic ram',[x*4.35,1.05,z*4.35],[x*3.50,3.25,z*3.50],.64,ink);rod('Hydraulic piston',[x*3.5,3.25,z*3.5],[x*2.55,5.6,z*2.55],.31,steel);
  add('Shoulder joint','sphere',x*2.55,5.60,z*2.55,.62,.62,.62,brass);add('Armor stave','box',x*2.25,3.7,z*2.25,.46,3.3,.72,steel,0,0,0,-a);
  add('Status lamp','box',x*2.53,3.64,z*2.53,.10,1.85,.22,amber,0,3,0,-a);}
+ for(let j=0;j<6;j++){const a=j*Math.PI/3;
+ const x=Math.sin(a),z=Math.cos(a);
+ add('Ceramic isolator','cylinder',x*2.72,5.75,z*2.72,.27,.65,.27,paper);
+ for(let k=0;k<4;k++)add('Cooling fin','torus',x*2.72,5.48+k*.14,z*2.72,.43,.17,.43,ink);
+ }
+ for(let j=0;j<5;j++)add('Plasma confinement coil','torus',0,2.26+j*.62,0,3.79,.54,3.79,j%2?brass:ink);
  for(const y of [1.56,5.79,6.04])add('Containment ring','torus',0,y,0,6.60,.99,6.60,y===5.79?brass:ink);
  for(let i=-4;i<=4;i++){add('Bay rib','box',i*3.3,5,-13,.48,10,1.25,slate);add('Service gantry','box',i*3.3,9.7,-10,.40,.63,8,steel);add('Strip fixture','box',i*3.3,9.42,-11,.2,.06,4.5,paper,0,2);}
  add('Bulkhead','box',0,4.5,-14,80,12,1,ink,1);
@@ -120,9 +129,19 @@ export function makeScene(state:SceneState):Part[]{
  }
  for(let i=0;i<20;i++)tree(-8-rnd()*18,-rnd()*32,3+rnd()*6);
  }else{
- add('Slate cyclorama','box',0,-.67,-3,100,1.22,100,[.27,.29,.27],2);
- for(let i=0;i<5;i++){const a=(i-2)*.65,x=Math.sin(a)*5.15,z=Math.cos(a)*2.5-1,h=1.1+(2-Math.abs(i-2))*.60;
+ add('Slate cyclorama','box',0,-.67,-3,100,1.22,100,[.15,.17,.17],2);
+ add('Studio sweep','box',0,3.9,-8,65,9.2,.53,[.12,.142,.146],1);
+ for(let i=0;i<13;i++){add('Acoustic slat','box',(i-6)*1.52,3.86,-7.68,.11,8.5,.17,ink);}
+ for(const side of [-1,1]){
+ add('Stripbox housing','box',side*6.64,2.2,-3.95,.42,4.5,.36,ink);
+ add('Diffusion strip','box',side*6.64,2.2,-3.73,.19,4.13,.05,paper,0,1.43);
+ }
+
+ for(let i=0;i<5;i++){const a=(i-2)*.46,x=(i-2)*2.24,z=Math.cos(a)*1.4-1,h=1.1+(2-Math.abs(i-2))*.60;
  add('Sample plinth','cylinder',x,h*.5,z,1.74,h,1.74,ink);add('Specimen collar','torus',x,h,z,1.81,.49,1.81,brass);
+ for(let j=0;j<3;j++)add('Lathed plinth band','torus',x,h*(.24+j*.19),z,1.76,.085,1.76,slate);
+ add('Specimen tab','box',x,.10,z+1.03,.59,.11,.33,brass);
+ for(let j=0;j<=i;j++)add('Sample index','box',x+.046*(2*j-i),.159,z+1.03,.019,.012,.15,ink);
  const cols:RGB[]=[paper,red,steel,brass,ink];add('BRDF sample '+(i+1),'sphere',x,h+1.01,z,1.99,1.99,1.99,cols[i],i===1?3:i===4?1:0,0,0,0,0,.1+i*.15,.93-i*.18);}
  add('Calibration hoop','torus',0,3,-3.5,7.3,1.4,7.3,steel,0,0,Math.PI/2);
  for(let i=0;i<19;i++)add('Calibration ruler','box',(i-9)*.5,.02,3.02,.028,.026,i%3===0?.42:.20,paper);}
