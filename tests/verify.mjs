@@ -49,10 +49,15 @@ async function sample(page) {
     const step = () => new Promise((resolve) => requestAnimationFrame(resolve));
     for (let i = 0; i < 5; i++) await step();
     const intervals = [];
+    const stageCanvas = document.querySelector('canvas');
+    const initialBuffer = [stageCanvas.width, stageCanvas.height];
+    let bufferResized = false;
     let previous = await step();
     for (let i = 0; i < 30; i++) {
       const t = await step();
       intervals.push(t - previous);
+      bufferResized ||=
+        stageCanvas.width !== initialBuffer[0] || stageCanvas.height !== initialBuffer[1];
       previous = t;
     }
     const seconds = intervals.reduce((a, b) => a + b, 0) / 1000;
@@ -75,6 +80,8 @@ async function sample(page) {
       renderer,
       glError: gl.getError(),
       samples: intervals.length,
+      initialBuffer,
+      bufferResized,
       rafFPS: +(intervals.length / seconds).toFixed(2),
       rafP95Ms: +intervals[Math.ceil(intervals.length * 0.95) - 1].toFixed(2),
       metrics: window.__VIEWPORTNANO__.getMetrics(),
@@ -83,6 +90,44 @@ async function sample(page) {
       horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
     };
   });
+}
+async function sampleSteady(page) {
+  const settling = await page.evaluate(async () => {
+    const canvas = document.querySelector('canvas');
+    let width = canvas.width,
+      height = canvas.height,
+      stableFrames = 0,
+      observedFrames = 0;
+    const start = performance.now();
+    while (stableFrames < 30 && observedFrames < 180 && performance.now() - start < 60000) {
+      await new Promise(requestAnimationFrame);
+      observedFrames++;
+      if (canvas.width === width && canvas.height === height) stableFrames++;
+      else {
+        width = canvas.width;
+        height = canvas.height;
+        stableFrames = 1;
+      }
+    }
+    return {
+      stableFrames,
+      observedFrames,
+      elapsedMs: Math.round(performance.now() - start),
+      width,
+      height,
+    };
+  });
+  const measurement = await sample(page);
+  validateMeasurement(measurement);
+  return {
+    settling,
+    settled:
+      settling.stableFrames === 30 &&
+      !measurement.bufferResized &&
+      settling.width === measurement.initialBuffer[0] &&
+      settling.height === measurement.initialBuffer[1],
+    measurement,
+  };
 }
 async function picture(page, name) {
   // Capture the actual compositor output after sampling, at the measured viewport size.
@@ -205,6 +250,8 @@ try {
   const primary = await sample(page);
   validateMeasurement(primary);
   report.devices.desktop = primary;
+  report.steadyState = { desktop: await sampleSteady(page) };
+  console.log('Desktop steady sample', JSON.stringify(report.steadyState.desktop));
   await page.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
   console.log('Desktop sample complete', JSON.stringify(primary));
   primary.quantizedColors = await picture(page, 'desktop-1920x1080.png');
@@ -270,7 +317,7 @@ try {
   const originalShader = await editor.inputValue();
   assert.ok(originalShader.trim().length);
   const source =
-    'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) { return color * vec3(1.03, 1.0, 0.98); }';
+    'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) {\n  for (int i=0; i<8; i+=2) { color += vec3(0.002 * float(i)); }\n  return color;\n}';
   assert.notEqual(source, originalShader);
   await editor.fill(source);
   await page.getByRole('button', { name: 'Compile shader' }).click();
@@ -413,6 +460,11 @@ try {
     cancellation.base,
     'Reload did not restore the last committed scene'
   );
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.getShader()),
+    source,
+    'Reload discarded the manually compiled loop shader'
+  );
   await page.evaluate(() =>
     localStorage.setItem(
       'viewportnano.scene.v1',
@@ -426,7 +478,11 @@ try {
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready);
   assert.equal((await getState(page)).scene, 'torii', 'Malformed persistent scene was accepted');
-  report.persistence = { committedSceneRestored: true, malformedSceneRejected: true };
+  report.persistence = {
+    committedSceneRestored: true,
+    manualLoopShaderRestored: true,
+    malformedSceneRejected: true,
+  };
   await desktop.close();
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -439,6 +495,8 @@ try {
   const small = await sample(phone);
   validateMeasurement(small);
   report.devices.mobile = small;
+  report.steadyState.mobile = await sampleSteady(phone);
+  console.log('Mobile steady sample', JSON.stringify(report.steadyState.mobile));
   await phone.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
   small.quantizedColors = await picture(phone, 'mobile-390x844.png');
   await phone.locator('[data-act="inspector"]').tap();

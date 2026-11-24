@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 const fixtures = {
+  'Manual shader revision round-trips without relaxing generated shader validation':
+    'saved-scene-check.mjs',
   'Firebase adapters isolate transport lifetimes, frame messages and stored revisions':
     'firebase-adapter-check.mjs',
   'Reconnect retries the pending Firestore revision using the same record ID':
