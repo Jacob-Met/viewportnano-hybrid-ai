@@ -301,6 +301,9 @@ try {
     viewport: { width: 1920, height: 1080 },
     deviceScaleFactor: 1,
   });
+  // SwiftShader can occupy the host thread for multiple seconds per frame.
+  // Allow UI actions to finish under contention while recording raw RAF intervals.
+  desktop.setDefaultTimeout(120000);
   const page = await desktop.newPage();
   await boot(page);
   console.log('WebGL2 ready', buildMeta.version, 'sampling desktop RAF');
@@ -801,6 +804,7 @@ try {
     isMobile: true,
     hasTouch: true,
   });
+  mobile.setDefaultTimeout(120000);
   const phone = await mobile.newPage();
   await boot(phone);
   const small = await sample(phone);
