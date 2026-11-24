@@ -1,10 +1,11 @@
+import {focalScale} from './camera';
 import {meshes,type Part} from './geometry';
 
 // Intersect in mesh space, retaining scaled direction so distances remain comparable.
 export function pick(parts:Part[],x:number,y:number,aspect:number,az:number,el:number,dist:number,target:number[]){
  const sa=Math.sin(az),ca=Math.cos(az),se=Math.sin(el),ce=Math.cos(el);
  const ex=target[3]+sa*ce*dist,ey=target[4]+se*dist,ez=target[5]+ca*ce*dist;
- const u=(2*x-1)*aspect/2.12,v=(1-2*y)/2.12;
+ const u=(2*x-1)*aspect/focalScale,v=(1-2*y)/focalScale;
  const dx=-sa*ce+ca*u-sa*se*v,dy=-se+ce*v,dz=-ca*ce-sa*u-ca*se*v;
  let nearest=Infinity,hit:Part|null=null;
  for(const p of parts){

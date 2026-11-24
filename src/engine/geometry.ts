@@ -1,3 +1,4 @@
+import {focalScale,nearPlane,farPlane} from './camera';
 type V = [number, number, number];
 export interface Mesh { data: Float32Array; radius: number }
 type Triangle = (a: V,b: V,c: V, na?: V,nb?: V,nc?: V)=>void;
@@ -90,8 +91,8 @@ export function viewProjection(out:Float32Array,eye:Float32Array,tx:number,ty:nu
  let zx=eye[0]-tx,zy=eye[1]-ty,zz=eye[2]-tz;const iz=1/Math.hypot(zx,zy,zz);zx*=iz;zy*=iz;zz*=iz;
  const ix=1/Math.hypot(zz,zx),xx=zz*ix,xz=-zx*ix,yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
  const dx=-(xx*eye[0]+xz*eye[2]),dy=-(yx*eye[0]+yy*eye[1]+yz*eye[2]),dz=-(zx*eye[0]+zy*eye[1]+zz*eye[2]);
- const fx=ortho?1/ortho:2.12/aspect,fy=ortho?1/ortho:2.12;
- const zScale=ortho?-2/150:-(240+.12)/(240-.12),zOffset=ortho?-1:-2*240*.12/(240-.12);
+ const fx=ortho?1/ortho:focalScale/aspect,fy=ortho?1/ortho:focalScale;
+ const zScale=ortho?-2/150:-(farPlane+nearPlane)/(farPlane-nearPlane),zOffset=ortho?-1:-2*farPlane*nearPlane/(farPlane-nearPlane);
  out[0]=xx*fx;out[4]=0;out[8]=xz*fx;out[12]=dx*fx;
  out[1]=yx*fy;out[5]=yy*fy;out[9]=yz*fy;out[13]=dy*fy;
  out[2]=zx*zScale;out[6]=zy*zScale;out[10]=zz*zScale;out[14]=dz*zScale+zOffset;

@@ -1,3 +1,4 @@
+import {focalScale} from './camera';
 export const defaultShader='vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) {\n    return color;\n}';
 export const geoVert=`#version 300 es
 precision highp float;
@@ -56,7 +57,7 @@ void main(){vec2 q=uv*2.-1.;vec3 d=vec3(q.x,1.-abs(q.x)-abs(q.y),q.y);
  fc=vec4(sky(normalize(d),scene,warmth)*.25,1.);}`;
 export const skyFrag=`#version 300 es
 precision highp float;in vec2 uv;out vec4 fc;uniform vec3 eye,target;uniform float aspect;`+skyLookup+`
-void main(){vec3 f=normalize(target-eye),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec2 p=uv*2.-1.;vec3 d=normalize(f+(r*p.x*aspect+u*p.y)/2.12);fc=vec4(skySample(d)*.25,1);}`;
+void main(){vec3 f=normalize(target-eye),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec2 p=uv*2.-1.;vec3 d=normalize(f+(r*p.x*aspect+u*p.y)/${focalScale});fc=vec4(skySample(d)*.25,1);}`;
 export function surfaceFrag(user:string){return `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 world,norm;in vec4 lightPos;flat in vec4 paint,matProps;
