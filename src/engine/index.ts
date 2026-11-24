@@ -6,7 +6,7 @@ import {viewProjection,type Part} from './geometry';
 import {makeScene,cameras} from './scenes';
 import {defaultShader,geoVert,maskVert,maskFrag,shadowVert,shadowFrag,fullVert,atmosphereFrag,skyFrag,surfaceFrag,blurFrag,toneFrag} from './shaders';
 import {exportGLB,exportHTML} from './exports';
-import {program,target,release,sceneResource,releaseScene,type Res,type Target,type Program} from './gpu';
+import {program,target,release,sceneResource,releaseScene,updateSpecimenMaterials,type Res,type Target,type Program} from './gpu';
 type PausableEngine=Engine & {setPaused(value:boolean):void};
 const sceneIndex={torii:0,reactor:1,alpine:2,lab:3};
 function withActiveShader(state:SceneState,active:string):SceneState{
@@ -127,6 +127,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(initial.shader!==null){compileShader(initial.shader);state=withActiveShader(initial,source);}document.addEventListener('visibilitychange',visibility);schedule();
  return {
  setState(next){const changed=next.scene!==state.scene;if(changed||(next.structures!==state.structures&&JSON.stringify(next.structures)!==JSON.stringify(state.structures))){const nr=sceneResource(gl,makeScene(next),next.scene==='torii');if(selection?.resource===res)selection=null;releaseScene(gl,res);res=nr;}
+ else if(next.scene==='lab'&&next.materialOverrides!==state.materialOverrides)updateSpecimenMaterials(gl,res,next);
  if(changed){pendingOrbit=undefined;cam=cameras[next.scene];az=cam[0];el=cam[1];dist=cam[2];}compileShader(next.shader??defaultShader);state=withActiveShader(next,source);},
  setComparison(prev,amount){split=Math.max(0,Math.min(1,amount));if(prev===previous)return;if(before){if(selection?.resource===before)selection=null;releaseScene(gl,before);before=null;}if(beforeProgram){gl.deleteProgram(beforeProgram.id);beforeProgram=null;}previous=prev;
  if(prev){before=sceneResource(gl,makeScene(prev),prev.scene==='torii');try{beforeProgram=program(gl,geoVert,surfaceFrag(prev.shader||defaultShader));}catch{beforeProgram=null;}}},
@@ -140,6 +141,8 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
   selection=part&&group?{part,group,resource:selectedGeometry}:null;
   return part?.name??null;
  },
+ getSelectedMaterial:()=>selection?.resource===res?selection.part.materialId??null:null,
+ clearSelection(){selection=null;},
  setPaused(value){if(paused===value)return;paused=value;if(paused){suspend();if(!gl.isContextLost())gl.flush();}else schedule();},
  setWireframe(v){wire=v;},setAutoRotate(v){rotate=v;},compileShader,getShader:()=>source,
  getMetrics(){if(!stats.glError)stats.glError=gl.getError();if(samplesDirty){sorted.set(freq);sorted.fill(Infinity,used);sorted.sort();stats.p95FrameMs=sorted[Math.ceil(used*.95)-1];samplesDirty=false;}return stats;},
@@ -160,7 +163,7 @@ export function createEngine(canvas:HTMLCanvasElement,initial:SceneState,orbit?:
  activeShader=live.getShader();state=withActiveShader(requested,activeShader);live.setComparison(prev,split);live.setWireframe(wire);live.setAutoRotate(rotate);live.setPaused(paused);}}
  canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',restored);
  return {setPaused(value){paused=value;live?.setPaused(value);},setState(s){if(s.scene!==state.scene)lastOrbit=undefined;state=s;if(live){live.setState(s);activeShader=live.getShader();state=withActiveShader(s,activeShader);}},setComparison(p,s){prev=p;split=s;live?.setComparison(p,s);},setWireframe(v){wire=v;live?.setWireframe(v);},setAutoRotate(v){rotate=v;live?.setAutoRotate(v);},
- orbit(x,y){live?.orbit(x,y);},zoom(d){live?.zoom(d);},select:(x,y)=>live?.select(x,y)??null,compileShader(src){const r=live?.compileShader(src)??{ok:false,log:'WebGL2 unavailable'};if(r.ok){activeShader=src;state=withActiveShader(state,src);}return r;},
+ orbit(x,y){live?.orbit(x,y);},zoom(d){live?.zoom(d);},select:(x,y)=>live?.select(x,y)??null,getSelectedMaterial:()=>live?.getSelectedMaterial?.()??null,clearSelection(){live?.clearSelection?.();},compileShader(src){const r=live?.compileShader(src)??{ok:false,log:'WebGL2 unavailable'};if(r.ok){activeShader=src;state=withActiveShader(state,src);}return r;},
  getShader:()=>live?.getShader()??activeShader,getMetrics:()=>live?.getMetrics()??offline,exportGLB:()=>live?.exportGLB()??exportGLB(withActiveShader(state,activeShader),makeScene(state),lastOrbit),exportHTML:()=>live?.exportHTML()??exportHTML(withActiveShader(state,activeShader),lastOrbit),
  exportPNG:()=>live?.exportPNG()??Promise.reject(new Error('WebGL2 unavailable')),dispose(){canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);live?.dispose();live=null;}};
 }

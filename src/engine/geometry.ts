@@ -1,3 +1,4 @@
+import type {MaterialId} from '../contracts';
 import {focalScale,nearPlane,farPlane} from './camera';
 type V = [number, number, number];
 export interface Mesh { data: Float32Array; radius: number }
@@ -82,7 +83,7 @@ export const meshes = {
  roof:canopy(), sphere, torus
 };
 export type Shape = keyof typeof meshes;
-export interface Part {shape:Shape; name:string; mat:Float32Array; color:V; surface:number; emit:number; rough:number; metal:number}
+export interface Part {materialId?:MaterialId;shape:Shape; name:string; mat:Float32Array; color:V; surface:number; emit:number; rough:number; metal:number}
 export function transform(x:number,y:number,z:number,sx:number,sy:number,sz:number,rx=0,ry=0,rz=0):Float32Array{
  const a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry),e=Math.cos(rz),f=Math.sin(rz);
  return new Float32Array([e*c*sx,f*c*sx,-d*sx,0,(e*d*b-f*a)*sy,(f*d*b+e*a)*sy,c*b*sy,0,(e*d*a+f*b)*sz,(f*d*a-e*b)*sz,c*a*sz,0,x,y,z,1]);

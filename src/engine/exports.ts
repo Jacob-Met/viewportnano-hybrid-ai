@@ -21,10 +21,12 @@ export function exportGLB(state:SceneState,parts:Part[],orbit?:OrbitSnapshot):Bl
   let pos=geom.get(p.shape);if(pos===undefined){const data=meshes[p.shape].data,v=views.length;views.push({buffer:0,byteOffset:offset,byteLength:data.byteLength,byteStride:24,target:34962});const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
    for(let i=0;i<data.length;i+=6)for(let k=0;k<3;k++){min[k]=Math.min(min[k],data[i+k]);max[k]=Math.max(max[k],data[i+k]);}
    pos=accessors.length;accessors.push({bufferView:v,byteOffset:0,componentType:5126,count:data.length/6,type:'VEC3',min,max},{bufferView:v,byteOffset:12,componentType:5126,count:data.length/6,type:'VEC3'});geom.set(p.shape,pos);binary.push(data);offset+=data.byteLength;}
-  const base=p.color.map(v=>Math.pow(v,1.75)),m={pbrMetallicRoughness:{baseColorFactor:[...base,1],metallicFactor:Math.max(0,Math.min(1,p.metal+state.params.metalness-.32)),roughnessFactor:Math.max(.04,Math.min(1,p.rough+state.params.roughness-.48-(p.surface===2?state.params.wetness*.35:0)))},emissiveFactor:base.map(c=>Math.min(1,c*p.emit)),doubleSided:true};
+  const metal=p.materialId?p.metal+(state.params.metalness-.32):p.metal+state.params.metalness-.32;
+  const rough=p.materialId?p.rough+(state.params.roughness-.48):p.rough+state.params.roughness-.48;
+  const base=p.color.map(v=>Math.pow(v,1.75)),m={pbrMetallicRoughness:{baseColorFactor:[...base,1],metallicFactor:Math.max(0,Math.min(1,metal)),roughnessFactor:Math.max(p.materialId?0:.04,Math.min(1,rough-(p.surface===2?state.params.wetness*.35:0)))},emissiveFactor:base.map(c=>Math.min(1,c*p.emit)),doubleSided:true};
   const key=JSON.stringify(m);let mat=mats.get(key);if(mat===undefined){mat=materials.length;materials.push(m);mats.set(key,mat);}
   const variant=p.shape+'/'+mat;let mId=variants.get(variant);if(mId===undefined){mId=outMeshes.length;outMeshes.push({name:p.name,primitives:[{attributes:{POSITION:pos,NORMAL:pos+1},material:mat}]});variants.set(variant,mId);}
-  return {name:p.name,mesh:mId,matrix:Array.from(p.mat)};
+  return {name:p.name,mesh:mId,matrix:Array.from(p.mat),extras:p.materialId?{viewportnanoMaterialId:p.materialId}:undefined};
  });
  const exportedCameras=orbit?[{name:'Viewport camera',type:'perspective',perspective:{aspectRatio:orbit.aspect,yfov:2*Math.atan(1/focalScale),znear:nearPlane,zfar:farPlane}}]:undefined;
  if(orbit)nodes.push({name:'Viewport camera',camera:0,matrix:cameraNodeMatrix(orbit,cameras[state.scene])});
