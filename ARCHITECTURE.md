@@ -1,0 +1,22 @@
+# ViewportNano architecture
+
+Read SPEC.md first. One product: a fullscreen live 3D instrument, immediate tactile edits, honest hybrid routing, reversible revisions, portable exports. No framework, external fonts, icon library, image network dependency, or landing page.
+
+## Ownership and coordination
+
+Lead owns src/main.ts, src/contracts.ts, build/serve scripts and root documentation/config. p1 owns src/engine/; p2 owns src/ai/ and src/firebase/; p3 owns src/ui/ and tests/. Isolated worktrees /workspace/wt/p1, p2, p3; branches feat/p1-engine, feat/p2-hybrid-ai, feat/p3-ui-qa. No peer edits outside its modules. Ask Lead before altering shared contracts. Use `. /workspace/env.sh` for every shell command. No nested workers. Only GitHub MCP for this repository. Never change SPEC.md or LICENSE.
+
+## Module interface (canonical: src/contracts.ts)
+
+- p1 exports `createEngine(canvas: HTMLCanvasElement, initial: SceneState): Engine` from src/engine/index.ts. Starts its own requestAnimationFrame loop, caches all loop temporaries. Implements 4 procedural scenes and bounded StructurePart geometry. Engine owns orbit camera and rendering; setState only called for changes. Compare renders current and previous state split by scissor; export must reflect current scene. Shader edits must retain last working program on failure. No thrown errors on device/context loss.
+- p2 exports `createAIRouter(): AIRouter` from src/ai/index.ts. Optional build configuration is `globalThis.__FIREBASE_CONFIG__` injected by build script; declared in src/env.d.ts. Read SDK types from node_modules, do not guess. Keep SDK modules in lazy imports, no Firebase network activity without complete config. Local deterministic compiler is labeled Local Hybrid Demo, never labeled Gemini. Browser LanguageModel only claimed after capability and actual execution evidence. only_in_cloud refuses local substitution if unavailable; only_on_device never sends cloud requests. cancel invalidates pending work. Validate finite numeric ranges, shape count <=96 and shader size limits before returning patches. Offline set synchronously disables cloud routes and suspends Firebase networking. Persist safely without unhandled rejection.
+- p3 exports `createUI(root: HTMLElement, actions: UIActions): UIView` from src/ui/index.ts and imports its own native CSS. Creates canvas and minimal fullscreen shell. Full-bleed canvas, small top toolbar, compact scene index, bottom prompt and numeric telemetry, collapsible parameter panel. Matte dark dividers, vermilion/steel state colors, concise editorial scene title. Default viewport must remain >85% visible. Mobile does not show a permanently open inspector. Custom rails are accessible role=slider with keyboard+pointer support. No native range/select.
+- Lead stores scene state, revision before/after and undo/redo, joins every user action to engine/router/UI, rejects stale async completions, and exposes `window.__VIEWPORTNANO__` for QA: ready, getState(), getMetrics(), runPrompt(text), setScene(id), setOffline(bool), compileShader(source), exports through UI.
+
+## Build and QA
+
+`bun install`; `bunx tsc --noEmit`; `bun test`; `bun run build`; `bun run verify`. Browser core JS/CSS gzip budget <180KB excluding lazy Firebase chunks. scripts/build.ts bundles src/main.ts to dist with splitting/minification and generates dist/index.html, offline service worker, and build metrics. scripts/serve.ts is a Bun static server bound to 0.0.0.0:4173, with path traversal protection. tests/verify.mjs starts server if needed, uses system /usr/bin/chromium with SwiftShader flags, records actual renderer, RAF and JS CPU timings, console/WebGL errors and screenshots. Software renderer timing must never be passed off as hardware 60fps. Verify cold boot, all four scenes, mobile, offline prompt, undo, compare, valid and invalid GLSL rollback, GLB header, PNG dimensions, standalone HTML offline load. Meaningful core validator/router tests in tests/*.test.ts.
+
+## Persistence and integrity
+
+Local revision history is bounded and versioned, with parse/schema checks. Firestore data stays under authenticated users/{uid}/ paths. Config absence is normal and visible in the UI. App Check before cloud requests. No secrets in repo. Firebase web configuration is public; debug token only in local .env, never committed or automatically shipped in production. All costly cloud requests require explicit user action in the product. No invented savings, costs, model version or performance readings.
