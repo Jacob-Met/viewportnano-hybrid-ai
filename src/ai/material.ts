@@ -20,7 +20,7 @@ const relative=new RegExp('\\bby\\s*'+magnitude);
 const prefixPercent=new RegExp(number+'\\s*(percent(?:age)?|%)\\s+(?:more|less|higher|lower)\\b');
 const coordinatedNames='(?:exposure|brightness|warmth|lightwarmth|wetness|roughness|metalness|fog|bloom)';
 const coordinated=new RegExp('\\b(raise|lower|increase|reduce|decrease|set|keep|reset|halve|double|remove)\\s+(?:the\\s+)?('+coordinatedNames+')\\s+and\\s+(?:the\\s+)?('+coordinatedNames+')\\b(\\s+(?:by|to|at)\\s*'+number+'\\s*(?:percentage points?|percent(?:age)?|%)?)?','gi');
-const held=/\b(?:keep|leave|preserve|retain|without (?:changing|touching|altering)|do not|don't|avoid|unchanged)\b/;
+const held=/\b(?:keep|leave|preserve|retain|without (?:changing|touching|altering|modifying|affecting)|do not|don't|avoid|unchanged)\b/;
 
 export function directionClauses(prompt:string) {
   // A submitted shader is one authoring command. Its source may contain GLSL
@@ -29,9 +29,9 @@ export function directionClauses(prompt:string) {
   const expanded=prompt.replace(coordinated,(_all,verb,first,second,amount='')=>
     verb+' '+first+amount+', '+verb+' '+second+amount
   );
-  return expanded.split(/\s+(?=without\s+(?:changing|altering|touching))|\s*[,;\n]\s*|\s+(?:and(?:\s+then)?|but|then|while|with)\s+/i).map(s=>s.trim()).filter(Boolean);
+  return expanded.split(/\s+(?=without\s+(?:changing|altering|touching|modifying|affecting))|\s*[,;\n]\s*|\s+(?:and(?:\s+then)?|but|then|while|with)\s+/i).map(s=>s.trim()).filter(Boolean);
 }
-export function heldDirection(clause:string) {return held.test(clause);}
+export function heldDirection(clause:string) {return held.test(clause) || /\bno (?:changes?|edits?|adjustments?) to\b|\bno (?:\w+\s+){1,3}(?:changes?|edits?)\b|\b(?:stays?|remains?) (?:the same|as is)\b/.test(clause);}
 export function boundParam(key:ParamKey,value:number) {
   const [min,max]=LIMITS[key];
   return Math.round((Math.max(min,Math.min(max,value))+Number.EPSILON)*1000)/1000;
@@ -61,16 +61,16 @@ function nextValue(clause:string,control:Control,match:RegExpExecArray,current:n
   const strength=/\b(slightly|gently|subtly|touch|little|bit)\b/.test(clause)?0.5:/\b(much|dramatically|strongly|lot)\b/.test(clause)?1.5:1;
   return current+sign*control.step*strength;
 }
-export function editMaterial(clause:string,state:SceneParams,params:Partial<SceneParams>,explicitRoughness:boolean) {
+export function editMaterial(clause:string,state:SceneParams,params:Partial<SceneParams>,explicitRoughness:boolean,held:ReadonlySet<ParamKey>) {
   clause=clause.replace(/^(?:make|give)\s+(?:the|my|our|this|these)\s+.*?\b(?:rings?|orbs?|mech|arch|cathedral|shader|scene|material|surface|lighting)\b\s+/,'');
   clause=clause.replace(/\b(?:on|around|behind|above|below|beside|near)\s+(?:the|my|our|this|these|existing|current)\s+.*?(?=\s+(?:by|to|at)\s*[+-]?(?:\d|\.\d)|$)/g,' ');
   for(const control of controls) {
     const match=control.words.exec(clause);
-    if(!match) continue;
+    if(!match || held.has(control.key)) continue;
     const current=params[control.key]??state[control.key];
     const next=boundParam(control.key,nextValue(clause,control,match,current));
     params[control.key]=next;
-    if(control.key==='wetness' && match[0]!=='wetness' && !explicitRoughness) {
+    if(control.key==='wetness' && match[0]!=='wetness' && !explicitRoughness && !held.has('roughness')) {
       params.roughness=boundParam('roughness',(params.roughness??state.roughness)-(next-current)*0.65);
     }
   }

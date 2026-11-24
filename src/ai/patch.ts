@@ -88,7 +88,7 @@ export function compileLocal(prompt:string,state:SceneState,preview=false):Scene
   const explicitRoughness=clauses.some(c=>namesRoughness(c.toLowerCase()));
   for(const [i,raw] of clauses.entries()) {
     const clause=raw.toLowerCase();
-    if(holds.skipped.has(i) || preview && wantsStructure(clause)) continue;
+    if(holds.skipped.has(i) || (preview || holds.structures) && wantsStructure(clause)) continue;
     const structure=localStructure(clause,patch.structures??state.structures??[]);
     if(structure) {
       if(!preview){patch.structures=structure.structures;authored.push(structure.description);}
@@ -96,10 +96,10 @@ export function compileLocal(prompt:string,state:SceneState,preview=false):Scene
     }
     const material=localShader(raw,patch.shader??state.shader);
     if(material) {
-      if(!preview){patch.shader=material.shader;authored.push(material.description);}
+      if(!preview && !holds.shader){patch.shader=material.shader;authored.push(material.description);}
       continue;
     }
-    editMaterial(clause,state.params,params,explicitRoughness);
+    editMaterial(clause,state.params,params,explicitRoughness,holds.params);
   }
   if (!Object.keys(params).length && !patch.structures && !patch.shader) {
     if (!preview) throw new Error('Local Hybrid Demo understands material, light, fog, bloom, simple structures, and common shader typos. Try “warmer light” or “add two pillars”.');
