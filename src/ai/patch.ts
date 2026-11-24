@@ -6,14 +6,14 @@ export const LIMITS = { exposure: [0.2, 2.5], roughness: [0, 1], metalness: [0, 
 const scenes = ['torii', 'reactor', 'alpine', 'lab'];
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const bounded = (n: unknown, low: number, high: number): n is number => typeof n === 'number' && Number.isFinite(n) && n >= low && n <= high;
-const triple = (v: unknown, low: number, high: number) => Array.isArray(v) && v.length === 3 && v.every(n => bounded(n, low, high));
+const triple = (v: unknown, low: number, high: number) => Array.isArray(v) && v.length === 3 && [0,1,2].every(i => bounded(v[i], low, high));
 const invalid = (): never => { throw new Error('The model returned an invalid scene edit.'); };
 export function validatePatch(value: unknown): ScenePatch {
   if (!record(value) || typeof value.summary !== 'string' || !value.summary.trim() || value.summary.length > 240) return invalid();
   if (Object.keys(value).some(k => !['summary','scene','params','shader','structures'].includes(k))) return invalid();
   const patch: ScenePatch = {summary: value.summary.trim()};
   if ('scene' in value) {
-    if (!scenes.includes(String(value.scene))) return invalid();
+    if (typeof value.scene!=='string' || !scenes.includes(value.scene)) return invalid();
     patch.scene = value.scene as SceneState['scene'];
   }
   if ('params' in value) {
@@ -33,7 +33,7 @@ export function validatePatch(value: unknown): ScenePatch {
   if ('structures' in value) {
     if (!Array.isArray(value.structures) || value.structures.length > 96) return invalid();
     patch.structures = value.structures.map((p: unknown) => {
-      if (!record(p) || !['sphere','box','torus','cylinder'].includes(String(p.shape)) || !triple(p.position,-64,64) || !triple(p.rotation,-32,32) || !triple(p.scale,0.01,32) || !triple(p.color,0,1)) return invalid();
+      if (!record(p) || typeof p.shape!=='string' || !['sphere','box','torus','cylinder'].includes(p.shape) || !triple(p.position,-64,64) || !triple(p.rotation,-32,32) || !triple(p.scale,0.01,32) || !triple(p.color,0,1)) return invalid();
       if (Object.keys(p).some(k => !['shape','position','rotation','scale','color','roughness','metalness'].includes(k))) return invalid();
       for (const k of ['roughness','metalness']) if (k in p && !bounded(p[k],0,1)) return invalid();
       return p as unknown as StructurePart;
@@ -44,6 +44,7 @@ export function validatePatch(value: unknown): ScenePatch {
 }
 
 export function parsePatch(text: string): ScenePatch {
+  if (text.length > 65536) return invalid();
   const raw = text.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');
   return validatePatch(JSON.parse(raw));
 }
