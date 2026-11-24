@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { verifyFirebaseFrame } from './support/verify-firebase-frame.mjs';
 
 const project = resolve(process.env.VIEWPORTNANO_PROJECT || join(import.meta.dir, '..'));
 const media = join(project, 'media');
@@ -432,6 +433,7 @@ try {
   await mobile.close();
   assert.deepEqual(errors, [], 'Unexpected console, WebGL or page errors');
   assert.deepEqual(network, [], 'Cold local build requested external network resources');
+  report.firebaseAdapter = await verifyFirebaseFrame(browser, base, project);
   report.verified = true;
 } catch (error) {
   report.verified = false;
