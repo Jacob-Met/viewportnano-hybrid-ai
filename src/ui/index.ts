@@ -43,6 +43,9 @@ export function createUI(root:HTMLElement, actions:UIActions):UIView {
   const prompt = $<HTMLInputElement>('form input');
   const btn = (name:string) => $(`[data-act="${name}"]`);
   const press = (name:string,on:boolean) => btn(name).setAttribute('aria-pressed',String(on));
+  for (const name of ['compare','wire','rotate']) press(name,false);
+  btn('undo').title='Undo edit (Ctrl / ⌘ Z)';
+  btn('redo').title='Redo edit (Ctrl / ⌘ Shift Z)';
   btn('undo').setAttribute('aria-label','Undo edit');
   btn('redo').setAttribute('aria-label','Redo edit');
   root.querySelectorAll('[data-act="close"]').forEach(b=>b.setAttribute('aria-label','Close panel'));
@@ -90,7 +93,7 @@ export function createUI(root:HTMLElement, actions:UIActions):UIView {
   const rails=new Map<ParamKey,(n:number)=>void>();
   for(const [key,label,min,max] of parameters) {
     const row=document.createElement('div');
-    row.className='rail'; row.tabIndex=0;
+    row.className='rail'; row.tabIndex=0; row.title=label+' · drag to adjust, double-click to reset';
     row.setAttribute('role','slider'); row.setAttribute('aria-label',label);
     row.setAttribute('aria-valuemin',String(min)); row.setAttribute('aria-valuemax',String(max));
     row.innerHTML=`<span>${label}</span><b></b><i></i>`; $('.rails').append(row);
