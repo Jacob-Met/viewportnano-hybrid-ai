@@ -27,7 +27,6 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  const stats:EngineMetrics & {glError:number}={glError:0,fps:0,frameMs:0,p95FrameMs:0,cpuMs:0,drawCalls:0,triangles:0,renderer,width:0,height:0,quality:'Studio'};
  let cam=cameras[state.scene],az=cam[0],el=cam[1],dist=cam[2],rotate=false,wire=false,split=.5;
  const softwareScale=Math.min(1,Math.sqrt(480000/Math.max(1,canvas.clientWidth*canvas.clientHeight)));
- const minimumScale=software?.35:.55;
  let frame=0,prevTime=0,running=true,paused=false,s=0,quality=software?softwareScale:1,slow=0,fast=0;
  let base:Target|null=null,half:Target|null=null,quarter:Target|null=null,up:Target|null=null;
  function resize(w:number,h:number){w=Math.max(1,w);h=Math.max(1,h);if(base?.w===w&&base.h===h)return;
@@ -81,10 +80,13 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  function suspend(){if(frame)cancelAnimationFrame(frame);frame=0;prevTime=0;}
  function visibility(){if(document.hidden)suspend();else schedule();}
  function tick(now:number){frame=0;if(!running||paused||document.hidden||gl.isContextLost())return;const start=performance.now(),dt=prevTime?now-prevTime:0;prevTime=now;
+ const width=canvas.clientWidth,height=canvas.clientHeight;
+ const minimumScale=software?Math.min(1,Math.max(.35,224/Math.max(1,Math.min(width,height)))):.55;
+ if(software&&quality<minimumScale)quality=minimumScale;
  if(dt>0){samplesDirty=true;freq[head]=dt;head=(head+1)%freq.length;used=Math.min(used+1,freq.length);stats.frameMs=stats.frameMs?stats.frameMs*.92+dt*.08:dt;stats.fps=1000/stats.frameMs;
  if(dt>24){slow++;fast=0;}else if(dt<17.5){fast++;slow=0;}if(slow>=(software?4:18)&&quality>minimumScale){quality=Math.max(minimumScale,quality-.125);slow=0;}if(fast>=240&&quality<1){quality=Math.min(1,quality+.0625);fast=0;}}
  s=now/1000;if(rotate)az+=Math.min(dt,65)*.00008;const dpr=Math.min(software?1:2,window.devicePixelRatio||1)*quality;
- resize(Math.round(canvas.clientWidth*dpr),Math.round(canvas.clientHeight*dpr));render();stats.cpuMs=performance.now()-start;stats.quality=quality>.95?'Studio':'Adaptive';schedule();}
+ resize(Math.round(width*dpr),Math.round(height*dpr));render();stats.cpuMs=performance.now()-start;stats.quality=quality>.95?'Studio':'Adaptive';schedule();}
  function compileShader(next:string):ShaderResult{if(next===source)return {ok:true,log:''};try{const nextProgram=program(gl,geoVert,surfaceFrag(next));gl.deleteProgram(shader.id);shader=nextProgram;source=next;state=withActiveShader(state,source);return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
  if(initial.shader!==null){compileShader(initial.shader);state=withActiveShader(initial,source);}document.addEventListener('visibilitychange',visibility);schedule();
  return {
