@@ -137,11 +137,15 @@ async function picture(page, name) {
     return true;
   });
   const cdp = await page.context().newCDPSession(page);
-  let data, timer;
+  let data, timer, renderBuffer;
   try {
     await page.evaluate(
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
     );
+    if (name)
+      renderBuffer = await page
+        .locator('canvas.stage')
+        .evaluate((canvas) => ({ width: canvas.width, height: canvas.height }));
     const shot = await Promise.race([
       cdp.send('Page.captureScreenshot', {
         format: 'png',
@@ -190,9 +194,6 @@ async function picture(page, name) {
   }, data.toString('base64'));
   assert.ok(palette > 4, 'The central scene region is blank or nearly flat: ' + name);
   if (name) {
-    const renderBuffer = await page
-      .locator('canvas.stage')
-      .evaluate((canvas) => ({ width: canvas.width, height: canvas.height }));
     report.screenshots ??= {};
     report.screenshots[name] = {
       width: data.readUInt32BE(16),
