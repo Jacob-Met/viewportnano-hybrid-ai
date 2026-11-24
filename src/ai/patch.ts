@@ -1,4 +1,5 @@
-import { LIMITS, boundParam, directionClauses, editMaterial, heldDirection, namesRoughness } from './material';
+import { requestedHolds, respectHolds } from './holds';
+import { LIMITS, boundParam, editMaterial, namesRoughness } from './material';
 import { localShader, usableShader } from './shader';
 import { localStructure, wantsStructure } from './structure';
 import type { ParamKey, ScenePatch, SceneState, StructurePart } from '../contracts';
@@ -76,15 +77,18 @@ export function parsePatch(text: string): ScenePatch {
   return validatePatch(JSON.parse(raw));
 }
 
-export function compileLocal(prompt: string, state: SceneState, preview = false): ScenePatch {
+export function compileLocal(prompt:string,state:SceneState,preview?:false):ScenePatch;
+export function compileLocal(prompt:string,state:SceneState,preview:true):ScenePatch|null;
+export function compileLocal(prompt:string,state:SceneState,preview=false):ScenePatch|null {
   const params: ScenePatch['params'] = {};
   const patch: ScenePatch = {summary:'Local material study'};
   const authored:string[]=[];
-  const clauses=directionClauses(prompt);
+  const holds=requestedHolds(prompt);
+  const {clauses}=holds;
   const explicitRoughness=clauses.some(c=>namesRoughness(c.toLowerCase()));
-  for(const raw of clauses) {
+  for(const [i,raw] of clauses.entries()) {
     const clause=raw.toLowerCase();
-    if(heldDirection(clause) || preview && wantsStructure(clause)) continue;
+    if(holds.skipped.has(i) || (preview || holds.structures) && wantsStructure(clause)) continue;
     const structure=localStructure(clause,patch.structures??state.structures??[]);
     if(structure) {
       if(!preview){patch.structures=structure.structures;authored.push(structure.description);}
@@ -92,16 +96,20 @@ export function compileLocal(prompt: string, state: SceneState, preview = false)
     }
     const material=localShader(raw,patch.shader??state.shader);
     if(material) {
-      if(!preview){patch.shader=material.shader;authored.push(material.description);}
+      if(!preview && !holds.shader){patch.shader=material.shader;authored.push(material.description);}
       continue;
     }
-    editMaterial(clause,state.params,params,explicitRoughness);
+    editMaterial(clause,state.params,params,explicitRoughness,holds.params);
   }
   if (!Object.keys(params).length && !patch.structures && !patch.shader) {
     if (!preview) throw new Error('Local Hybrid Demo understands material, light, fog, bloom, simple structures, and common shader typos. Try “warmer light” or “add two pillars”.');
+    if(holds.skipped.size) return null;
     params.lightWarmth=boundParam('lightWarmth',state.params.lightWarmth+(state.params.lightWarmth<0.8?0.1:-0.1));
   }
   if (Object.keys(params).length) patch.params = params;
   patch.summary = [preview ? 'Local preview' : 'Local edit', Object.keys(params).join(', '), ...authored].filter(Boolean).join(' · ');
-  return validatePatch(patch);
+  const allowed=respectHolds(validatePatch(patch),holds);
+  if(!allowed && !preview) throw new Error('The requested changes affect only controls you asked to preserve.');
+  if(preview && allowed?.params && Object.entries(allowed.params).every(([key,v])=>v===state.params[key as ParamKey])) return null;
+  return allowed;
 }
