@@ -3,7 +3,7 @@ import type { CloudSession } from '../firebase/channel';
 import { compileLocal } from './patch';
 import { browserReady, browserInfer, modelPrompt, generatePatch } from './model';
 import { ledger } from './ledger';
-export { validatePatch, parsePatch, compileLocal } from './patch';
+export { validatePatch, parsePatch, compileLocal, readSavedScene, SAVED_SHADER_MAX_BYTES } from './patch';
 
 const labels: Record<AITelemetry['backend'],string> = {
   local:'Local Hybrid Demo', browser:'Browser LanguageModel', 'firebase-device':'Firebase AI · on device', 'firebase-cloud':'Firebase AI · cloud'
@@ -108,7 +108,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
       if (requested === 'only_in_cloud' && !cloudAllowed()) throw new Error('Cloud unavailable. Check Firebase and App Check configuration or Airplane Mode.');
       if (requested === 'prefer_on_device' && heavy && onPreview) onPreview(local(prompt,state,start,true));
       const effective: RoutingMode = !online() || requested === 'only_on_device' ? 'only_on_device' : heavy && configured ? 'only_in_cloud' : requested;
-      const resident = effective === 'only_in_cloud' ? false : await browserReady();
+      const resident = effective === 'only_in_cloud' ? false : await browserReady(signal);
       signal.throwIfAborted();
       let cloudAttempted = false;
       try {

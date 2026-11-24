@@ -32,7 +32,7 @@ export function validatePatch(value: unknown): ScenePatch {
   }
   if ('structures' in value) {
     if (!Array.isArray(value.structures) || value.structures.length > 96) return invalid();
-    patch.structures = value.structures.map((p: unknown) => {
+    patch.structures = Array.from(value.structures,(p: unknown) => {
       if (!record(p) || typeof p.shape!=='string' || !['sphere','box','torus','cylinder'].includes(p.shape) || !triple(p.position,-64,64) || !triple(p.rotation,-32,32) || !triple(p.scale,0.01,32) || !triple(p.color,0,1)) return invalid();
       if (Object.keys(p).some(k => !['shape','position','rotation','scale','color','roughness','metalness'].includes(k))) return invalid();
       for (const k of ['roughness','metalness']) if (k in p && !bounded(p[k],0,1)) return invalid();
@@ -41,6 +41,32 @@ export function validatePatch(value: unknown): ScenePatch {
   }
   if (Object.keys(patch).length === 1) return invalid();
   return patch;
+}
+
+export const SAVED_SHADER_MAX_BYTES = 64 * 1024;
+const utf8 = new TextEncoder();
+
+// Restored editor source was submitted to the WebGL compiler when authored.
+// Preserve its GLSL syntax; the renderer checks it against the current driver.
+export function readSavedScene(value: unknown): SceneState | null {
+  if (!record(value)) return null;
+  const shader = value.shader;
+  if (shader !== null && (
+    typeof shader !== 'string' || shader.length > SAVED_SHADER_MAX_BYTES ||
+    shader.includes('\0') || !/\bshadeMaterial\b/.test(shader) ||
+    utf8.encode(shader).byteLength > SAVED_SHADER_MAX_BYTES
+  )) return null;
+  try {
+    const patch = validatePatch({
+      summary:'Restore scene', scene:value.scene, params:value.params,
+      ...('structures' in value ? {structures:value.structures} : {})
+    });
+    if (!patch.scene || !patch.params || Object.keys(patch.params).length !== Object.keys(LIMITS).length) return null;
+    return {
+      scene:patch.scene, params:patch.params as SceneState['params'], shader,
+      ...(patch.structures ? {structures:structuredClone(patch.structures)} : {})
+    };
+  } catch { return null; }
 }
 
 export function parsePatch(text: string): ScenePatch {
