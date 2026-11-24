@@ -5,9 +5,22 @@ function count(command: string, fallback: number) {
   const match = command.match(/\b(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/);
   return match ? Math.max(1,Math.min(24,Number(match[1]) || digits.indexOf(match[1]))) : fallback;
 }
-export function localStructure(command: string, previous: StructurePart[]) {
+export function wantsStructure(command:string):boolean {
   const s = command.toLowerCase();
-  if (!/\b(rings?|torus|arch(?:es)?|pillars?|columns?|cathedral|mech|spheres?|orbs?|towers?|spires?)\b/.test(s)) return;
+  const noun=/\b(rings?|torus|arch(?:es)?|pillars?|columns?|cathedral|mech|spheres?|orbs?|towers?|spires?)\b/.exec(s);
+  if(!noun) return false;
+  const prefix=s.slice(0,noun.index);
+  const action=/\b(add|build|create|construct|generate|spawn|place|rebuild|replace|design)\b/.exec(prefix);
+  const simple=/^(?:(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+|bronze|copper|gold|brass|steel|chrome|red|scarlet|articulated|gothic|pointed)\s+)*$/;
+  if(action) {
+    const object=prefix.slice(action.index+action[0].length);
+    if(/\b(?:to|on|behind|around|above|below|near|for|fog|bloom|lighting|light|exposure|wetness|roughness|shader)\b/.test(object)) return false;
+  } else if(!simple.test(prefix) || s.slice(noun.index+noun[0].length).trim()) return false;
+  return true;
+}
+export function localStructure(command:string,previous:StructurePart[]) {
+  if(!wantsStructure(command)) return;
+  const s=command.toLowerCase();
   const parts: StructurePart[] = [];
   const color: V3 = /bronze|copper/.test(s) ? [0.64,0.32,0.14] : /gold|brass/.test(s) ? [0.76,0.54,0.19] : /steel|chrome/.test(s) ? [0.54,0.59,0.65] : /red|scarlet/.test(s) ? [0.66,0.13,0.08] : [0.36,0.32,0.27];
   const bright: V3 = color.map(c=>Math.min(1,c*1.5+0.06)) as V3;
