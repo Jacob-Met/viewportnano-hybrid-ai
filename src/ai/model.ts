@@ -20,13 +20,27 @@ export function abortable<T>(work:Promise<T>,signal:AbortSignal):Promise<T> {
     void work.then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));
   });
 }
+let probe:{api:ModelAPI; result:Promise<boolean>}|undefined;
+let unavailable:{api:ModelAPI; until:number}|undefined;
 export async function browserReady(signal?:AbortSignal) {
+  signal?.throwIfAborted();
   const api=languageModel();
   if(!api) return false;
-  const timer=AbortSignal.timeout(1200);
-  const guard=signal ? AbortSignal.any([signal,timer]) : timer;
-  try { return await abortable(api.availability(),guard) === 'available'; }
-  catch { signal?.throwIfAborted(); return false; }
+  if(unavailable?.api===api && performance.now()<unavailable.until) return false;
+  if(probe?.api!==api) {
+    const result=(async()=>{
+      try {
+        const status=await abortable(api.availability(),AbortSignal.timeout(1200));
+        // Only cache an explicit negative report. Download progress, timeouts
+        // and errors must remain eligible for a fresh check on the next edit.
+        if(status==='unavailable') unavailable={api,until:performance.now()+1000};
+        return status==='available';
+      } catch {return false;}
+    })();
+    probe={api,result};
+    void result.finally(()=>{if(probe?.result===result) probe=undefined;});
+  }
+  return signal ? abortable(probe.result,signal) : probe.result;
 }
 export function modelPrompt(command: string, state: SceneState) {
   return [

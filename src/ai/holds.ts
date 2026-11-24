@@ -16,16 +16,18 @@ export function requestedHolds(prompt:string) {
     previousHeld=held;
     if(!held) return;
     skipped.add(i);
-    const subject=clause.split(/\b(?:on|around|beside|inside)\b/,1)[0];
-    scene ||= /\bscene\b/.test(subject);
-    structures ||= geometry.test(subject);
-    source ||= shader.test(subject);
-    if(/\b(?:lights?|lighting)\b/.test(subject)) for(const key of ['lightWarmth','exposure','bloom'] as const) params.add(key);
-    if(/\b(?:materials?|surface)\b/.test(subject)) for(const key of ['roughness','wetness','metalness'] as const) params.add(key);
-    if(/\b(?:all parameters|all controls)\b/.test(subject)) for(const key of ['lightWarmth','exposure','bloom','roughness','wetness','metalness','fog'] as const) params.add(key);
-    // A material descriptor in “keep the fog shader” identifies the authored
-    // program. It is not an instruction to freeze the independent fog rail.
-    if(!geometry.test(subject) && !shader.test(subject)) for(const key of namedControls(subject)) params.add(key);
+    for(const target of clause.split(/\s+(?:or|nor)\s+/)) {
+      const subject=target.split(/\b(?:on|around|beside|inside)\b/,1)[0];
+      scene ||= /\bscene\b/.test(subject);
+      structures ||= geometry.test(subject);
+      source ||= shader.test(subject);
+      if(/\b(?:lights?|lighting)\b/.test(subject)) for(const key of ['lightWarmth','exposure','bloom'] as const) params.add(key);
+      if(/\b(?:materials?|surface)\b/.test(subject)) for(const key of ['roughness','wetness','metalness'] as const) params.add(key);
+      if(/\b(?:all parameters|all controls)\b/.test(subject)) for(const key of ['lightWarmth','exposure','bloom','roughness','wetness','metalness','fog'] as const) params.add(key);
+      // A material descriptor in “keep the fog shader” identifies the authored
+      // program. It is not an instruction to freeze the independent fog rail.
+      if(!geometry.test(subject) && !shader.test(subject)) for(const key of namedControls(subject)) params.add(key);
+    }
   });
   return {clauses,skipped,scene,structures,shader:source,params};
 }
