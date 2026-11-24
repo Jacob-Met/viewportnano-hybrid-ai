@@ -58,12 +58,13 @@ void main(){vec2 q=uv*2.-1.;vec3 d=vec3(q.x,1.-abs(q.x)-abs(q.y),q.y);
 export const skyFrag=`#version 300 es
 precision highp float;in vec2 uv;out vec4 fc;uniform vec3 eye,target;uniform float aspect;`+skyLookup+`
 void main(){vec3 f=normalize(target-eye),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec2 p=uv*2.-1.;vec3 d=normalize(f+(r*p.x*aspect+u*p.y)/${focalScale});fc=vec4(skySample(d)*.25,1);}`;
-export function surfaceFrag(user:string){return `#version 300 es
+export function surfaceFrag(user:string,sceneClock='viewportNanoSceneTime'){return `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 world,norm;in vec4 lightPos;flat in vec4 paint,matProps;
 uniform vec3 eye;uniform vec4 tuning;uniform vec3 climate;uniform float time;uniform int scene;
 uniform sampler2DShadow depthMap;uniform sampler2D reflection;uniform int mirrorPass;uniform mat4 reflectVP;out vec4 fc;
 `+air+skyLookup+'\n#line 1\n'+user+'\n#line 1000\n'+`
+uniform float ${sceneClock};
 float visibility(vec3 N,vec3 L){vec3 p=lightPos.xyz/lightPos.w*.5+.5; if(any(lessThan(p,vec3(0)))||any(greaterThan(p,vec3(1))))return 1.;
  float bias=max(.00065,.0018*(1.-max(dot(N,L),0.)));vec2 px=vec2(1.55/1024.);float s=0.;
  for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)-.5;s+=texture(depthMap,vec3(p.xy+k*px,p.z-bias));}return s*.25;}
@@ -89,7 +90,7 @@ void main(){
  float water=(kind>1.5&&kind<2.5)?wet*smoothstep(.13,.84,grain)*smoothstep(.6,.96,N.y):0.;
  if(scene==3)water*=.11;else if(scene==1)water*=.30;
  float r=clamp(matProps.z+tuning.x-.48-water*.46,.055,.98),metal=clamp(matProps.w+tuning.y-.32,0.,1.);
- if(kind>2.5 && kind<3.5){float bands=.5+.5*sin(world.y*20.+sin(world.x*5.+time)*2.);base*=.64+.7*bands;}
+ if(kind>2.5 && kind<3.5){float bands=.5+.5*sin(world.y*20.+sin(world.x*5.+${sceneClock})*2.);base*=.64+.7*bands;}
  base=max(vec3(0.),shadeMaterial(base,N,world,time));float nv=max(.001,dot(N,V)),nl=max(0.,dot(N,L)),nh=max(.001,dot(N,H)),vh=max(.001,dot(V,H));
  float a=r*r,a2=a*a,den=nh*nh*(a2-1.)+1.;float D=a2/(3.14159*den*den+.00002),k=(r+1.)*(r+1.)/8.;
  vec3 f0=mix(vec3(.045),base,metal),F=f0+(1.-f0)*pow(1.-vh,5.);
@@ -110,8 +111,8 @@ void main(){
   rgb+=base*vec3(.24,.29,.32)*max(dot(N,normalize(vec3(.83,.30,-.48))),0.)*.56;
   if(world.z< -7.4 && abs(N.z)>.7){vec2 q=vec2(world.x*.17,(world.y-3.)*.30);rgb+=vec3(.021,.023,.025)*exp(-dot(q,q));}
  }else rgb=mix(rgb,env,clamp(water*(.24+.64*fres)+metal*(.08+.4*fres),0.,.94));
- rgb+=sunColor*pow(1.-nv,4.)*.095*(.3+nl)+base*matProps.y*(1.+.022*sin(time*5.));
- if(scene==0||scene==1){vec3 lampPos=scene==0?vec3(2.85,1.57,5.6):vec3(0,3.6,0);vec3 to=lampPos-world;rgb+=vec3(1.,.39,.09)*base*(1.4+.07*sin(time*6.))*max(dot(N,normalize(to)),0.)/(.7+dot(to,to)*.22);}
+ rgb+=sunColor*pow(1.-nv,4.)*.095*(.3+nl)+base*matProps.y*(1.+.022*sin(${sceneClock}*5.));
+ if(scene==0||scene==1){vec3 lampPos=scene==0?vec3(2.85,1.57,5.6):vec3(0,3.6,0);vec3 to=lampPos-world;rgb+=vec3(1.,.39,.09)*base*(1.4+.07*sin(${sceneClock}*6.))*max(dot(N,normalize(to)),0.)/(.7+dot(to,to)*.22);}
  float dist=length(eye-world),fog=1.-exp(-pow(dist*(.0027+climate.y*.018),1.38));
  if(scene==0&&world.z< -12.)fog+=.13*exp(-max(0.,world.y)*.13)*smoothstep(12.,32.,-world.z);
  if(scene==3)fog*=.23;

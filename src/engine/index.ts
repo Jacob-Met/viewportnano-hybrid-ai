@@ -6,7 +6,7 @@ import {viewProjection,type Part} from './geometry';
 import {makeScene,cameras} from './scenes';
 import {defaultShader,geoVert,maskVert,maskFrag,shadowVert,shadowFrag,fullVert,atmosphereFrag,skyFrag,surfaceFrag,blurFrag,toneFrag} from './shaders';
 import {exportGLB,exportHTML} from './exports';
-import {program,target,release,sceneResource,releaseScene,type Res,type Target,type Program} from './gpu';
+import {program,target,release,sceneResource,releaseScene,updateSpecimenMaterials,type Res,type Target,type Program} from './gpu';
 type PausableEngine=Engine & {setPaused(value:boolean):void};
 const sceneIndex={torii:0,reactor:1,alpine:2,lab:3};
 function withActiveShader(state:SceneState,active:string):SceneState{
@@ -16,7 +16,12 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  let state=initial,res=sceneResource(gl,makeScene(state),state.scene==='torii'),previous:SceneState|null=null,before:Res|null=null,beforeProgram:Program|null=null;
  let selection:{part:Part;resource:Res;group:Res['groups'][number]}|null=null,showOutline=false;
  const mask=program(gl,maskVert,maskFrag);
- let source=defaultShader,shader=program(gl,geoVert,surfaceFrag(source));
+ function materialProgram(src:string){
+  // Keep private scene animation separate from the public authored clock, including legacy GLSL names.
+  let clock='viewportNanoSceneTime';while(src.includes(clock))clock+='_';
+  const p=program(gl,geoVert,surfaceFrag(src,clock));p.u.sceneClock=p.u[clock];return p;
+ }
+ let source=defaultShader,shader=materialProgram(source);
  const sun=program(gl,shadowVert,shadowFrag),sky=program(gl,fullVert,skyFrag),blur=program(gl,fullVert,blurFrag),tone=program(gl,fullVert,toneFrag);
  gl.useProgram(blur.id);gl.uniform1i(blur.u.source,0);gl.useProgram(tone.id);gl.uniform1i(tone.u.source,0);gl.uniform1i(tone.u.glow,1);
  const atmosphere=program(gl,fullVert,atmosphereFrag);gl.useProgram(sky.id);gl.uniform1i(sky.u.skyAtlas,4);
@@ -66,7 +71,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  const a=w/h,changed=st!==lastState||p!==lastProgram||az!==lastAz||el!==lastEl||dist!==lastDist||a!==lastAspect||mirror!==lastMirror;
  if(changed){const c=cameras[st.scene],heading=cameraAzimuth(st,a),distance=dist*portraitDistance(a);eye[0]=c[3]+Math.sin(heading)*Math.cos(el)*distance;eye[1]=c[4]+Math.sin(el)*distance;eye[2]=c[5]+Math.cos(heading)*Math.cos(el)*distance;
  const ty=mirror?-c[4]:c[4];if(mirror)eye[1]=-eye[1];viewProjection(vp,eye,c[3],ty,c[5],a);if(mirror)r.reflection.vp.set(vp);gl.uniform3fv(sky.u.eye,eye);gl.uniform3f(sky.u.target,c[3],ty,c[5]);gl.uniform1f(sky.u.aspect,a);}triangle();
- gl.enable(gl.DEPTH_TEST);gl.useProgram(p.id);gl.uniform1f(p.u.time,s);if(changed){gl.uniformMatrix4fv(p.u.vp,false,vp);gl.uniformMatrix4fv(p.u.lightVP,false,lightVP);gl.uniform3fv(p.u.eye,eye);
+ gl.enable(gl.DEPTH_TEST);gl.useProgram(p.id);gl.uniform1f(p.u.sceneClock,s);if(p.u.time!=null)gl.uniform1f(p.u.time,s);if(changed){gl.uniformMatrix4fv(p.u.vp,false,vp);gl.uniformMatrix4fv(p.u.lightVP,false,lightVP);gl.uniform3fv(p.u.eye,eye);
  const q=st.params;gl.uniform4f(p.u.tuning,q.roughness,q.metalness,q.wetness,0);gl.uniform3f(p.u.climate,q.lightWarmth,q.fog,0);gl.uniform1i(p.u.scene,sceneIndex[st.scene]);gl.uniform1i(p.u.depthMap,2);gl.uniform1i(p.u.skyAtlas,4);gl.uniform1i(p.u.mirrorPass,mirror?1:0);gl.uniformMatrix4fv(p.u.reflectVP,false,r.reflection.vp);gl.uniform1i(p.u.reflection,3);lastState=st;lastProgram=p;lastAz=az;lastEl=el;lastDist=dist;lastAspect=a;lastMirror=mirror;}texture(2,r.t);texture(3,mirror?quarter!.t:(r.reflection.target?.t??quarter!.t));updateVisible(gl,r,vp,mirror);draw(r,wire,mirror,st.scene==='lab');if(showOutline&&!mirror)markSelected(r);gl.disable(gl.SCISSOR_TEST);}
  function blurStep(from:Target,to:Target,first:number,radius:number){gl.bindFramebuffer(gl.FRAMEBUFFER,to.f);gl.viewport(0,0,to.w,to.h);texture(0,from.t);gl.uniform2f(blur.u.stepSize,radius/from.w,radius/from.h);gl.uniform1i(blur.u.first,first);triangle();}
  function prepareSky(st:SceneState,r:Res){if(r.warmth===st.params.lightWarmth)return;r.warmth=st.params.lightWarmth;
@@ -79,9 +84,9 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
   if(cache.target?.w!==w||cache.target.h!==h){
    if(cache.target)release(gl,cache.target);cache.target=target(gl,w,h,true);cache.program=null;
   }
-  if(cache.program===p.id&&cache.az===az&&cache.el===el&&cache.dist===dist&&cache.wire===wire&&
+  if((p.u.time==null||cache.materialTime===s)&&cache.program===p.id&&cache.az===az&&cache.el===el&&cache.dist===dist&&cache.wire===wire&&
    cache.roughness===q.roughness&&cache.metalness===q.metalness&&cache.wetness===q.wetness&&cache.warmth===q.lightWarmth&&cache.fog===q.fog)return;
-  paint(st,r,p,0,w,true);cache.program=p.id;cache.az=az;cache.el=el;cache.dist=dist;cache.wire=wire;
+  paint(st,r,p,0,w,true);cache.materialTime=s;cache.program=p.id;cache.az=az;cache.el=el;cache.dist=dist;cache.wire=wire;
   cache.roughness=q.roughness;cache.metalness=q.metalness;cache.wetness=q.wetness;cache.warmth=q.lightWarmth;cache.fog=q.fog;
  }
  function render(compare=true){
@@ -123,13 +128,14 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(dt>24){slow++;fast=0;}else if(dt<17.5){fast++;slow=0;}if(slow>=(software?4:18)&&quality>minimumScale){quality=Math.max(minimumScale,quality-.125);slow=0;}if(fast>=240&&quality<1){quality=Math.min(1,quality+.0625);fast=0;}}
  s=now/1000;if(rotate)az+=Math.min(dt,65)*.00008;const dpr=(software?1:Math.min(2,window.devicePixelRatio||1))*quality;
  resize(Math.round(width*dpr),Math.round(height*dpr));render();stats.cpuMs=performance.now()-start;stats.quality=quality>.95?'Studio':'Adaptive';schedule();}
- function compileShader(next:string):ShaderResult{if(next===source)return {ok:true,log:''};try{const nextProgram=program(gl,geoVert,surfaceFrag(next));gl.deleteProgram(shader.id);shader=nextProgram;source=next;state=withActiveShader(state,source);return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
+ function compileShader(next:string):ShaderResult{if(next===source)return {ok:true,log:''};try{const nextProgram=materialProgram(next);gl.deleteProgram(shader.id);shader=nextProgram;source=next;state=withActiveShader(state,source);return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
  if(initial.shader!==null){compileShader(initial.shader);state=withActiveShader(initial,source);}document.addEventListener('visibilitychange',visibility);schedule();
  return {
  setState(next){const changed=next.scene!==state.scene;if(changed||(next.structures!==state.structures&&JSON.stringify(next.structures)!==JSON.stringify(state.structures))){const nr=sceneResource(gl,makeScene(next),next.scene==='torii');if(selection?.resource===res)selection=null;releaseScene(gl,res);res=nr;}
+ else if(next.scene==='lab'&&next.materialOverrides!==state.materialOverrides)updateSpecimenMaterials(gl,res,next);
  if(changed){pendingOrbit=undefined;cam=cameras[next.scene];az=cam[0];el=cam[1];dist=cam[2];}compileShader(next.shader??defaultShader);state=withActiveShader(next,source);},
  setComparison(prev,amount){split=Math.max(0,Math.min(1,amount));if(prev===previous)return;if(before){if(selection?.resource===before)selection=null;releaseScene(gl,before);before=null;}if(beforeProgram){gl.deleteProgram(beforeProgram.id);beforeProgram=null;}previous=prev;
- if(prev){before=sceneResource(gl,makeScene(prev),prev.scene==='torii');try{beforeProgram=program(gl,geoVert,surfaceFrag(prev.shader||defaultShader));}catch{beforeProgram=null;}}},
+ if(prev){before=sceneResource(gl,makeScene(prev),prev.scene==='torii');try{beforeProgram=materialProgram(prev.shader||defaultShader);}catch{beforeProgram=null;}}},
  orbit(dx,dy){az-=dx*.005;el=Math.max(-.10,Math.min(1.24,el+dy*.004));},zoom(delta){dist=Math.max(5.8,Math.min(68,dist*Math.exp(Math.max(-600,Math.min(600,delta))*.001)));},
  select(x,y){
   const onPrevious=previous!==null&&before!==null&&x*canvas.width<Math.round(canvas.width*split);
@@ -140,6 +146,8 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
   selection=part&&group?{part,group,resource:selectedGeometry}:null;
   return part?.name??null;
  },
+ getSelectedMaterial:()=>selection?.resource===res?selection.part.materialId??null:null,
+ clearSelection(){selection=null;},
  setPaused(value){if(paused===value)return;paused=value;if(paused){suspend();if(!gl.isContextLost())gl.flush();}else schedule();},
  setWireframe(v){wire=v;},setAutoRotate(v){rotate=v;},compileShader,getShader:()=>source,
  getMetrics(){if(!stats.glError)stats.glError=gl.getError();if(samplesDirty){sorted.set(freq);sorted.fill(Infinity,used);sorted.sort();stats.p95FrameMs=sorted[Math.ceil(used*.95)-1];samplesDirty=false;}return stats;},
@@ -160,7 +168,7 @@ export function createEngine(canvas:HTMLCanvasElement,initial:SceneState,orbit?:
  activeShader=live.getShader();state=withActiveShader(requested,activeShader);live.setComparison(prev,split);live.setWireframe(wire);live.setAutoRotate(rotate);live.setPaused(paused);}}
  canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',restored);
  return {setPaused(value){paused=value;live?.setPaused(value);},setState(s){if(s.scene!==state.scene)lastOrbit=undefined;state=s;if(live){live.setState(s);activeShader=live.getShader();state=withActiveShader(s,activeShader);}},setComparison(p,s){prev=p;split=s;live?.setComparison(p,s);},setWireframe(v){wire=v;live?.setWireframe(v);},setAutoRotate(v){rotate=v;live?.setAutoRotate(v);},
- orbit(x,y){live?.orbit(x,y);},zoom(d){live?.zoom(d);},select:(x,y)=>live?.select(x,y)??null,compileShader(src){const r=live?.compileShader(src)??{ok:false,log:'WebGL2 unavailable'};if(r.ok){activeShader=src;state=withActiveShader(state,src);}return r;},
+ orbit(x,y){live?.orbit(x,y);},zoom(d){live?.zoom(d);},select:(x,y)=>live?.select(x,y)??null,getSelectedMaterial:()=>live?.getSelectedMaterial?.()??null,clearSelection(){live?.clearSelection?.();},compileShader(src){const r=live?.compileShader(src)??{ok:false,log:'WebGL2 unavailable'};if(r.ok){activeShader=src;state=withActiveShader(state,src);}return r;},
  getShader:()=>live?.getShader()??activeShader,getMetrics:()=>live?.getMetrics()??offline,exportGLB:()=>live?.exportGLB()??exportGLB(withActiveShader(state,activeShader),makeScene(state),lastOrbit),exportHTML:()=>live?.exportHTML()??exportHTML(withActiveShader(state,activeShader),lastOrbit),
  exportPNG:()=>live?.exportPNG()??Promise.reject(new Error('WebGL2 unavailable')),dispose(){canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);live?.dispose();live=null;}};
 }

@@ -1,11 +1,12 @@
-import type {SceneState,SceneId} from '../contracts';
+import {LAB_MATERIALS,materialValue} from '../materials';
+import type {SceneState,SceneId,MaterialId} from '../contracts';
 import {transform,type Shape,type Part} from './geometry';
 type RGB=[number,number,number];
 const ink:RGB=[.07,.085,.087],slate:RGB=[.24,.27,.27],red:RGB=[.48,.080,.025],darkRed:RGB=[.33,.09,.04],brass:RGB=[.59,.42,.20],paper:RGB=[.94,.84,.65],amber:RGB=[1,.57,.18],pine:RGB=[.062,.121,.093],steel:RGB=[.43,.49,.48];
 export const cameras:Record<SceneId,number[]>={torii:[.25,-.035,16.15,0,3.30,-1.60],reactor:[.34,.22,16.0,0,3.3,0],alpine:[.17,.15,21,0,2.9,-2],lab:[.19,.23,15,0,1.65,0]};
 export function makeScene(state:SceneState):Part[]{
  const parts:Part[]=[];let seed=1433;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- function add(name:string,shape:Shape,x:number,y:number,z:number,w:number,h:number,d:number,color:RGB,surface=0,emit=0,rx=0,ry=0,rz=0,rough=.56,metal=.18){parts.push({shape,name,mat:transform(x,y,z,w,h,d,rx,ry,rz),color,surface,emit,rough,metal});}
+ function add(name:string,shape:Shape,x:number,y:number,z:number,w:number,h:number,d:number,color:RGB,surface=0,emit=0,rx=0,ry=0,rz=0,rough=.56,metal=.18,materialId?:MaterialId){parts.push({materialId,shape,name,mat:transform(x,y,z,w,h,d,rx,ry,rz),color,surface,emit,rough,metal});}
  function rod(name:string,a:RGB,b:RGB,r:number,col:RGB){
  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz),x=dx/l,y=dy/l,z=dz/l,k=Math.hypot(x,z);
  const m=transform((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,l,r);
@@ -151,8 +152,8 @@ export function makeScene(state:SceneState):Part[]{
  add('Specimen tab','box',x,.10,z+1.03,.59,.11,.33,brass);
  for(let j=0;j<=i;j++)add('Sample index','box',x+.046*(2*j-i),.159,z+1.03,.019,.012,.15,ink);
  const cols:RGB[]=[[.86,.81,.70],[.62,.112,.055],[.53,.55,.55],[.65,.44,.21],[.099,.104,.103]];
- const roughness=[.20,.11,.23,.43,.83],metal=[.02,.13,.95,.88,.16];
- add('BRDF sample '+(i+1),'sphere',x,h+1.01,z,1.99,1.99,1.99,cols[i],4,0,0,0,0,roughness[i],metal[i]);}
+ const specimen=LAB_MATERIALS[i];
+ add(specimen.label,'sphere',x,h+1.01,z,1.99,1.99,1.99,cols[i],4,0,0,0,0,materialValue(state,specimen.id,'roughness'),materialValue(state,specimen.id,'metalness'),specimen.id);}
  add('Calibration hoop','torus',0,3,-3.5,6.65,.92,6.65,[.17,.183,.179],0,0,Math.PI/2);
  for(let i=0;i<19;i++)add('Calibration ruler','box',(i-9)*.5,.02,3.02,.028,.026,i%3===0?.42:.20,paper);}
  for(const p of (state.structures||[]).slice(0,96))add('Procedural '+p.shape,p.shape,...p.position,...p.scale,p.color,0,0,...p.rotation,p.roughness,p.metalness);
