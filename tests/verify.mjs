@@ -7,160 +7,309 @@ import { chromium } from 'playwright';
 
 const project = resolve(process.env.VIEWPORTNANO_PROJECT || join(import.meta.dir, '..'));
 const media = join(project, 'media');
-await mkdir(media, {recursive:true});
-const temp = await mkdtemp(join(tmpdir(),'viewportnano-qa-'));
-const freePort = Bun.serve({hostname:'127.0.0.1',port:0,fetch:()=>new Response()});
+await mkdir(media, { recursive: true });
+const temp = await mkdtemp(join(tmpdir(), 'viewportnano-qa-'));
+const freePort = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response() });
 const port = freePort.port;
 await freePort.stop(true);
-const base = process.env.VIEWPORTNANO_URL || 'http://127.0.0.1:'+port;
-const server = process.env.VIEWPORTNANO_URL ? null : Bun.spawn([process.execPath,'scripts/serve.ts'],{
-  cwd:project,env:{...process.env,PORT:String(port)},stdout:'inherit',stderr:'inherit'
-});
-const errors = [], network = [], report = {scenes:[],devices:{},exports:{},errors,externalRequests:network};
+const base = process.env.VIEWPORTNANO_URL || 'http://127.0.0.1:' + port;
+const server = process.env.VIEWPORTNANO_URL
+  ? null
+  : Bun.spawn([process.execPath, 'scripts/serve.ts'], {
+      cwd: project,
+      env: { ...process.env, PORT: String(port) },
+      stdout: 'inherit',
+      stderr: 'inherit',
+    });
+const errors = [],
+  network = [],
+  report = { scenes: [], devices: {}, exports: {}, errors, externalRequests: network };
 let browser;
 function observe(page) {
-  page.on('pageerror',error=>errors.push(error.message));
-  page.on('console',msg=>{if(msg.type()==='error'||/GL_INVALID_|WebGL: INVALID_|CONTEXT_LOST_WEBGL/.test(msg.text())) errors.push(msg.text());});
-  page.on('request',req=>{if(/^https?:/.test(req.url()) && new URL(req.url()).origin!==new URL(base).origin) network.push(req.url());});
-}
-const wait = ms => new Promise(r=>setTimeout(r,ms));
-async function boot(page) {
-  observe(page);
-  await page.goto(base,{waitUntil:'load'});
-  await page.waitForFunction(()=>window.__VIEWPORTNANO__?.ready,undefined,{timeout:30000});
-  await page.waitForFunction(()=>window.__VIEWPORTNANO__.getMetrics()?.drawCalls>0);
-}
-async function sample(page) {
-  return page.evaluate(async()=>{
-    const step=()=>new Promise(resolve=>requestAnimationFrame(resolve));
-    for(let i=0;i<5;i++) await step();
-    const intervals=[];
-    let previous=await step();
-    for(let i=0;i<30;i++){const t=await step(); intervals.push(t-previous); previous=t;}
-    const seconds=intervals.reduce((a,b)=>a+b,0)/1000;
-    intervals.sort((a,b)=>a-b);
-    const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2');
-    const extension=gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer=extension?gl.getParameter(extension.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-    const stage=canvas.getBoundingClientRect();
-    return {renderer,glError:gl.getError(),samples:intervals.length,rafFPS:+(intervals.length/seconds).toFixed(2),
-      rafP95Ms:+intervals[Math.ceil(intervals.length*.95)-1].toFixed(2),metrics:window.__VIEWPORTNANO__.getMetrics(),
-      canvasCoverage:stage.width*stage.height/(innerWidth*innerHeight),horizontalOverflow:document.documentElement.scrollWidth>innerWidth};
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' || /GL_INVALID_|WebGL: INVALID_|CONTEXT_LOST_WEBGL/.test(msg.text()))
+      errors.push(msg.text());
+  });
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url()) && new URL(req.url()).origin !== new URL(base).origin)
+      network.push(req.url());
   });
 }
-async function picture(page,name) {
-  const data=await page.screenshot({path:join(media,name),animations:'disabled'});
-  const palette=await page.evaluate(async b64=>{
-    const img=new Image();img.src='data:image/png;base64,'+b64;await img.decode();
-    const canvas=document.createElement('canvas');canvas.width=72;canvas.height=48;
-    const ctx=canvas.getContext('2d');
-    ctx.drawImage(img,img.width*.15,img.height*.22,img.width*.7,img.height*.55,0,0,72,48);
-    const pixels=ctx.getImageData(0,0,72,48).data;
-    const colors=new Set();
-    for(let i=0;i<pixels.length;i+=4)colors.add((pixels[i]>>4)*256+(pixels[i+1]>>4)*16+(pixels[i+2]>>4));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function boot(page) {
+  observe(page);
+  await page.goto(base, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready, undefined, { timeout: 30000 });
+  await page.waitForFunction(() => window.__VIEWPORTNANO__.getMetrics()?.drawCalls > 0);
+}
+async function sample(page) {
+  return page.evaluate(async () => {
+    const step = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    for (let i = 0; i < 5; i++) await step();
+    const intervals = [];
+    let previous = await step();
+    for (let i = 0; i < 30; i++) {
+      const t = await step();
+      intervals.push(t - previous);
+      previous = t;
+    }
+    const seconds = intervals.reduce((a, b) => a + b, 0) / 1000;
+    intervals.sort((a, b) => a - b);
+    const canvas = document.querySelector('canvas'),
+      gl = canvas.getContext('webgl2');
+    const extension = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = extension
+      ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL)
+      : gl.getParameter(gl.RENDERER);
+    const stage = canvas.getBoundingClientRect();
+    const overlayArea = ['.topbar', 'footer', '.scenes', '.viewtools', '.command form'].reduce(
+      (sum, selector) => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return sum + rect.width * rect.height;
+      },
+      0
+    );
+    return {
+      renderer,
+      glError: gl.getError(),
+      samples: intervals.length,
+      rafFPS: +(intervals.length / seconds).toFixed(2),
+      rafP95Ms: +intervals[Math.ceil(intervals.length * 0.95) - 1].toFixed(2),
+      metrics: window.__VIEWPORTNANO__.getMetrics(),
+      canvasCoverage: (stage.width * stage.height) / (innerWidth * innerHeight),
+      visibleViewportFraction: 1 - overlayArea / (innerWidth * innerHeight),
+      horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+}
+async function picture(page, name) {
+  const data = await page.screenshot({
+    ...(name ? { path: join(media, name) } : {}),
+    animations: 'disabled',
+  });
+  const palette = await page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + b64;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 72;
+    canvas.height = 48;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(
+      img,
+      img.width * 0.15,
+      img.height * 0.22,
+      img.width * 0.7,
+      img.height * 0.55,
+      0,
+      0,
+      72,
+      48
+    );
+    const pixels = ctx.getImageData(0, 0, 72, 48).data;
+    const colors = new Set();
+    for (let i = 0; i < pixels.length; i += 4)
+      colors.add((pixels[i] >> 4) * 256 + (pixels[i + 1] >> 4) * 16 + (pixels[i + 2] >> 4));
     return colors.size;
-  },data.toString('base64'));
-  assert.ok(palette>4,'The central scene region is blank or nearly flat: '+name);
+  }, data.toString('base64'));
+  assert.ok(palette > 4, 'The central scene region is blank or nearly flat: ' + name);
   return palette;
 }
-async function getState(page) {return page.evaluate(()=>window.__VIEWPORTNANO__.getState());}
-function validateMeasurement(m) {
-  assert.equal(m.glError,0);assert.ok(m.canvasCoverage>=.85);assert.equal(m.horizontalOverflow,false);
-  assert.ok(m.rafFPS>0);assert.ok(m.metrics.drawCalls>0);assert.ok(m.metrics.triangles>0);
+async function getState(page) {
+  return page.evaluate(() => window.__VIEWPORTNANO__.getState());
 }
-async function saveExport(page,ext) {
-  await page.getByRole('button',{name:'Export',exact:false}).first().click();
-  const download=page.waitForEvent('download',{timeout:60000});
-  await page.locator('[data-export="'+ext+'"]').click();
-  const result=await download,file=join(temp,'scene.'+ext);
-  assert.ok(result.suggestedFilename().endsWith('.'+ext));
+function validateMeasurement(m) {
+  assert.equal(m.glError, 0);
+  assert.ok(m.canvasCoverage >= 0.85);
+  assert.ok(m.visibleViewportFraction >= 0.85, 'Opaque controls cover more than 15% of the stage');
+  assert.equal(m.horizontalOverflow, false);
+  assert.ok(m.rafFPS > 0);
+  assert.ok(m.metrics.drawCalls > 0);
+  assert.ok(m.metrics.triangles > 0);
+}
+async function saveExport(page, ext) {
+  await page.getByRole('button', { name: 'Export', exact: false }).first().click();
+  const download = page.waitForEvent('download', { timeout: 60000 });
+  await page.locator('[data-export="' + ext + '"]').click();
+  const result = await download,
+    file = join(temp, 'scene.' + ext);
+  assert.ok(result.suggestedFilename().endsWith('.' + ext));
   await result.saveAs(file);
-  return {file,buffer:await readFile(file)};
+  return { file, buffer: await readFile(file) };
 }
 try {
-  let ready=false;
-  for(let i=0;i<100;i++){try{if((await fetch(base)).ok){ready=true;break;}}catch{} await wait(100);}
-  assert.ok(ready,'Built server never returned its index at '+base);
-  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:[
-    '--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--no-sandbox','--disable-dev-shm-usage'
-  ]});
-  const desktop=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:1});
-  const page=await desktop.newPage();await boot(page);
-  const primary=await sample(page);validateMeasurement(primary);
-  report.devices.desktop=primary;
-  await page.locator('.message').waitFor({state:'hidden',timeout:15000});
-  primary.quantizedColors=await picture(page,'desktop-1920x1080.png');
-  console.log('Desktop sampled',JSON.stringify(primary));
-  for(const id of ['torii','reactor','alpine','lab']){
-    await page.locator('[data-scene="'+id+'"]').click();
-    await page.waitForFunction(id=>window.__VIEWPORTNANO__.getState().scene===id,id);
-    const m=await page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return window.__VIEWPORTNANO__.getMetrics();});
-    assert.ok(m.drawCalls>0 && m.triangles>0);report.scenes.push({scene:id,drawCalls:m.drawCalls,triangles:m.triangles});
+  let ready = false;
+  for (let i = 0; i < 100; i++) {
+    try {
+      if ((await fetch(base)).ok) {
+        ready = true;
+        break;
+      }
+    } catch {}
+    await wait(100);
+  }
+  assert.ok(ready, 'Built server never returned its index at ' + base);
+  browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    args: [
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--autoplay-policy=no-user-gesture-required',
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+    ],
+  });
+  const desktop = await browser.newContext({
+    viewport: { width: 1920, height: 1080 },
+    deviceScaleFactor: 1,
+  });
+  const page = await desktop.newPage();
+  await boot(page);
+  const primary = await sample(page);
+  validateMeasurement(primary);
+  report.devices.desktop = primary;
+  await page.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
+  primary.quantizedColors = await picture(page, 'desktop-1920x1080.png');
+  console.log('Desktop sampled', JSON.stringify(primary));
+  for (const id of ['torii', 'reactor', 'alpine', 'lab']) {
+    await page.locator('[data-scene="' + id + '"]').click();
+    await page.waitForFunction((id) => window.__VIEWPORTNANO__.getState().scene === id, id);
+    const m = await page.evaluate(async () => {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return window.__VIEWPORTNANO__.getMetrics();
+    });
+    assert.ok(m.drawCalls > 0 && m.triangles > 0);
+    let colors = primary.quantizedColors;
+    if (id !== 'torii') {
+      await page.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
+      colors = await picture(page, id + '-1920x1080.png');
+    }
+    report.scenes.push({
+      scene: id,
+      drawCalls: m.drawCalls,
+      triangles: m.triangles,
+      quantizedColors: colors,
+    });
   }
   await page.locator('[data-act="inspector"]').click();
-  const rail=page.getByRole('slider',{name:'Roughness'}), initial=Number(await rail.getAttribute('aria-valuenow'));
-  await rail.focus();await page.keyboard.press('ArrowRight');
-  assert.ok((await getState(page)).params.roughness>initial);
-  await rail.dblclick();assert.equal((await getState(page)).params.roughness,initial);
+  const rail = page.getByRole('slider', { name: 'Roughness' }),
+    initial = Number(await rail.getAttribute('aria-valuenow'));
+  await rail.focus();
+  await page.keyboard.press('ArrowRight');
+  assert.ok((await getState(page)).params.roughness > initial);
+  await rail.dblclick();
+  assert.equal((await getState(page)).params.roughness, initial);
   await page.keyboard.press('Escape');
   await page.locator('[data-act="offline"]').click();
-  assert.equal(await page.evaluate(()=>window.__VIEWPORTNANO__.offline()),true);
-  const before=await getState(page);
+  assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.offline()), true);
+  const before = await getState(page);
   await desktop.setOffline(true);
-  await page.getByRole('textbox',{name:'Scene prompt'}).fill('warmer light and wetter stone');
-  await page.getByRole('button',{name:'Apply scene prompt'}).click();
-  await page.waitForFunction(n=>window.__VIEWPORTNANO__.getState().params.lightWarmth>n,before.params.lightWarmth);
-  const after=await getState(page);
-  assert.ok(after.params.wetness>before.params.wetness);
-  const telemetry=await page.evaluate(()=>window.__VIEWPORTNANO__.getAI());
-  assert.equal(telemetry?.offline,true);assert.ok(['browser','local','firebase-device'].includes(telemetry.backend));report.offline=telemetry;
-  await page.getByRole('button',{name:'Undo edit'}).click();assert.deepEqual(await getState(page),before);
-  await page.getByRole('button',{name:'Redo edit'}).click();assert.deepEqual(await getState(page),after);
+  await page.getByRole('textbox', { name: 'Scene prompt' }).fill('warmer light and wetter stone');
+  await page.getByRole('button', { name: 'Apply scene prompt' }).click();
+  await page.waitForFunction(
+    (n) => window.__VIEWPORTNANO__.getState().params.lightWarmth > n,
+    before.params.lightWarmth
+  );
+  const after = await getState(page);
+  assert.ok(after.params.wetness > before.params.wetness);
+  const telemetry = await page.evaluate(() => window.__VIEWPORTNANO__.getAI());
+  assert.equal(telemetry?.offline, true);
+  assert.ok(['browser', 'local', 'firebase-device'].includes(telemetry.backend));
+  report.offline = telemetry;
+  await page.getByRole('button', { name: 'Undo edit' }).click();
+  assert.deepEqual(await getState(page), before);
+  await page.getByRole('button', { name: 'Redo edit' }).click();
+  assert.deepEqual(await getState(page), after);
   await page.locator('[data-act="compare"]').click();
-  const divider=page.getByRole('slider',{name:'Before and after split'});
-  await divider.focus();await page.keyboard.press('ArrowRight');assert.equal(await divider.getAttribute('aria-valuenow'),'51');
+  const divider = page.getByRole('slider', { name: 'Before and after split' });
+  await divider.focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await divider.getAttribute('aria-valuenow'), '51');
   await page.locator('[data-act="compare"]').click();
   await page.locator('[data-act="shader"]').click();
-  const editor=page.getByRole('textbox',{name:'Shader source'});
-  const source=await editor.inputValue();assert.ok(source.trim().length);
-  await page.getByRole('button',{name:'Compile shader'}).click();assert.equal(await page.locator('.compile output').textContent(),'Compiled');
-  const revision=await page.evaluate(()=>window.__VIEWPORTNANO__.currentRevision());
-  await editor.fill(source+'\nTHIS_IS_NOT_GLSL');
-  await page.getByRole('button',{name:'Compile shader'}).click();
-  assert.notEqual(await page.locator('.compile output').textContent(),'Compiled');
-  assert.equal(await page.evaluate(()=>window.__VIEWPORTNANO__.getShader()),source);
-  assert.equal(await page.evaluate(()=>window.__VIEWPORTNANO__.currentRevision()),revision);
-  assert.equal(await page.evaluate(()=>window.__VIEWPORTNANO__.getMetrics().drawCalls>0),true);
+  const editor = page.getByRole('textbox', { name: 'Shader source' });
+  const source = await editor.inputValue();
+  assert.ok(source.trim().length);
+  await page.getByRole('button', { name: 'Compile shader' }).click();
+  assert.equal(await page.locator('.compile output').textContent(), 'Compiled');
+  const revision = await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision());
+  await editor.fill(source + '\nTHIS_IS_NOT_GLSL');
+  await page.getByRole('button', { name: 'Compile shader' }).click();
+  assert.notEqual(await page.locator('.compile output').textContent(), 'Compiled');
+  assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getShader()), source);
+  assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()), revision);
+  assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getMetrics().drawCalls > 0), true);
   await page.keyboard.press('Escape');
-  const {buffer:glb}=await saveExport(page,'glb');
-  assert.equal(glb.toString('ascii',0,4),'glTF');assert.equal(glb.readUInt32LE(4),2);assert.equal(glb.readUInt32LE(8),glb.length);
-  const jsonLength=glb.readUInt32LE(12);assert.equal(glb.toString('ascii',16,20),'JSON');
-  const manifest=JSON.parse(glb.toString('utf8',20,20+jsonLength));assert.ok(manifest.meshes.length && manifest.nodes.length);
-  report.exports.glb={bytes:glb.length,nodes:manifest.nodes.length,meshes:manifest.meshes.length};
-  const {buffer:png}=await saveExport(page,'png');assert.equal(png.toString('ascii',1,4),'PNG');assert.equal(png.readUInt32BE(16),1920);assert.equal(png.readUInt32BE(20),1080);
-  report.exports.png={bytes:png.length,width:1920,height:1080};
-  const {file,buffer:html}=await saveExport(page,'html');assert.ok(html.toString().toLowerCase().includes('<canvas'));
-  const standalone=await desktop.newPage();observe(standalone);
-  await standalone.goto(pathToFileURL(file).href,{waitUntil:'load'});
-  await standalone.waitForFunction(()=>document.querySelector('canvas')?.width>0);
-  await standalone.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-  assert.equal(await standalone.evaluate(()=>!!document.querySelector('canvas').getContext('webgl2')),true);
-  report.exports.html={bytes:html.length,offline:true};
+  const { buffer: glb } = await saveExport(page, 'glb');
+  assert.equal(glb.toString('ascii', 0, 4), 'glTF');
+  assert.equal(glb.readUInt32LE(4), 2);
+  assert.equal(glb.readUInt32LE(8), glb.length);
+  const jsonLength = glb.readUInt32LE(12);
+  assert.equal(glb.toString('ascii', 16, 20), 'JSON');
+  const manifest = JSON.parse(glb.toString('utf8', 20, 20 + jsonLength));
+  assert.ok(manifest.meshes.length && manifest.nodes.length);
+  report.exports.glb = {
+    bytes: glb.length,
+    nodes: manifest.nodes.length,
+    meshes: manifest.meshes.length,
+  };
+  const { buffer: png } = await saveExport(page, 'png');
+  assert.equal(png.toString('ascii', 1, 4), 'PNG');
+  assert.equal(png.readUInt32BE(16), 1920);
+  assert.equal(png.readUInt32BE(20), 1080);
+  report.exports.png = { bytes: png.length, width: 1920, height: 1080 };
+  const { file, buffer: html } = await saveExport(page, 'html');
+  assert.ok(html.toString().toLowerCase().includes('<canvas'));
+  const standalone = await desktop.newPage();
+  observe(standalone);
+  await standalone.goto(pathToFileURL(file).href, { waitUntil: 'load' });
+  await standalone.waitForFunction(() => document.querySelector('canvas')?.width > 0);
+  await standalone.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+  );
+  assert.equal(
+    await standalone.evaluate(() => !!document.querySelector('canvas').getContext('webgl2')),
+    true
+  );
+  report.exports.html = {
+    bytes: html.length,
+    offline: true,
+    quantizedColors: await picture(standalone),
+  };
   await desktop.close();
-  const mobile=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
-  const phone=await mobile.newPage();await boot(phone);const small=await sample(phone);validateMeasurement(small);report.devices.mobile=small;
-  await phone.locator('.message').waitFor({state:'hidden',timeout:15000});
-  small.quantizedColors=await picture(phone,'mobile-390x844.png');
-  await phone.locator('[data-act="inspector"]').tap();assert.equal(await phone.getByRole('slider',{name:'Roughness'}).isVisible(),true);
-  console.log('Mobile sampled',JSON.stringify(small));await mobile.close();
-  assert.deepEqual(errors,[],'Unexpected console, WebGL or page errors');
-  assert.deepEqual(network,[],'Cold local build requested external network resources');
-  report.verified=true;
-} catch(error) {
-  report.verified=false;report.failure=String(error);throw error;
+  const mobile = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const phone = await mobile.newPage();
+  await boot(phone);
+  const small = await sample(phone);
+  validateMeasurement(small);
+  report.devices.mobile = small;
+  await phone.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
+  small.quantizedColors = await picture(phone, 'mobile-390x844.png');
+  await phone.locator('[data-act="inspector"]').tap();
+  assert.equal(await phone.getByRole('slider', { name: 'Roughness' }).isVisible(), true);
+  console.log('Mobile sampled', JSON.stringify(small));
+  await mobile.close();
+  assert.deepEqual(errors, [], 'Unexpected console, WebGL or page errors');
+  assert.deepEqual(network, [], 'Cold local build requested external network resources');
+  report.verified = true;
+} catch (error) {
+  report.verified = false;
+  report.failure = String(error);
+  throw error;
 } finally {
-  if(browser) await browser.close();
-  if(server) {server.kill();await server.exited;}
-  await writeFile(join(media,'verification.json'),JSON.stringify(report,null,2)+'\n');
-  await rm(temp,{recursive:true,force:true});
+  if (browser) await browser.close();
+  if (server) {
+    server.kill();
+    await server.exited;
+  }
+  await writeFile(join(media, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
+  await rm(temp, { recursive: true, force: true });
 }
