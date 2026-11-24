@@ -13,21 +13,27 @@ const undoStack:SceneState[]=[];
 const redoStack:SceneState[]=[];
 let revision=1, comparing=false, split=0.5, mode:RoutingMode='prefer_on_device', offline=false;
 let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:ParamKey|null=null, paramTime=0;
+let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
 const router=createAIRouter();
 let savedState:SceneState|null=null;
-try {const raw=localStorage.getItem('viewportnano.scene.v1');if(raw){const s:unknown=JSON.parse(raw);if(isScene(s))savedState=s;}} catch { /* Storage is optional in private browsing. */ }
-function isScene(value:unknown):value is SceneState {
- if(!value||typeof value!=='object')return false;
+try {const raw=localStorage.getItem('viewportnano.scene.v1');if(raw)savedState=readScene(JSON.parse(raw));} catch { /* Storage is optional in private browsing. */ }
+function readScene(value:unknown):SceneState|null {
+ if(!value||typeof value!=='object')return null;
  const v=value as Partial<SceneState>;
- try {validatePatch({summary:'Restore saved scene',scene:v.scene,params:v.params,...(v.shader===null?{}:{shader:v.shader}),...(v.structures?{structures:v.structures}:{})});return !!v.params&&Object.keys(DEFAULT_PARAMS).every(k=>typeof v.params?.[k as ParamKey]==='number');}catch{return false;}
+ try {
+  if(v.shader!==null&&typeof v.shader!=='string')return null;
+  const patch=validatePatch({summary:'Restore saved scene',scene:v.scene,params:v.params,...(v.shader===null?{}:{shader:v.shader}),...('structures' in v?{structures:v.structures}:{})});
+  if(!patch.scene||!patch.params||!Object.keys(DEFAULT_PARAMS).every(k=>typeof patch.params?.[k as ParamKey]==='number'))return null;
+  return {scene:patch.scene,params:{...DEFAULT_PARAMS,...patch.params},shader:patch.shader??null,...(patch.structures?{structures:patch.structures}:{})};
+ }catch{return null;}
 }
 if(savedState)state=clone(savedState);
 function persist(){try{localStorage.setItem('viewportnano.scene.v1',JSON.stringify(state));}catch{/* Optional local persistence. */}}
 function sync(){engine?.setState(state);engine?.setComparison(comparing?before:null,split);view.updateState(state,revision);persist();}
-function cancelPending(){epoch++;router.cancel();view.setStatus('');}
+function cancelPending(){epoch++;router.cancel();if(previewActive){previewActive=false;lastTelemetry=previewPreviousTelemetry;engine?.setState(state);view.updateState(state,revision);}view.setStatus('');}
 function checkpoint(){undoStack.push(clone(state));if(undoStack.length>HISTORY_LIMIT)undoStack.shift();redoStack.length=0;before=clone(state);revision++;}
-function commit(next:SceneState){checkpoint();state=next;sync();}
+function commit(next:SceneState){paramKey=null;checkpoint();state=next;sync();}
 function setScene(id:SceneId){if(!SCENES.some(s=>s.id===id))return;cancelPending();paramKey=null;commit({scene:id,params:{...DEFAULT_PARAMS},shader:null});view.setShader(engine?.getShader()??'');view.setStatus(SCENES.find(s=>s.id===id)!.subtitle);}
 function setParam(key:ParamKey,value:number){
  if(!(key in DEFAULT_PARAMS)||!Number.isFinite(value))return;
@@ -43,13 +49,13 @@ function applyPatch(patch:ScenePatch,base:SceneState):SceneState{
 }
 async function runPrompt(text:string){
  const prompt=text.trim().slice(0,4000);if(!prompt)return;
- cancelPending();const request=epoch;const base=clone(state);paramKey=null;
+ cancelPending();const request=epoch;const base=clone(state);paramKey=null;previewPreviousTelemetry=lastTelemetry;
  view.setStatus('Working on your revision…',true);
  try{
-  const result=await router.run(prompt,base,mode,preview=>{if(request!==epoch)return;try{state=applyPatch(preview.patch,base);engine?.setState(state);view.updateState(state,revision);lastTelemetry=preview.telemetry;view.setStatus('Local preview · refining scene',true);}catch{/* A preview cannot invalidate the working scene. */}});
-  if(request!==epoch)return;state=base;const next=applyPatch(result.patch,base);commit(next);lastTelemetry=result.telemetry;view.setShader(engine?.getShader()??'');view.setStatus(result.patch.summary);
+  const result=await router.run(prompt,base,mode,preview=>{if(request!==epoch)return;try{const transient=applyPatch(preview.patch,base);previewActive=true;engine?.setState(transient);view.updateState(transient,revision);lastTelemetry=preview.telemetry;view.setStatus('Local preview · refining scene',true);}catch{/* A preview cannot invalidate the working scene. */}});
+  if(request!==epoch)return;previewActive=false;const next=applyPatch(result.patch,base);commit(next);lastTelemetry=result.telemetry;view.setShader(engine?.getShader()??'');view.setStatus(result.patch.summary);
   void router.persistRevision(state,prompt,result.telemetry).catch(()=>{});
- }catch(error){if(request!==epoch)return;state=base;engine?.setState(state);view.updateState(state,revision);view.setStatus(error instanceof Error?error.message:'Could not apply that revision');}
+ }catch(error){if(request!==epoch)return;previewActive=false;lastTelemetry=previewPreviousTelemetry;state=base;engine?.setState(state);view.updateState(state,revision);view.setStatus(error instanceof Error?error.message:'Could not apply that revision');}
 }
 function setOffline(value:boolean){offline=value;cancelPending();router.setOffline(value);if(value)mode='only_on_device';else if(mode==='only_on_device')mode='prefer_on_device';view.setStatus(value?'Airplane Mode · all requests stay on this device':'Auto hybrid routing restored');}
 function compileShader(source:string):ShaderResult{const result=engine?.compileShader(source)??{ok:false,log:'Renderer is not ready'};if(result.ok){cancelPending();commit({...clone(state),shader:source});view.setStatus('Shader compiled · revision saved');}else view.setStatus('Compile error · last working shader retained');return result;}
