@@ -46,7 +46,7 @@ const engine = {
   dispose: noop,
 };
 const view = {
-  canvas: {},
+  canvas: new EventTarget(),
   setShader: noop,
   setStatus: noop,
   setCapabilities: noop,
