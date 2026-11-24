@@ -26,7 +26,7 @@ export function sceneResource(gl:GL,parts:Part[]){
  const wire=gl.createBuffer()!,fill=gl.createBuffer()!;
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wire);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.lines,gl.STATIC_DRAW);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,fill);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.triangles,gl.STATIC_DRAW);
- groups.push({shape,vao,v,attrs,wire,fill,wired:false,count:mesh.triangles.length,instances:items.length,total:items.length,original:instances,visible:new Float32Array(instances.length),bounds:boundsForInstances(mesh.vertices,items)});}
+ groups.push({shape,vao,v,attrs,wire,fill,wired:false,count:mesh.triangles.length,instances:items.length,total:items.length,original:instances,mask:new Uint8Array(items.length).fill(1),visible:new Float32Array(instances.length),bounds:boundsForInstances(mesh.vertices,items)});}
  gl.bindVertexArray(null);const f=gl.createFramebuffer()!,t=gl.createTexture()!;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1024,1024,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return {parts,groups,f,t,dirty:true,env:target(gl,384,384,false),warmth:NaN,
