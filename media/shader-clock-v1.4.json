@@ -1,0 +1,179 @@
+{
+  "source": {
+    "localSource": "76bea3a97e62e29c9f483b3606cd4719ed957dac",
+    "publishedSource": "518ba5822d3fed037ed6db5ea016c669d4383af2",
+    "renderer": "Mesa llvmpipe / native GLES"
+  },
+  "before": [
+    {
+      "label": "defaultCold",
+      "draws": 31,
+      "screen": "da35031fe701540456",
+      "mirror": "9796299d7dc81c2b0e"
+    },
+    {
+      "label": "default",
+      "draws": 13,
+      "screen": "21bf27ab79218a7fba",
+      "mirror": "9796299d7dc81c2b0e"
+    },
+    {
+      "label": "default2",
+      "draws": 13,
+      "screen": "86d5e764d4d5fd6091",
+      "mirror": "9796299d7dc81c2b0e"
+    },
+    {
+      "label": "staticCold",
+      "draws": 22,
+      "screen": "2b26a209511b5d11d3",
+      "mirror": "fdeec975ec020f3bb5"
+    },
+    {
+      "label": "static",
+      "draws": 13,
+      "screen": "7502f7a2313b162f48",
+      "mirror": "fdeec975ec020f3bb5"
+    },
+    {
+      "label": "authoredCold",
+      "draws": 22,
+      "screen": "7ba431f72d18de7ced",
+      "mirror": "3cd28e5d6091624b20"
+    },
+    {
+      "label": "authoredNext",
+      "draws": 13,
+      "screen": "4c3046b0459cb6acd2",
+      "mirror": "3cd28e5d6091624b20"
+    },
+    {
+      "label": "sameTime",
+      "draws": 13,
+      "screen": "4c3046b0459cb6acd2",
+      "mirror": "3cd28e5d6091624b20"
+    },
+    {
+      "label": "freshReference",
+      "draws": 22,
+      "screen": "c99aca2ae46daaa1cb",
+      "mirror": "799d31159a07cf3373"
+    },
+    {
+      "label": "argCold",
+      "draws": 22,
+      "screen": "c99aca2ae46daaa1cb",
+      "mirror": "799d31159a07cf3373"
+    },
+    {
+      "label": "argNext",
+      "draws": 13,
+      "screen": "f8ed9a4641ffb7c00a",
+      "mirror": "799d31159a07cf3373"
+    },
+    {
+      "label": "splitCold",
+      "draws": 41,
+      "screen": "605c647ebadfe52189",
+      "mirror": "89c71b3004e92e020f"
+    },
+    {
+      "label": "splitNext",
+      "draws": 23,
+      "screen": "97a153ccffa80fa3c4",
+      "mirror": "89c71b3004e92e020f"
+    },
+    {
+      "label": "splitSame",
+      "draws": 23,
+      "screen": "97a153ccffa80fa3c4",
+      "mirror": "89c71b3004e92e020f"
+    }
+  ],
+  "after": [
+    {
+      "label": "defaultCold",
+      "draws": 31,
+      "screen": "da35031fe701540456",
+      "mirror": "9796299d7dc81c2b0e"
+    },
+    {
+      "label": "default",
+      "draws": 13,
+      "screen": "21bf27ab79218a7fba",
+      "mirror": "9796299d7dc81c2b0e"
+    },
+    {
+      "label": "default2",
+      "draws": 13,
+      "screen": "86d5e764d4d5fd6091",
+      "mirror": "9796299d7dc81c2b0e"
+    },
+    {
+      "label": "staticCold",
+      "draws": 22,
+      "screen": "2b26a209511b5d11d3",
+      "mirror": "fdeec975ec020f3bb5"
+    },
+    {
+      "label": "static",
+      "draws": 13,
+      "screen": "7502f7a2313b162f48",
+      "mirror": "fdeec975ec020f3bb5"
+    },
+    {
+      "label": "authoredCold",
+      "draws": 22,
+      "screen": "7ba431f72d18de7ced",
+      "mirror": "3cd28e5d6091624b20"
+    },
+    {
+      "label": "authoredNext",
+      "draws": 22,
+      "screen": "c99aca2ae46daaa1cb",
+      "mirror": "799d31159a07cf3373"
+    },
+    {
+      "label": "sameTime",
+      "draws": 13,
+      "screen": "c99aca2ae46daaa1cb",
+      "mirror": "799d31159a07cf3373"
+    },
+    {
+      "label": "freshReference",
+      "draws": 22,
+      "screen": "c99aca2ae46daaa1cb",
+      "mirror": "799d31159a07cf3373"
+    },
+    {
+      "label": "argCold",
+      "draws": 22,
+      "screen": "c99aca2ae46daaa1cb",
+      "mirror": "799d31159a07cf3373"
+    },
+    {
+      "label": "argNext",
+      "draws": 22,
+      "screen": "ddb614c2f66677edf4",
+      "mirror": "4234191cf00ee231a5"
+    },
+    {
+      "label": "splitCold",
+      "draws": 50,
+      "screen": "ec8175d435d6cdd615",
+      "mirror": "89c71b3004e92e020f"
+    },
+    {
+      "label": "splitNext",
+      "draws": 32,
+      "screen": "a687fda6c30c6c7b2a",
+      "mirror": "0b9c688b43a7351556"
+    },
+    {
+      "label": "splitSame",
+      "draws": 23,
+      "screen": "a687fda6c30c6c7b2a",
+      "mirror": "0b9c688b43a7351556"
+    }
+  ]
+}

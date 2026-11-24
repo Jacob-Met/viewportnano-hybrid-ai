@@ -1,0 +1,60 @@
+{
+  "source": {
+    "localSource": "eee5326b3d8bb7ea9dc354b7738a2ffa409abd2b",
+    "publishedSource": "0ff4f5b9ddd561ee45b5b6dd28f8c4589b9a29c6",
+    "renderer": "Chromium 158 / ANGLE Vulkan SwiftShader"
+  },
+  "base": "24af16a3",
+  "changed": "c854c77f",
+  "restored": "24af16a3",
+  "before": [
+    32,
+    8,
+    9
+  ],
+  "after": [
+    32,
+    8,
+    9
+  ],
+  "uploads": [
+    {
+      "dst": 280,
+      "src": 70,
+      "len": 2
+    }
+  ],
+  "specimens": [
+    [
+      "lab.v1/specimen/1",
+      0.2,
+      0.02
+    ],
+    [
+      "lab.v1/specimen/2",
+      0.11,
+      0.13
+    ],
+    [
+      "lab.v1/specimen/3",
+      0,
+      0.62
+    ],
+    [
+      "lab.v1/specimen/4",
+      0.43,
+      0.88
+    ],
+    [
+      "lab.v1/specimen/5",
+      0.83,
+      0.16
+    ]
+  ],
+  "hit": [
+    0.5,
+    0.32000000000000006
+  ],
+  "reload": "c854c77f",
+  "glError": 0
+}

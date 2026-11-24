@@ -38,6 +38,8 @@ The provided rules restrict `users/{uid}/...` to that authenticated user. There 
 
 Select Cloud and apply a structural prompt. Confirm **Firebase AI · cloud**, `InferenceSource.IN_CLOUD`, valid App Check, and the authenticated user's Firestore revision. Test access isolation with another user. Switch to Airplane Mode during an outstanding request, then restore connectivity and check queued synchronization. Cloud-only mode must refuse an offline request.
 
+For a targeted material check, select an After-pane Lab specimen and request “reduce selected metalness by 20%.” Auto and device-only compile supported specimen factors before inference. Explicit Cloud mode keeps its cloud route and validates its response against the captured specimen, requested factors and resolved numeric values, with one repair attempt. Picking another target or losing the graphics context cancels the pending result. Before-pane or missing selections must leave the scene unchanged.
+
 Reload with Airplane Mode enabled and confirm the badge and device-only route remain selected. Stored routing is applied before pending revisions can synchronize; leaving Airplane Mode restores Auto, which can replay the queue. Choosing the device-only route while online also suspends cloud synchronization.
 
 For device inference, use a compatible browser with an already resident LanguageModel. Check the returned inference source and measured latency. No model download starts automatically. Adapter fixtures do not prove a particular Nano version or real hardware latency.

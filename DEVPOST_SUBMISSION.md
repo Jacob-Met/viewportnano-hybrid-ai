@@ -16,7 +16,7 @@ The implementation uses Bun, TypeScript, native CSS, procedural raw WebGL2, Fire
 | 0:42–0:55 | Drag the comparison divider, then undo and redo. “Every revision remains inspectable and reversible.” |
 | 0:55–1:18 | Reconnect and demonstrate a configured Firebase cloud structural request. Show its actual inference source. |
 | 1:18–1:32 | Compile a GLSL typo. Show the error and retained working render. |
-| 1:32–1:46 | Switch through the other three scenes. “One renderer, one editing model, four procedural studies.” |
+| 1:32–1:46 | Open Material Lab, select one specimen and apply “make this rougher.” Compare it with the four unchanged surfaces, then undo. |
 | 1:46–2:00 | Export GLB and open the HTML viewer offline. |
 
 Record the cloud segment only after live service verification. An unavailable Firebase environment must be shown as unavailable; never substitute a simulated response for a live claim.
