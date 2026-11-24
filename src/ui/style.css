@@ -513,6 +513,10 @@ body {
   background: none;
   border: 0;
 }
+.source textarea::selection {
+  color: var(--ink);
+  background-color: #853b2a;
+}
 .compile output {
   font: 11px/1.4 var(--mono);
   max-height: 80px;
