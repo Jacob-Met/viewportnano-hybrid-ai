@@ -207,6 +207,14 @@ async function picture(page, name) {
 async function getState(page) {
   return page.evaluate(() => window.__VIEWPORTNANO__.getState());
 }
+async function readCameraMatrix(page) {
+  return page.evaluate(async () => {
+    const buffer = await (await window.__VIEWPORTNANO__.exportBlob('glb')).arrayBuffer();
+    const length = new DataView(buffer).getUint32(12, true);
+    const model = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
+    return model.nodes.find((node) => typeof node.camera === 'number')?.matrix;
+  });
+}
 async function assertRouting(page, mode, offline) {
   const actual = await page.evaluate(() => ({
     mode: window.__VIEWPORTNANO__.mode(),
@@ -221,7 +229,10 @@ async function assertRouting(page, mode, offline) {
   assert.equal(actual.mode, mode);
   assert.equal(actual.offline, offline);
   assert.equal(actual.airplanePressed, String(offline));
-  assert.deepEqual(actual.routes.filter((r) => r.active).map((r) => r.mode), [mode]);
+  assert.deepEqual(
+    actual.routes.filter((r) => r.active).map((r) => r.mode),
+    [mode]
+  );
   for (const route of actual.routes)
     assert.equal(route.disabled, offline && route.mode !== 'only_on_device');
 }
@@ -476,12 +487,7 @@ try {
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()), revision);
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getMetrics().drawCalls > 0), true);
   await page.keyboard.press('Escape');
-  const initialCamera = await page.evaluate(async () => {
-    const buffer = await (await window.__VIEWPORTNANO__.exportBlob('glb')).arrayBuffer();
-    const length = new DataView(buffer).getUint32(12, true);
-    const model = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
-    return model.nodes.find((node) => typeof node.camera === 'number')?.matrix;
-  });
+  const initialCamera = await readCameraMatrix(page);
   assert.equal(initialCamera?.length, 16);
   await page.mouse.move(930, 560);
   await page.mouse.down();
@@ -515,6 +521,46 @@ try {
   assert.ok(projection.znear > 0 && projection.zfar > projection.znear);
   for (const start of [0, 4, 8])
     assert.ok(Math.abs(Math.hypot(...cameraNode.matrix.slice(start, start + 3)) - 1) < 0.000001);
+  const beforeHide = await getState(page);
+  const lifecycle = await page.evaluate(async () => {
+    const qa = window.__VIEWPORTNANO__,
+      canvas = document.querySelector('canvas.stage');
+    const revision = qa.currentRevision(),
+      context = canvas.getContext('webgl2');
+    const draw = context.drawArrays,
+      own = Object.getOwnPropertyDescriptor(context, 'drawArrays');
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    let draws = 0;
+    context.drawArrays = function (...args) {
+      draws++;
+      return draw.apply(this, args);
+    };
+    try {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+      await frames();
+      const drawsWhileHidden = draws;
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      await frames();
+      return {
+        simulation: 'Synthetic persisted pagehide/pageshow',
+        sameCanvas: canvas === document.querySelector('canvas.stage'),
+        sameContext: canvas.getContext('webgl2') === context,
+        sameRevision: revision === qa.currentRevision(),
+        drawsWhileHidden,
+        drawsAfterResume: draws - drawsWhileHidden,
+      };
+    } finally {
+      if (own) Object.defineProperty(context, 'drawArrays', own);
+      else delete context.drawArrays;
+    }
+  });
+  assert.ok(lifecycle.sameCanvas && lifecycle.sameContext && lifecycle.sameRevision);
+  assert.equal(lifecycle.drawsWhileHidden, 0);
+  assert.ok(lifecycle.drawsAfterResume > 0, 'Renderer did not resume after simulated restoration');
+  assert.deepEqual(await getState(page), beforeHide);
+  assert.deepEqual(await readCameraMatrix(page), cameraNode.matrix);
+  await assertRouting(page, 'only_on_device', true);
+  report.pageLifecycle = { ...lifecycle, scenePreserved: true, cameraPreserved: true };
 
   report.exports.glb = {
     bytes: glb.length,

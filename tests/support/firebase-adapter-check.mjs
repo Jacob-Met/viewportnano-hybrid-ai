@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { mock } from 'bun:test';
+import { resolve } from 'node:path';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { infer } from '../../src/firebase/inference.ts';
 import { guardFrameTransport } from '../../src/firebase/transport.ts';
@@ -220,6 +222,43 @@ for (let e = reread.next(); e; e = reread.next()) {
 }
 assert.equal(ids.length, 2);
 for (const l of [a, a2, b, reread]) l.dispose();
+
+// The explicit frame shutdown can precede the browser's pagehide event.
+let closeCalls = 0;
+mock.module(resolve(import.meta.dir, '../../src/firebase/services.ts'), () => ({
+  openCloud: () => ({
+    close: async () => {
+      closeCalls++;
+    },
+  }),
+}));
+const frameWindow = new EventTarget();
+frameWindow.parent = { postMessage: (message) => assert.equal(message, FRAME_READY) };
+Object.assign(globalThis, {
+  window: frameWindow,
+  document: { baseURI: origin + '/firebase-runtime.html' },
+  XMLHttpRequest: class extends EventTarget {
+    send() {}
+  },
+});
+await import('../../src/firebase/runtime.ts');
+const channel = new MessageChannel();
+const connected = new Promise((done) => {
+  channel.port1.onmessage = ({ data }) => done(data);
+});
+frameWindow.dispatchEvent(
+  Object.assign(new Event('message'), {
+    origin,
+    source: frameWindow.parent,
+    ports: [channel.port2],
+    data: { type: FRAME_CONNECT, config },
+  })
+);
+assert.deepEqual(await connected, { type: 'ready' });
+frameWindow.dispatchEvent(new Event(FRAME_STOP));
+frameWindow.dispatchEvent(new Event('pagehide'));
+assert.equal(closeCalls, 1, 'Frame stop and pagehide closed the same service lifetime twice');
+channel.port1.close();
 console.log(
   'Firebase SDK fixture, frame transport/handshake and local revision persistence passed.'
 );

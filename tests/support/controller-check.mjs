@@ -32,6 +32,9 @@ let shader = defaultShader,
   comparison,
   actions,
   release;
+let cancels = 0,
+  disposed = false,
+  lateUpdates = 0;
 const engine = {
   getShader: () => shader,
   compileShader: (value) => {
@@ -39,6 +42,7 @@ const engine = {
     return { ok: true, log: '' };
   },
   setState: (state) => {
+    if (disposed) lateUpdates++;
     shader = state.shader ?? defaultShader;
   },
   setComparison: (before) => {
@@ -51,18 +55,20 @@ const view = {
   canvas: new EventTarget(),
   setRouting: (mode, offline) => routingEvents.push(['view', mode, offline]),
   setShader: noop,
-  setStatus: noop,
+  setStatus: () => {
+    if (disposed) lateUpdates++;
+  },
   setCapabilities: noop,
   setSelection: noop,
   updateTelemetry: noop,
-  dispose: noop,
+  dispose: () => {
+    disposed = true;
+  },
   updateState: (state) => {
+    if (disposed) lateUpdates++;
     displayed = structuredClone(state);
   },
 };
-const reply = new Promise((resolve) => {
-  release = resolve;
-});
 const router = {
   capabilities: async () => {
     routingEvents.push(['capabilities']);
@@ -70,12 +76,16 @@ const router = {
   },
   setOffline: (value) => routingEvents.push(['offline', value]),
   setMode: (value) => routingEvents.push(['mode', value]),
-  cancel: noop,
+  cancel: () => {
+    cancels++;
+  },
   persistRevision: async () => {},
   dispose: noop,
   async run(_text, _state, _mode, onPreview) {
     onPreview({ patch: { summary: 'Preview', params: { lightWarmth: 0.23 } }, telemetry });
-    await reply;
+    await new Promise((resolve) => {
+      release = resolve;
+    });
     return { patch: { summary: 'Late result', params: { fog: 0.95 } }, telemetry };
   },
 };
@@ -107,10 +117,21 @@ actions.mode('only_in_cloud');
 assert.equal(qa.mode(), 'only_on_device');
 assert.equal(qa.offline(), true);
 actions.offline(false);
+actions.mode('only_on_device');
 const initial = qa.getState(),
   revision = qa.currentRevision();
 const task = qa.runPrompt('build an articulated mech with blue glow');
 assert.equal(displayed.params.lightWarmth, 0.23, 'preview did not render through the view');
+const activeCancels = cancels;
+const transportCalls = () =>
+  routingEvents.filter(([action]) => ['offline', 'mode'].includes(action));
+const activeTransports = transportCalls();
+actions.offline(false);
+actions.mode('only_on_device');
+assert.equal(qa.mode(), 'only_on_device');
+assert.equal(cancels, activeCancels, 'Selecting the active route cancelled pending inference');
+assert.deepEqual(transportCalls(), activeTransports, 'Idempotent routing reopened a transport');
+assert.equal(displayed.params.lightWarmth, 0.23);
 actions.offline(true);
 release();
 await task;
@@ -157,4 +178,14 @@ actions.redo();
 assert.equal(qa.getState().params.roughness, 0.7);
 assert.equal(qa.getState().shader, shaderRevision);
 assert.deepEqual(JSON.parse(store.get('viewportnano.scene.v1')), qa.getState());
+const beforeClose = qa.getState(),
+  beforeCloseRevision = qa.currentRevision();
+const late = qa.runPrompt('build an articulated mech with blue glow');
+window.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: false }));
+assert.equal(disposed, true);
+release();
+await late;
+assert.equal(lateUpdates, 0, 'Late inference touched a disposed scene or view');
+assert.deepEqual(qa.getState(), beforeClose);
+assert.equal(qa.currentRevision(), beforeCloseRevision);
 process.exit(0);
