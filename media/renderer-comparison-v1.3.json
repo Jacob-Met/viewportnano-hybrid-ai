@@ -1,0 +1,157 @@
+{
+  "refs": {
+    "baseline": "96321858b3b3b020718c2577408a6eae830310fb",
+    "candidate": "33d6755e1d348511f1e7324bb79f669f12e61eca",
+    "publishedCandidate": "500ca0ef9f45514ede695afb4fb16346059114e5"
+  },
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "width": 481,
+  "height": 273,
+  "glErrors": 0,
+  "rows": [
+    {
+      "current": "torii",
+      "previous": "reactor",
+      "split": 0.5,
+      "hash1700": "bf700ab0",
+      "hash1732": "a51659ef",
+      "draws": 19,
+      "AB": [
+        390.7,
+        257.3
+      ],
+      "BA": [
+        381.1,
+        271.15
+      ]
+    },
+    {
+      "current": "torii",
+      "previous": "reactor",
+      "split": 0.82,
+      "hash1700": "f837d2df",
+      "hash1732": "dbd0d077",
+      "draws": 19,
+      "AB": [
+        532.35,
+        264.1
+      ],
+      "BA": [
+        540,
+        280.15
+      ]
+    },
+    {
+      "current": "reactor",
+      "previous": "alpine",
+      "split": 0.5,
+      "hash1700": "f6f57367",
+      "hash1732": "1613d67e",
+      "draws": 17,
+      "AB": [
+        520.25,
+        343.05
+      ],
+      "BA": [
+        422.95,
+        341.1
+      ]
+    },
+    {
+      "current": "reactor",
+      "previous": "alpine",
+      "split": 0.82,
+      "hash1700": "b9bd7fd",
+      "hash1732": "c781c975",
+      "draws": 17,
+      "AB": [
+        589.15,
+        362.45
+      ],
+      "BA": [
+        601.8,
+        374.05
+      ]
+    },
+    {
+      "current": "alpine",
+      "previous": "lab",
+      "split": 0.5,
+      "hash1700": "2c3e138a",
+      "hash1732": "2440a71b",
+      "draws": 17,
+      "AB": [
+        390.6,
+        258.1
+      ],
+      "BA": [
+        382.3,
+        268.6
+      ]
+    },
+    {
+      "current": "alpine",
+      "previous": "lab",
+      "split": 0.82,
+      "hash1700": "d4a51ed6",
+      "hash1732": "a74958b8",
+      "draws": 17,
+      "AB": [
+        506.5,
+        232.15
+      ],
+      "BA": [
+        492.35,
+        224.7
+      ]
+    },
+    {
+      "current": "lab",
+      "previous": "torii",
+      "split": 0.5,
+      "hash1700": "42396580",
+      "hash1732": "cf4d0029",
+      "draws": 19,
+      "AB": [
+        455.15,
+        252.95
+      ],
+      "BA": [
+        390.05,
+        289.4
+      ]
+    },
+    {
+      "current": "lab",
+      "previous": "torii",
+      "split": 0.82,
+      "hash1700": "f680e96",
+      "hash1732": "fd0b3dfa",
+      "draws": 19,
+      "AB": [
+        426.75,
+        299
+      ],
+      "BA": [
+        401.45,
+        294.35
+      ]
+    }
+  ],
+  "method": "Each fixture used independent isolated Chromium contexts at a verified 481×273 drawing buffer. After warm-up, eight paired observations in each order alternated AB and BA. A synchronous 1×1 readPixels following gl.finish drained each frame; full image hashes were checked outside the timer. Timings are the arithmetic mean of the per-order, per-scene medians.",
+  "sourceVerification": "All src/engine files plus src/contracts.ts and src/ui/navigation.ts were checked byte-for-byte against their git object before bundling.",
+  "summary": {
+    "0.5": {
+      "baselineMs": 416.64,
+      "adoptedMs": 285.21,
+      "reductionPercent": 31.55
+    },
+    "0.82": {
+      "baselineMs": 511.29,
+      "adoptedMs": 291.37,
+      "reductionPercent": 43.01
+    }
+  },
+  "hashMatches": 16,
+  "comparisonsFaster": 16
+}

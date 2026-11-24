@@ -33,6 +33,8 @@ Indexed topology preserves hard normals. Main-view and reflected-view instance l
 
 Selection refers to the actual ray-picked mesh and comparison pane. Its vermilion silhouette respects depth; selection never alters GLB or PNG content. Replacing selected geometry or removing its comparison revision clears both the engine outline and the UI label. Material-only edits retain the selection.
 
+The comparison divider is rounded once to a drawing-buffer pixel. Both geometry and grading draw only inside their own nonoverlapping panes, while camera projection and the combined HDR bloom remain full-view. Picking and controller ownership use the same pixel boundary. Reflection cache preparation stays independent of pane visibility, preserving the same cached image when a pane is revealed.
+
 Speculative results render transiently without mutating the committed revision. Cancellation invalidates the request epoch and immediately restores committed geometry, shader and telemetry. Saved scene parsing preserves valid manually authored GLSL independently of the stricter generated-patch grammar. The real WebGL compiler remains authoritative: rejected source retains the last working program, and rejected cold-start shader text is removed from canonical persisted state. Context restoration retains the compiled source.
 
 UIActions.param accepts an optional gesture token. A pointer drag sends one token across its entire lifetime, including pauses, and creates no revision on pointer-down. The next drag or explicit reset sends a new token. Keyboard edits retain bounded time coalescing. Successful shader compilation synchronizes the active source marker; failed compilation preserves the editable draft and last working material.

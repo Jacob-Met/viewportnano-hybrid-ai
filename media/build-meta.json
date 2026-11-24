@@ -1,8 +1,8 @@
 {
-  "version": "25acb03565ee",
-  "coreBytes": 137658,
-  "coreGzipBytes": 44448,
-  "totalBytes": 794375,
+  "version": "8b077bdef393",
+  "coreBytes": 139185,
+  "coreGzipBytes": 44938,
+  "totalBytes": 796292,
   "assets": [
     {
       "file": "main.css",
@@ -16,8 +16,8 @@
     },
     {
       "file": "main.js",
-      "bytes": 124476,
-      "gzipBytes": 40223
+      "bytes": 125950,
+      "gzipBytes": 40697
     },
     {
       "file": "index.html",
@@ -31,8 +31,8 @@
     },
     {
       "file": "runtime.js",
-      "bytes": 2482,
-      "gzipBytes": 1145
+      "bytes": 2535,
+      "gzipBytes": 1161
     },
     {
       "file": "chunks/frame-awq63jds.js",
@@ -40,34 +40,9 @@
       "gzipBytes": 937
     },
     {
-      "file": "chunks/main-sqr77bwt.js",
-      "bytes": 17744,
-      "gzipBytes": 7396
-    },
-    {
-      "file": "chunks/index.esm-pp0r6shh.js",
-      "bytes": 90003,
-      "gzipBytes": 26531
-    },
-    {
-      "file": "chunks/index.esm-kan4asbn.js",
-      "bytes": 426044,
-      "gzipBytes": 130390
-    },
-    {
-      "file": "chunks/main-bhdras7s.js",
-      "bytes": 29835,
-      "gzipBytes": 10031
-    },
-    {
-      "file": "chunks/inference-r6n642ma.js",
-      "bytes": 37555,
-      "gzipBytes": 11732
-    },
-    {
-      "file": "chunks/services-cxk55a00.js",
+      "file": "chunks/services-j83xt00t.js",
       "bytes": 16108,
-      "gzipBytes": 6026
+      "gzipBytes": 6030
     },
     {
       "file": "chunks/main-aksgkyy8.js",
@@ -80,9 +55,34 @@
       "gzipBytes": 411
     },
     {
-      "file": "chunks/index.esm-cpjyeyfx.js",
+      "file": "chunks/index.esm-mfb3xmp0.js",
+      "bytes": 426044,
+      "gzipBytes": 130356
+    },
+    {
+      "file": "chunks/inference-5xcfef5f.js",
+      "bytes": 37945,
+      "gzipBytes": 11909
+    },
+    {
+      "file": "chunks/index.esm-5wzdtbnk.js",
       "bytes": 35353,
-      "gzipBytes": 10906
+      "gzipBytes": 10907
+    },
+    {
+      "file": "chunks/main-79xpayh4.js",
+      "bytes": 29835,
+      "gzipBytes": 10034
+    },
+    {
+      "file": "chunks/main-hcmq7fy5.js",
+      "bytes": 17744,
+      "gzipBytes": 7396
+    },
+    {
+      "file": "chunks/index.esm-y3v64p1s.js",
+      "bytes": 90003,
+      "gzipBytes": 26533
     },
     {
       "file": "manifest.webmanifest",

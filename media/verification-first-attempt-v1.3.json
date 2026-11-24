@@ -1,0 +1,198 @@
+{
+  "scenes": [
+    {
+      "scene": "torii",
+      "drawCalls": 13,
+      "triangles": 136518,
+      "quantizedColors": 212
+    },
+    {
+      "scene": "reactor",
+      "drawCalls": 9,
+      "triangles": 68552,
+      "quantizedColors": 129
+    },
+    {
+      "scene": "alpine",
+      "drawCalls": 11,
+      "triangles": 47894,
+      "quantizedColors": 130
+    },
+    {
+      "scene": "lab",
+      "drawCalls": 9,
+      "triangles": 29380,
+      "quantizedColors": 169
+    }
+  ],
+  "devices": {
+    "desktop": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "glError": 0,
+      "samples": 30,
+      "initialBuffer": [
+        924,
+        520
+      ],
+      "bufferResized": true,
+      "rafFPS": 2.67,
+      "rafP95Ms": 1349.94,
+      "metrics": {
+        "glError": 0,
+        "fps": 1.8191264935330986,
+        "frameMs": 549.7143841041009,
+        "p95FrameMs": 1199.9550000000004,
+        "cpuMs": 0.18500000052154064,
+        "drawCalls": 13,
+        "triangles": 136518,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 672,
+        "height": 378,
+        "quality": "Adaptive"
+      },
+      "canvasCoverage": 1,
+      "visibleViewportFraction": 0.9059716289426074,
+      "horizontalOverflow": false,
+      "quantizedColors": 212
+    }
+  },
+  "exports": {
+    "glb": {
+      "bytes": 178540,
+      "nodes": 90,
+      "meshes": 16,
+      "meshNodes": 89,
+      "camera": {
+        "aspect": 1.7777777777777777,
+        "verticalFovRadians": 0.8815016955588442,
+        "orbitPreserved": true
+      }
+    }
+  },
+  "errors": [],
+  "externalRequests": [],
+  "build": {
+    "version": "8b077bdef393",
+    "coreGzipBytes": 44938
+  },
+  "chromium": "158.0.8127.0",
+  "steadyState": {
+    "desktop": {
+      "settling": {
+        "stableFrames": 30,
+        "observedFrames": 30,
+        "elapsedMs": 19027,
+        "width": 672,
+        "height": 378
+      },
+      "settled": true,
+      "measurement": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "glError": 0,
+        "samples": 30,
+        "initialBuffer": [
+          672,
+          378
+        ],
+        "bufferResized": false,
+        "rafFPS": 1.44,
+        "rafP95Ms": 883.3,
+        "metrics": {
+          "glError": 0,
+          "fps": 1.4483186597862845,
+          "frameMs": 690.4557869519965,
+          "p95FrameMs": 1183.2849999999999,
+          "cpuMs": 0.23499999940395355,
+          "drawCalls": 13,
+          "triangles": 136518,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 672,
+          "height": 378,
+          "quality": "Adaptive"
+        },
+        "canvasCoverage": 1,
+        "visibleViewportFraction": 0.9059716289426074,
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "screenshots": {
+    "desktop-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 212
+    },
+    "reactor-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 129
+    },
+    "alpine-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 130
+    },
+    "lab-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 169
+    }
+  },
+  "viewportTools": {
+    "picked": "Selected · BRDF sample 3",
+    "wireframe": true,
+    "selectionClearedOnSceneChange": true
+  },
+  "parameterRail": {
+    "pressKeptValue": true,
+    "pausedDragSingleRevision": true,
+    "separateDragsUndoIndependently": true,
+    "normalDelta": 0.20000000000000007,
+    "fineDelta": 0.020000000000000018,
+    "keyboardFineStep": 0.001
+  },
+  "offline": {
+    "backend": "local",
+    "label": "Local Hybrid Demo",
+    "latencyMs": 71.38499999977648,
+    "inputTokens": null,
+    "outputTokens": null,
+    "costUSD": 0,
+    "offline": true,
+    "speculative": false
+  },
+  "shaderEditor": {
+    "ctrlEnterCompiled": true,
+    "metaEnterCompiled": true,
+    "diagnosticLine": 2,
+    "f8Navigated": true
+  },
+  "pageLifecycle": {
+    "simulation": "Synthetic persisted pagehide/pageshow",
+    "sameCanvas": true,
+    "sameContext": true,
+    "sameRevision": true,
+    "drawsWhileHidden": 0,
+    "drawsAfterResume": 10,
+    "scenePreserved": true,
+    "cameraPreserved": true
+  },
+  "verified": false,
+  "failure": "TimeoutError: click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-export=\"png\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" data-export=\"png\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing click action\u001b[22m\n"
+}

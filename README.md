@@ -4,13 +4,15 @@ An offline-ready 3D look development instrument. Orbit procedural scenes, scrub 
 
 ![ViewportNano shrine workspace](media/desktop-1920x1080.png)
 
-The v1.2.0 browser verification and measured limitations are recorded in [media/README.md](media/README.md).
+The v1.3.0 browser verification and measured limitations are recorded in [media/README.md](media/README.md).
 
-This revision adds exact mesh selection with a depth-tested outline, two-finger viewport zoom, reliable manual shader restoration, relative material instructions, and intent-aware hybrid routing. Cached comparison reflections and resident instance buffers reduce redundant rendering work. Software-rendered phone viewports retain a minimum 224-pixel short edge instead of sacrificing scene legibility to the FPS readout.
+The editor combines exact mesh selection with a depth-tested outline, two-finger viewport zoom, reliable manual shader restoration, relative material instructions, and intent-aware hybrid routing. Cached comparison reflections and resident instance buffers reduce redundant rendering work. Software-rendered phone viewports retain a minimum 224-pixel short edge instead of sacrificing scene legibility to the FPS readout.
 
 Material Lab now uses a darker studio environment with shaped highlights so surface differences remain legible. Parameter rails scrub relative to their starting value, support fine adjustment, and keep each drag in one undo step. The shader editor compiles from the keyboard and selects reported error lines. HTML exports retain the current orbit and zoom; GLB exports include a standard perspective camera with the chosen framing.
 
 Airplane Mode and the selected inference route survive reloads. The transport gate is restored before any queued cloud synchronization starts. Repeated device edits reuse a Firebase model within the owning router's lifetime; a canceled native operation cannot start overlapping work while it is still finishing.
+
+Comparison rendering shades only each revision's visible pane while keeping bloom continuous across the divider. Cached page suspension preserves the workspace and camera, and selecting an already active route leaves the current edit intact. The evidence includes a controlled renderer comparison and an actual full-HD studio export.
 
 ## Run
 
