@@ -1,8 +1,9 @@
+import { requestedHolds, respectHolds } from './holds';
 import { needsRefinement } from './complexity';
 import type { AIRouter, AIResult, AITelemetry, RoutingMode, SceneState } from '../contracts';
 import type { CloudSession } from '../firebase/channel';
 import { compileLocal } from './patch';
-import { browserReady, browserInfer, modelPrompt, generatePatch } from './model';
+import { browserReady, languageModel, browserInfer, modelPrompt, generatePatch } from './model';
 import { ledger } from './ledger';
 export { validatePatch, parsePatch, compileLocal, readSavedScene, SAVED_SHADER_MAX_BYTES } from './patch';
 
@@ -83,8 +84,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
   globalThis.addEventListener?.('offline',suspend);
   globalThis.addEventListener?.('online',onOnline);
   queueMicrotask(onOnline);
-  function local(prompt:string,state:SceneState,start:number,speculative=false,label=labels.local,cloudAttempted=false): AIResult {
-    const patch = compileLocal(prompt,state,speculative);
+  function local(patch:AIResult['patch'],start:number,speculative=false,label=labels.local,cloudAttempted=false): AIResult {
     return {patch,telemetry:{backend:'local',label,latencyMs:performance.now()-start,inputTokens:null,outputTokens:null,costUSD:cloudAttempted ? null : 0,offline:!online(),speculative}};
   }
   return {
@@ -107,13 +107,16 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
       const start = performance.now();
       const heavy = needsRefinement(prompt,threshold);
       if (requested === 'only_in_cloud' && !cloudAllowed()) throw new Error('Cloud unavailable. Check Firebase and App Check configuration or Airplane Mode.');
-      if (requested === 'prefer_on_device' && heavy && onPreview) onPreview(local(prompt,state,start,true));
       const effective: RoutingMode = !online() || requested === 'only_on_device' ? 'only_on_device' : heavy && configured ? 'only_in_cloud' : requested;
-      const resident = effective === 'only_in_cloud' ? false : await browserReady(signal);
+      const resident = effective !== 'only_in_cloud' && !!languageModel() && await browserReady(signal);
       signal.throwIfAborted();
       let cloudAttempted = false;
       try {
-        if (!resident && (!configured || effective==='only_on_device')) return local(prompt,state,start);
+        if (!resident && (!configured || effective==='only_on_device')) return local(compileLocal(prompt,state),start);
+        if(requested==='prefer_on_device' && heavy && onPreview) {
+          const preview=compileLocal(prompt,state,true);
+          if(preview) onPreview(local(preview,start,true));
+        }
         const input = modelPrompt(prompt,state);
         const result = await generatePatch(input,signal,async text=>{
           if (!configured) return browserInfer(text,signal);
@@ -131,11 +134,13 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
         signal.throwIfAborted();
         const output = result.output;
         browserProven ||= output.backend==='browser' || output.backend==='firebase-device';
-        return {patch:result.patch,telemetry:{backend:output.backend,label:labels[output.backend],latencyMs:performance.now()-start,inputTokens:output.inputTokens,outputTokens:output.outputTokens,costUSD:result.cloudUsed || output.backend==='firebase-cloud' ? null : 0,offline:!online(),speculative:false}};
+        const patch=respectHolds(result.patch,requestedHolds(prompt));
+        if(!patch) throw new Error('The model proposed changes only to controls you asked to preserve.');
+        return {patch,telemetry:{backend:output.backend,label:labels[output.backend],latencyMs:performance.now()-start,inputTokens:output.inputTokens,outputTokens:output.outputTokens,costUSD:result.cloudUsed || output.backend==='firebase-cloud' ? null : 0,offline:!online(),speculative:false}};
       } catch (error) {
         signal.throwIfAborted();
         if (requested==='only_in_cloud') throw error;
-        return local(prompt,state,start,false,labels.local+' · model unavailable',cloudAttempted);
+        return local(compileLocal(prompt,state),start,false,labels.local+' · model unavailable',cloudAttempted);
       } finally { if(pending===controller) pending=undefined; }
     },
     setMode,

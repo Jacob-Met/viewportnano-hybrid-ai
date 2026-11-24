@@ -78,3 +78,5 @@ export function editMaterial(clause:string,state:SceneParams,params:Partial<Scen
 export function namesRoughness(clause:string) {return controls[3].words.test(clause);}
 
 export function namesMaterialControl(clause:string) {return controls.some(control=>control.words.test(clause));}
+
+export function namedControls(clause:string) {return controls.filter(control=>control.words.test(clause)).map(control=>control.key);}
