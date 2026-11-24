@@ -1,3 +1,4 @@
+import { attachViewportInput } from './navigation';
 import {
   DEFAULT_PARAMS,
   SCENES,
@@ -315,51 +316,10 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     },
     listener
   );
-  let px = 0,
-    py = 0,
-    distance = 0;
-  canvas.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (e.button !== 0) return;
-      close();
-      canvas.setPointerCapture(e.pointerId);
-      px = e.clientX;
-      py = e.clientY;
-      distance = 0;
-    },
-    listener
-  );
-  canvas.addEventListener(
-    'pointermove',
-    (e) => {
-      if (!canvas.hasPointerCapture(e.pointerId)) return;
-      const dx = e.clientX - px,
-        dy = e.clientY - py;
-      distance += Math.abs(dx) + Math.abs(dy);
-      actions.orbit(dx, dy);
-      px = e.clientX;
-      py = e.clientY;
-    },
-    listener
-  );
-  canvas.addEventListener(
-    'pointerup',
-    (e) => {
-      if (canvas.hasPointerCapture(e.pointerId) && distance < 4) {
-        const r = canvas.getBoundingClientRect();
-        actions.select((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-      }
-    },
-    listener
-  );
-  canvas.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault();
-      actions.zoom(e.deltaY);
-    },
-    { ...listener, passive: false }
+  attachViewportInput(
+    canvas,
+    { orbit: actions.orbit, zoom: actions.zoom, select: actions.select, begin: close },
+    events.signal
   );
   window.addEventListener(
     'keydown',
