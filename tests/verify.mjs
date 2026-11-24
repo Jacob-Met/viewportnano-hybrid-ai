@@ -320,11 +320,54 @@ try {
   await page.locator('[data-act="inspector"]').click();
   const rail = page.getByRole('slider', { name: 'Roughness' }),
     initial = Number(await rail.getAttribute('aria-valuenow'));
-  await rail.focus();
-  await page.keyboard.press('ArrowRight');
-  assert.ok((await getState(page)).params.roughness > initial);
+  const bounds = await rail.boundingBox();
+  const startX = bounds.x + bounds.width * 0.12,
+    y = bounds.y + bounds.height / 2,
+    distance = bounds.width * 0.2;
+  const railRevision = await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision());
+  await page.mouse.move(startX, y);
+  await page.mouse.down();
+  assert.equal(
+    (await getState(page)).params.roughness,
+    initial,
+    'Pointer-down jumped to an absolute rail value'
+  );
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()),
+    railRevision,
+    'Stationary press created a revision'
+  );
+  await page.mouse.move(startX + distance, y, { steps: 4 });
+  await page.mouse.up();
+  const normalDelta = (await getState(page)).params.roughness - initial;
+  assert.ok(normalDelta > 0.18 && normalDelta < 0.22);
   await rail.dblclick();
   assert.equal((await getState(page)).params.roughness, initial);
+  await page.keyboard.down('Shift');
+  await page.mouse.move(startX, y);
+  await page.mouse.down();
+  await page.mouse.move(startX + distance, y, { steps: 4 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  const fineDelta = (await getState(page)).params.roughness - initial;
+  assert.ok(
+    Math.abs(fineDelta - normalDelta / 10) < 0.002,
+    'Shift drag did not apply fine sensitivity'
+  );
+  await rail.dblclick();
+  await rail.focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  assert.ok(Math.abs((await getState(page)).params.roughness - initial - 0.001) < 0.00001);
+  assert.equal(
+    await rail.getAttribute('aria-valuenow'),
+    String(Math.round((initial + 0.001) * 1000) / 1000)
+  );
+  await rail.dblclick();
+  await page.keyboard.press('ArrowRight');
+  assert.ok(Math.abs((await getState(page)).params.roughness - initial - 0.01) < 0.00001);
+  await rail.dblclick();
+  assert.equal((await getState(page)).params.roughness, initial);
+  report.parameterRail = { pressKeptValue: true, normalDelta, fineDelta, keyboardFineStep: 0.001 };
   await page.keyboard.press('Escape');
   await page.locator('[data-act="offline"]').click();
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.offline()), true);
@@ -360,12 +403,30 @@ try {
     'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) {\n  for (int i=0; i<8; i+=2) { color += vec3(0.002 * float(i)); }\n  return color;\n}';
   assert.notEqual(source, originalShader);
   await editor.fill(source);
-  await page.getByRole('button', { name: 'Compile shader' }).click();
+  await editor.press('Control+Enter');
   assert.equal(await page.locator('.compile output').textContent(), 'Compiled');
   const revision = await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision());
-  await editor.fill(source + '\nTHIS_IS_NOT_GLSL');
-  await page.getByRole('button', { name: 'Compile shader' }).click();
-  assert.notEqual(await page.locator('.compile output').textContent(), 'Compiled');
+  const invalid = source.replace('  for (', '  color += missing_material_variable;\n  for (');
+  await editor.fill(invalid);
+  await editor.press('Meta+Enter');
+  assert.equal(await editor.getAttribute('aria-invalid'), 'true');
+  assert.match(await page.locator('.compile output').textContent(), /missing_material_variable/);
+  const jump = page.getByRole('button', { name: 'Line 2', exact: true });
+  assert.equal(await jump.isVisible(), true);
+  await editor.press('Home');
+  await editor.press('F8');
+  const selectedLine = () =>
+    editor.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd).trim());
+  assert.equal(await selectedLine(), 'color += missing_material_variable;');
+  await editor.press('Home');
+  await jump.click();
+  assert.equal(await selectedLine(), 'color += missing_material_variable;');
+  report.shaderEditor = {
+    ctrlEnterCompiled: true,
+    metaEnterCompiled: true,
+    diagnosticLine: 2,
+    f8Navigated: true,
+  };
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getShader()), source);
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()), revision);
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getMetrics().drawCalls > 0), true);

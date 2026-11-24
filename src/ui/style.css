@@ -443,6 +443,7 @@ body {
   height: 100%;
   background: #a9a9a4;
 }
+.rail[data-scrubbing] i:before,
 .rail:hover i:before,
 .rail:focus-visible i:before {
   background: var(--signal);
@@ -769,4 +770,27 @@ body {
   .command input::placeholder {
     font-size: 14px;
   }
+}
+
+.diagnostic {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+}
+.compile .error-jump {
+  height: auto;
+  padding: 3px 6px;
+  color: var(--ink);
+  background: var(--elev);
+  border: 1px solid var(--line);
+  font: 11px var(--mono);
+}
+.compile .error-jump:hover {
+  background: #30343a;
+}
+.bad-line {
+  color: var(--signal);
+  font-weight: 700;
 }
