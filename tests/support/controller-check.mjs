@@ -6,6 +6,8 @@ import { validatePatch } from '../../src/ai/patch';
 
 const project = resolve(import.meta.dir, '../..');
 const store = new Map();
+const routingEvents = [];
+store.set('viewportnano.routing.v1', JSON.stringify({ mode: 'only_in_cloud', offline: true }));
 const noop = () => {};
 globalThis.window = globalThis;
 globalThis.document = { getElementById: () => ({}) };
@@ -47,6 +49,7 @@ const engine = {
 };
 const view = {
   canvas: new EventTarget(),
+  setRouting: (mode, offline) => routingEvents.push(['view', mode, offline]),
   setShader: noop,
   setStatus: noop,
   setCapabilities: noop,
@@ -61,8 +64,12 @@ const reply = new Promise((resolve) => {
   release = resolve;
 });
 const router = {
-  capabilities: async () => ({}),
-  setOffline: noop,
+  capabilities: async () => {
+    routingEvents.push(['capabilities']);
+    return {};
+  },
+  setOffline: (value) => routingEvents.push(['offline', value]),
+  setMode: (value) => routingEvents.push(['mode', value]),
   cancel: noop,
   persistRevision: async () => {},
   dispose: noop,
@@ -86,6 +93,20 @@ mock.module(resolve(project, 'src/ui/index.ts'), () => ({
 
 await import('../../src/main.ts');
 const qa = globalThis.__VIEWPORTNANO__;
+assert.deepEqual(routingEvents, [
+  ['offline', true],
+  ['mode', 'only_on_device'],
+  ['view', 'only_on_device', true],
+  ['capabilities'],
+]);
+assert.deepEqual(JSON.parse(store.get('viewportnano.routing.v1')), {
+  mode: 'only_on_device',
+  offline: true,
+});
+actions.mode('only_in_cloud');
+assert.equal(qa.mode(), 'only_on_device');
+assert.equal(qa.offline(), true);
+actions.offline(false);
 const initial = qa.getState(),
   revision = qa.currentRevision();
 const task = qa.runPrompt('build an articulated mech with blue glow');
