@@ -492,6 +492,24 @@ try {
     source,
     'Reload discarded the manually compiled loop shader'
   );
+  await page.evaluate(() => {
+    const bad = window.__VIEWPORTNANO__.getState();
+    bad.shader =
+      'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) { return missing_variable; }';
+    localStorage.setItem('viewportnano.scene.v1', JSON.stringify(bad));
+  });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready);
+  assert.equal((await getState(page)).shader, null, 'Invalid stored shader remained canonical');
+  assert.equal(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('viewportnano.scene.v1')).shader),
+    null
+  );
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.getShader()),
+    originalShader,
+    'Renderer did not restore the working default shader'
+  );
   await page.evaluate(() =>
     localStorage.setItem(
       'viewportnano.scene.v1',
@@ -508,6 +526,7 @@ try {
   report.persistence = {
     committedSceneRestored: true,
     manualLoopShaderRestored: true,
+    invalidSavedShaderRecovered: true,
     malformedSceneRejected: true,
   };
   await desktop.close();
