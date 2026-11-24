@@ -107,15 +107,16 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     divider.setAttribute('aria-valuenow', String(Math.round(split * 100)));
     actions.split(split);
   };
-  const routes = () =>
-    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
-      b.setAttribute(
-        'aria-pressed',
-        String(b.dataset.mode === (offline ? 'only_on_device' : mode))
-      );
-      b.disabled = offline && b.dataset.mode !== 'only_on_device';
+  function setRouting(selected: RoutingMode, airplane: boolean) {
+    offline = airplane;
+    mode = airplane ? 'only_on_device' : selected;
+    press('offline', offline);
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+      button.disabled = offline && button.dataset.mode !== 'only_on_device';
     });
-  routes();
+  }
+  setRouting(mode, offline);
   const shaderEditor = bindShaderEditor(panels.shader, actions.shader, events.signal);
   function dispatch(name: string) {
     switch (name) {
@@ -128,10 +129,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
         close();
         break;
       case 'offline':
-        offline = !offline;
-        mode = offline ? 'only_on_device' : 'prefer_on_device';
-        press(name, offline);
-        routes();
+        setRouting(offline ? 'prefer_on_device' : 'only_on_device', !offline);
         actions.offline(offline);
         break;
       case 'compare':
@@ -173,9 +171,8 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       if (b.dataset.scene) actions.scene(b.dataset.scene as SceneId);
       else if (b.dataset.act) dispatch(b.dataset.act);
       else if (b.dataset.mode) {
-        mode = b.dataset.mode as RoutingMode;
+        setRouting(b.dataset.mode as RoutingMode, offline);
         actions.mode(mode);
-        routes();
       } else if (b.dataset.export) {
         actions.export(b.dataset.export as 'html' | 'png' | 'glb');
         close();
@@ -270,6 +267,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     messageTimer: ReturnType<typeof setTimeout> | undefined;
   return {
     canvas,
+    setRouting,
     updateState(state, revision) {
       const scene = SCENES.find((s) => s.id === state.scene)!;
       $('.code').textContent = scene.code;
