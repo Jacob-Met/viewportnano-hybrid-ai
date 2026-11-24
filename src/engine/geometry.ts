@@ -44,12 +44,40 @@ const sphere=mesh(tri=>{
 const torus=mesh(tri=>{const p=(i:number,j:number):V=>{const u=i*Math.PI/24,v=j*Math.PI/5,r=.39+.11*Math.cos(v);return [r*Math.cos(u),.11*Math.sin(v),r*Math.sin(u)];};
  for(let i=0;i<48;i++)for(let j=0;j<10;j++){const a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1);tri(a,c,b);tri(a,d,c);}
 });
+// Cedar boughs overlap in broken whorls; the unusual silhouette stays legible at distance.
+const cedar=mesh(tri=>{
+ let seed=431;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ for(let tier=0;tier<12;tier++){
+  const t=tier/12,y=-.44+.88*t,r=.46*Math.pow(1-t,.78),count=14-Math.floor(t*6);
+  for(let i=0;i<count;i++){
+   const angle=i*Math.PI*2/count+tier*2.39+rand()*.15,length=r*(.68+.36*rand());
+   const cx=Math.cos(angle),cz=Math.sin(angle),width=length*(.22+.10*rand());
+   const root:V=[cx*.016,y+.11,cz*.016],peak:V=[cx*length*.56,y+.026,cz*length*.56],tip:V=[cx*length,y-.058+rand()*.04,cz*length];
+   const left:V=[cx*length*.65-cz*width,y-.046,cz*length*.65+cx*width],right:V=[cx*length*.65+cz*width,y-.048,cz*length*.65-cx*width];
+   tri(root,left,peak);tri(root,peak,right);tri(peak,left,tip);tri(peak,tip,right);
+   for(const sign of [-1,1]){const from=sign===1?left:right;
+    const spur:V=[cx*length*.93-cz*width*sign,y-.074,cz*length*.93+cx*width*sign];tri(peak,from,spur);}
+  }
+ }
+});
+const mountain=mesh(tri=>{
+ const grid:V[][]=[];
+ for(let iz=0;iz<=12;iz++){const row:V[]=[];for(let ix=0;ix<=16;ix++){
+  const x=ix/16-.5,z=iz/12-.5;
+  const crest=.36+.11*Math.sin(x*14+.6)+.075*Math.sin(x*29-1.2);
+  const ridge=z-.09*Math.sin(x*11)-.035*Math.cos(x*31);
+  const envelope=Math.max(0,1-Math.pow(Math.abs(2*x),2.1));
+  const fractured=.045*Math.sin(ix*22.42+iz*10.7)+.026*Math.sin(ix*11.9-iz*14.1);
+  row.push([x,-.49+envelope*Math.max(0,1-Math.abs(ridge)*1.93)*(crest+.48+fractured),z]);
+ }grid.push(row);}
+ for(let j=0;j<12;j++)for(let i=0;i<16;i++){const a=grid[j][i],b=grid[j][i+1],c=grid[j+1][i+1],d=grid[j+1][i];tri(a,c,b);tri(a,d,c);}
+});
 export const meshes = {
  box:block, cylinder:lathe([[-.5,.43],[-.47,.5],[.47,.5],[.5,.43]],24),
  cone:lathe([[-.5,.48],[-.41,.5],[.5,.011]],10),
- leaf:lathe([[-.5,.16],[-.32,.48],[-.27,.39],[-.19,.45],[.06,.27],[.03,.32],[.5,.008]],9,true),
+ leaf:cedar,
  rock:lathe([[-.5,.24],[-.32,.47],[.07,.52],[.35,.31],[.48,.11]],9,true),
- ridge:lathe([[-.5,.54],[-.15,.39],[.05,.30],[.22,.22],[.35,.16],[.50,.025]],19,true),
+ ridge:mountain,
  roof:canopy(), sphere, torus
 };
 export type Shape = keyof typeof meshes;

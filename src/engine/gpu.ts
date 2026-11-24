@@ -8,7 +8,7 @@ export function program(gl:GL,v:string,f:string):Program{
  const u:Program['u']={};for(let i=0;i<gl.getProgramParameter(id,gl.ACTIVE_UNIFORMS);i++){const info=gl.getActiveUniform(id,i)!;u[info.name]=gl.getUniformLocation(id,info.name);}return {id,u};
  }catch(e){gl.deleteProgram(id);throw e;}finally{for(const s of shaders)gl.deleteShader(s);}}
 export function target(gl:GL,w:number,h:number,depth:boolean){
- const f=gl.createFramebuffer()!,t=gl.createTexture()!;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ const f=gl.createFramebuffer()!,t=gl.createTexture()!;gl.bindTexture(gl.TEXTURE_2D,t);const hdr=!!gl.getExtension('EXT_color_buffer_float');gl.texImage2D(gl.TEXTURE_2D,0,hdr?gl.RGBA16F:gl.RGB10_A2,w,h,0,gl.RGBA,hdr?gl.HALF_FLOAT:gl.UNSIGNED_INT_2_10_10_10_REV,null);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);

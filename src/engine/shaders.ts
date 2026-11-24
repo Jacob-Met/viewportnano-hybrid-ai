@@ -16,14 +16,14 @@ const air=`
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 vec3 sky(vec3 d,int scene,float warmth){
- float y=clamp(d.y,0.,1.);vec3 horizon=mix(vec3(.58,.66,.66),vec3(.95,.73,.52),warmth*.76);
- vec3 upper=mix(vec3(.23,.35,.40),vec3(.36,.43,.43),warmth);
+ float y=clamp(d.y,0.,1.);vec3 horizon=mix(vec3(.093,.145,.18),vec3(.43,.245,.139),warmth*.65);
+ vec3 upper=mix(vec3(.025,.059,.093),vec3(.067,.101,.12),warmth);
  if(scene==1)return mix(vec3(.10,.13,.14),vec3(.035,.052,.06),smoothstep(-.1,.8,d.y));
  if(scene==3)return mix(vec3(.61,.60,.53),vec3(.25,.32,.33),smoothstep(-.1,.9,d.y));
  vec3 sun=normalize(vec3(-.53,.23,-1));float s=max(dot(d,sun),0.);
  float cloud=noise(d.xz*4.+d.xy*vec2(2.,19.))*.68+noise(d.xz*13.+d.xy*vec2(5.,43.))*.32;
- vec3 c=mix(horizon,upper,smoothstep(-.04,.80,y))*(.89+.18*cloud);
- c+=vec3(.62,.36,.14)*pow(s,24.)+vec3(2.8,1.84,.82)*smoothstep(.9976,.9981,s);
+ vec3 c=mix(horizon,upper,smoothstep(-.04,.49,y))*(.69+.48*cloud);
+ c+=vec3(.52,.23,.083)*pow(s,32.)+vec3(2.2,.94,.31)*smoothstep(.99865,.9990,s);
  return c;}`;
 export const fullVert=`#version 300 es
 out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,1.,1.);}`;
@@ -34,7 +34,7 @@ export function surfaceFrag(user:string){return `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 world,norm;in vec4 lightPos;flat in vec4 paint,matProps;
 uniform vec3 eye;uniform vec4 tuning;uniform vec3 climate;uniform float time;uniform int scene;
-uniform sampler2DShadow depthMap;out vec4 fc;
+uniform sampler2DShadow depthMap;uniform sampler2D reflection;uniform int mirrorPass;uniform mat4 reflectVP;out vec4 fc;
 `+air+'\n#line 1\n'+user+'\n#line 1000\n'+`
 float visibility(vec3 N,vec3 L){vec3 p=lightPos.xyz/lightPos.w*.5+.5; if(any(lessThan(p,vec3(0)))||any(greaterThan(p,vec3(1))))return 1.;
  float bias=max(.00065,.0018*(1.-max(dot(N,L),0.)));vec2 px=vec2(1.55/1024.);float s=0.;
@@ -45,16 +45,20 @@ vec3 reflectedGate(vec3 p,vec3 d,vec3 skyColor){
  float col=1.-smoothstep(.31,.55,abs(abs(h.x)-(3.45-.04*h.y)));col*=smoothstep(.2,.6,h.y)*(1.-smoothstep(6.1,6.5,h.y));
  float beam=(1.-smoothstep(.13,.30,abs(h.y-4.98)))*(1.-smoothstep(4.1,4.5,abs(h.x)));
  float top=(1.-smoothstep(.22,.49,abs(h.y-6.58-.4*pow(abs(h.x)/5.,3.))))*(1.-smoothstep(4.8,5.2,abs(h.x)));
- skyColor=mix(skyColor,vec3(.23,.067,.032),max(col,beam)*.84);skyColor=mix(skyColor,vec3(.085,.105,.10),top*.89);
+ skyColor=mix(skyColor,vec3(.23,.067,.032),max(col,beam)*.94);skyColor=mix(skyColor,vec3(.085,.105,.10),top*.89);
  }return skyColor;}
 void main(){
- vec3 N=normalize(norm),V=normalize(eye-world);if(dot(N,V)<0.)N=-N;
+ if(mirrorPass==1&&world.y<.26)discard;vec3 N=normalize(norm),V=normalize(eye-world);if(dot(N,V)<0.)N=-N;
  vec3 L=normalize(vec3(-.51,.86,.43)),H=normalize(L+V);
  float kind=matProps.x,wet=tuning.z,grain=noise(world.xz*2.4+world.xy*.35),fine=noise(world.xz*15.+world.xy*13.);
  vec3 base=pow(max(paint.rgb,vec3(.003)),vec3(1.75));
- base*=.93+.14*grain;
+ base*=.92+.16*grain;
+ if(scene==0 && kind>1.5 && kind<2.5){float ripple=sin(world.z*12.+grain*1.5+sin(world.x*6.))*.011;
+ N=normalize(N+vec3((fine-.5)*.035,0.,ripple));}
+ if(scene==3 && kind>1.5){vec2 line=abs(fract(world.xz*1.0+.5)-.5)/max(fwidth(world.xz),vec2(.004));base*=1.-.23*(1.-smoothstep(.45,1.1,min(line.x,line.y)));}
+ 
  if(kind>.5&&kind<1.5){base*=.77+.37*grain+.16*fine;N=normalize(N+vec3(fine-.5,.0,grain-.5)*.13);}
- float water=(kind>1.5&&kind<2.5)?wet*smoothstep(.03,.75,grain)*smoothstep(.6,.96,N.y):0.;
+ float water=(kind>1.5&&kind<2.5)?wet*smoothstep(.13,.84,grain)*smoothstep(.6,.96,N.y):0.;
  float r=clamp(matProps.z+tuning.x-.48-water*.46,.055,.98),metal=clamp(matProps.w+tuning.y-.32,0.,1.);
  if(kind>2.5){float bands=.5+.5*sin(world.y*20.+sin(world.x*5.+time)*2.);base*=.64+.7*bands;}
  base=max(vec3(0.),shadeMaterial(base,N,world,time));float nv=max(.001,dot(N,V)),nl=max(0.,dot(N,L)),nh=max(.001,dot(N,H)),vh=max(.001,dot(V,H));
@@ -63,13 +67,20 @@ void main(){
  float G=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));
  vec3 sunColor=mix(vec3(.84,.93,1.),vec3(1.,.80,.56),climate.x);
  float sh=visibility(N,L);vec3 rgb=(base*(1.-metal)+min(vec3(3.2),D*F*G/(4.*nv*nl+.001)))*nl*sh*sunColor*1.9;
- rgb+=base*mix(vec3(.25,.23,.19),vec3(.83,.88,.85),N.y*.5+.5)*(.81-.19*metal);
+ rgb+=base*mix(vec3(.075,.09,.10),vec3(.30,.42,.48),N.y*.5+.5)*(.81-.19*metal);
  vec3 R=reflect(-V,N);R.xz+=(vec2(grain,fine)-.5)*.045*water;vec3 env=sky(R,scene,climate.x);
- if(scene==0 && water>.02)env=reflectedGate(world,R,env);
- float fres=pow(1.-nv,3.);rgb=mix(rgb,env,clamp(water*(.14+.71*fres)+metal*(.08+.4*fres),0.,.94));
+ if(scene==0 && water>.005 && mirrorPass==0){
+ vec4 reflected=reflectVP*vec4(world.x,0.,world.z,1.);vec2 coord=reflected.xy/reflected.w*.5+.5;
+ coord+=vec2(fine-.5,grain-.5)*vec2(.0018,.0035);vec2 edge=min(coord,1.-coord);
+ vec3 mirrored=texture(reflection,clamp(coord,.002,.998)).rgb*4.;env=mix(env,mirrored,smoothstep(0.,.025,min(edge.x,edge.y)));
+ }
+ float fres=pow(1.-nv,3.);rgb=mix(rgb,env,clamp(water*(.24+.64*fres)+metal*(.08+.4*fres),0.,.94));
  rgb+=sunColor*pow(1.-nv,4.)*.095*(.3+nl)+base*matProps.y*(1.+.022*sin(time*5.));
  if(scene==0||scene==1){vec3 lampPos=scene==0?vec3(2.85,1.57,5.6):vec3(0,3.6,0);vec3 to=lampPos-world;rgb+=vec3(1.,.39,.09)*base*(1.4+.07*sin(time*6.))*max(dot(N,normalize(to)),0.)/(.7+dot(to,to)*.22);}
- float dist=length(eye-world),fog=1.-exp(-pow(dist*(.0019+climate.y*.015),1.31));
+ float dist=length(eye-world),fog=1.-exp(-pow(dist*(.0027+climate.y*.018),1.38));
+ if(scene==0&&world.z< -12.)fog+=.13*exp(-max(0.,world.y)*.13)*smoothstep(12.,32.,-world.z);
+ if(scene==2&&world.y>8.){float snow=smoothstep(10.,17.,world.y+grain*3.)*smoothstep(.22,.72,N.y);rgb=mix(rgb,vec3(.74,.81,.80)*(.62+.38*nl),snow*.85);}
+
  rgb=mix(rgb,sky(normalize(world-eye),scene,climate.x),clamp(fog,0.,.94));
  fc=vec4(rgb*.25,1);}`;}
 export const blurFrag=`#version 300 es
