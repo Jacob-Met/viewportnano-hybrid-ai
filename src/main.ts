@@ -13,7 +13,7 @@ let before:SceneState|null=null;
 const undoStack:SceneState[]=[];
 const redoStack:SceneState[]=[];
 let revision=1, comparing=false, split=0.5, mode:RoutingMode='prefer_on_device', offline=false;
-let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:ParamKey|null=null, paramTime=0;
+let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:ParamKey|null=null, paramTime=0, paramGesture:number|undefined;
 let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
 const router=createAIRouter();
@@ -28,11 +28,11 @@ function displayComparison(next:SceneState|null){if(selectionSide==='before'&&ne
 function sync(){displayState(state);displayComparison(comparing?before:null);view.updateState(state,revision);persist();}
 function cancelPending(){epoch++;router.cancel();if(previewActive){previewActive=false;lastTelemetry=previewPreviousTelemetry;displayState(state);view.updateState(state,revision);}view.setStatus('');}
 function checkpoint(){undoStack.push(clone(state));if(undoStack.length>HISTORY_LIMIT)undoStack.shift();redoStack.length=0;before=clone(state);revision++;}
-function commit(next:SceneState){paramKey=null;checkpoint();state=next;sync();}
+function commit(next:SceneState){paramKey=null;paramGesture=undefined;checkpoint();state=next;sync();}
 function setScene(id:SceneId){if(!SCENES.some(s=>s.id===id))return;cancelPending();paramKey=null;commit({scene:id,params:{...DEFAULT_PARAMS},shader:null});view.setShader(engine?.getShader()??'');view.setStatus(SCENES.find(s=>s.id===id)!.subtitle);}
-function setParam(key:ParamKey,value:number){
+function setParam(key:ParamKey,value:number,gesture?:number){
  if(!(key in DEFAULT_PARAMS)||!Number.isFinite(value))return;
- cancelPending();const now=performance.now();if(key!==paramKey||now-paramTime>450){checkpoint();paramKey=key;}paramTime=now;
+ cancelPending();const now=performance.now();if(key!==paramKey||(gesture===undefined?paramGesture!==undefined||now-paramTime>450:gesture!==paramGesture)){checkpoint();paramKey=key;}paramTime=now;paramGesture=gesture;
  const max=key==='exposure'?2.5:1;state={...state,params:{...state.params,[key]:Math.min(max,Math.max(key==='exposure'?0.2:0,value))}};sync();
 }
 function undo(){cancelPending();paramKey=null;const previous=undoStack.pop();if(!previous){view.setStatus('You are at the first revision');return;}redoStack.push(clone(state));before=clone(state);state=previous;revision++;sync();view.setShader(engine?.getShader()??'');view.setStatus('Previous revision restored');}

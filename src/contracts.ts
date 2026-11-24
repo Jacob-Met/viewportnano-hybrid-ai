@@ -37,7 +37,7 @@ export interface AIRouter {
  dispose(): void;
 }
 export interface UIActions {
- scene(id: SceneId): void; param(key: ParamKey, value: number): void;
+ scene(id: SceneId): void; param(key: ParamKey, value: number, gesture?: number): void;
  prompt(text: string): void; mode(value: RoutingMode): void;
  offline(value: boolean): void; compare(enabled: boolean): void; split(value: number): void;
  undo(): void; redo(): void; wireframe(enabled: boolean): void; autoRotate(enabled: boolean): void;
