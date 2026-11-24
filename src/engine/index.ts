@@ -2,7 +2,7 @@ import type {Engine,EngineMetrics,SceneState,ShaderResult} from '../contracts';
 import {pick} from './picking';
 import {viewProjection} from './geometry';
 import {makeScene,cameras} from './scenes';
-import {defaultShader,geoVert,shadowVert,shadowFrag,fullVert,skyFrag,surfaceFrag,blurFrag,toneFrag} from './shaders';
+import {defaultShader,geoVert,shadowVert,shadowFrag,fullVert,atmosphereFrag,skyFrag,surfaceFrag,blurFrag,toneFrag} from './shaders';
 import {exportGLB,exportHTML} from './exports';
 import {program,target,release,sceneResource,releaseScene,type Res,type Target,type Program} from './gpu';
 type PausableEngine=Engine & {setPaused(value:boolean):void};
@@ -12,6 +12,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  let source=defaultShader,shader=program(gl,geoVert,surfaceFrag(source));
  const sun=program(gl,shadowVert,shadowFrag),sky=program(gl,fullVert,skyFrag),blur=program(gl,fullVert,blurFrag),tone=program(gl,fullVert,toneFrag);
  gl.useProgram(blur.id);gl.uniform1i(blur.u.source,0);gl.useProgram(tone.id);gl.uniform1i(tone.u.source,0);gl.uniform1i(tone.u.glow,1);
+ const atmosphere=program(gl,fullVert,atmosphereFrag);gl.useProgram(sky.id);gl.uniform1i(sky.u.skyAtlas,4);
  const quad=gl.createVertexArray()!,eye=new Float32Array(3),vp=new Float32Array(16),lightVP=new Float32Array(16);
  viewProjection(lightVP,new Float32Array([-30.6,51.6,20.8]),0,0,-5,1,26);
  const freq=new Float64Array(120);let used=0,head=0;
@@ -38,17 +39,20 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  function cameraAzimuth(st:SceneState,aspect:number){return az-(st.scene==='torii'&&aspect<1?.15*Math.min(1,(1-aspect)*2):0);}
  function paint(st:SceneState,r:Res,p:Program,clip:number,mirror=false){
  const b=mirror?reflected!:base!,w=b.w,h=b.h;gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,w,h);if(clip>=0){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,Math.round(w*clip),h);}else gl.disable(gl.SCISSOR_TEST);
- gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);full(sky);
+ gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);full(sky);texture(4,r.env.t);
  const a=w/h,changed=st!==lastState||p!==lastProgram||az!==lastAz||el!==lastEl||dist!==lastDist||a!==lastAspect||mirror!==lastMirror;
  if(changed){const c=cameras[st.scene],heading=cameraAzimuth(st,a),distance=dist*(a<1?1+(1/a-1)*.56:1);eye[0]=c[3]+Math.sin(heading)*Math.cos(el)*distance;eye[1]=c[4]+Math.sin(el)*distance;eye[2]=c[5]+Math.cos(heading)*Math.cos(el)*distance;
- const ty=mirror?-c[4]:c[4];if(mirror)eye[1]=-eye[1];viewProjection(vp,eye,c[3],ty,c[5],a);if(mirror)reflectVP.set(vp);gl.uniform3fv(sky.u.eye,eye);gl.uniform3f(sky.u.target,c[3],ty,c[5]);gl.uniform1f(sky.u.aspect,a);gl.uniform1i(sky.u.scene,sceneIndex[st.scene]);gl.uniform1f(sky.u.warmth,st.params.lightWarmth);}triangle();
+ const ty=mirror?-c[4]:c[4];if(mirror)eye[1]=-eye[1];viewProjection(vp,eye,c[3],ty,c[5],a);if(mirror)reflectVP.set(vp);gl.uniform3fv(sky.u.eye,eye);gl.uniform3f(sky.u.target,c[3],ty,c[5]);gl.uniform1f(sky.u.aspect,a);}triangle();
  gl.enable(gl.DEPTH_TEST);gl.useProgram(p.id);gl.uniform1f(p.u.time,s);if(changed){gl.uniformMatrix4fv(p.u.vp,false,vp);gl.uniformMatrix4fv(p.u.lightVP,false,lightVP);gl.uniform3fv(p.u.eye,eye);
- const q=st.params;gl.uniform4f(p.u.tuning,q.roughness,q.metalness,q.wetness,0);gl.uniform3f(p.u.climate,q.lightWarmth,q.fog,0);gl.uniform1i(p.u.scene,sceneIndex[st.scene]);gl.uniform1i(p.u.depthMap,2);gl.uniform1i(p.u.mirrorPass,mirror?1:0);gl.uniformMatrix4fv(p.u.reflectVP,false,reflectVP);gl.uniform1i(p.u.reflection,3);lastState=st;lastProgram=p;lastAz=az;lastEl=el;lastDist=dist;lastAspect=a;lastMirror=mirror;}texture(2,r.t);texture(3,mirror?quarter!.t:reflected!.t);draw(r,wire);gl.disable(gl.SCISSOR_TEST);}
+ const q=st.params;gl.uniform4f(p.u.tuning,q.roughness,q.metalness,q.wetness,0);gl.uniform3f(p.u.climate,q.lightWarmth,q.fog,0);gl.uniform1i(p.u.scene,sceneIndex[st.scene]);gl.uniform1i(p.u.depthMap,2);gl.uniform1i(p.u.skyAtlas,4);gl.uniform1i(p.u.mirrorPass,mirror?1:0);gl.uniformMatrix4fv(p.u.reflectVP,false,reflectVP);gl.uniform1i(p.u.reflection,3);lastState=st;lastProgram=p;lastAz=az;lastEl=el;lastDist=dist;lastAspect=a;lastMirror=mirror;}texture(2,r.t);texture(3,mirror?quarter!.t:reflected!.t);draw(r,wire);gl.disable(gl.SCISSOR_TEST);}
  function blurStep(from:Target,to:Target,first:number,radius:number){gl.bindFramebuffer(gl.FRAMEBUFFER,to.f);gl.viewport(0,0,to.w,to.h);texture(0,from.t);gl.uniform2f(blur.u.stepSize,radius/from.w,radius/from.h);gl.uniform1i(blur.u.first,first);triangle();}
+ function prepareSky(st:SceneState,r:Res){if(r.warmth===st.params.lightWarmth)return;r.warmth=st.params.lightWarmth;
+ gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,r.env.f);gl.viewport(0,0,r.env.w,r.env.h);
+ full(atmosphere);gl.uniform1i(atmosphere.u.scene,sceneIndex[st.scene]);gl.uniform1f(atmosphere.u.warmth,r.warmth);triangle();}
  function prepareReflection(st:SceneState,r:Res,p:Program){if(st.scene!=='torii'||st.params.wetness<.005)return;
  if(refState===st && refAz===az && refEl===el && refDist===dist)return;
  paint(st,r,p,-1,true);refState=st;refAz=az;refEl=el;refDist=dist;}
- function render(compare=true){stats.drawCalls=0;stats.triangles=0;shadow(res);if(compare&&before)shadow(before);prepareReflection(state,res,shader);paint(state,res,shader,-1);if(compare&&previous&&before){prepareReflection(previous,before,beforeProgram||shader);paint(previous,before,beforeProgram||shader,split);}
+ function render(compare=true){stats.drawCalls=0;stats.triangles=0;shadow(res);prepareSky(state,res);if(compare&&before&&previous){shadow(before);prepareSky(previous,before);}prepareReflection(state,res,shader);paint(state,res,shader,-1);if(compare&&previous&&before){prepareReflection(previous,before,beforeProgram||shader);paint(previous,before,beforeProgram||shader,split);}
  gl.disable(gl.DEPTH_TEST);const b=base!,h=half!,q=quarter!,u=up!;full(blur);blurStep(b,h,1,1.4);blurStep(h,q,0,2.4);blurStep(q,u,0,1.6);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,b.w,b.h);full(tone);texture(0,b.t);texture(1,u.t);gl.uniform2f(tone.u.grade,state.params.exposure,state.params.bloom);triangle();
  if(compare&&previous){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,Math.round(b.w*split),b.h);gl.uniform2f(tone.u.grade,previous.params.exposure,previous.params.bloom);triangle();gl.disable(gl.SCISSOR_TEST);}}
@@ -79,7 +83,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  getMetrics(){if(!stats.glError)stats.glError=gl.getError();if(used){const sorted=freq.slice(0,used).sort();stats.p95FrameMs=sorted[Math.ceil(used*.95)-1];}return stats;},
  exportGLB:()=>exportGLB(state,res.parts),exportHTML:()=>exportHTML({...state,shader:source}),
  exportPNG(){const w=canvas.width,h=canvas.height;resize(1920,1080);render(false);const copy=document.createElement('canvas');copy.width=1920;copy.height=1080;copy.getContext('2d')!.drawImage(canvas,0,0);resize(w,h);render();return new Promise((resolve,reject)=>copy.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoder unavailable')),'image/png'));},
- dispose(){running=false;document.removeEventListener('visibilitychange',visibility);suspend();if(reflected)release(gl,reflected);releaseScene(gl,res);if(before)releaseScene(gl,before);if(base&&half&&quarter&&up){release(gl,base);release(gl,half);release(gl,quarter);release(gl,up);}for(const p of [shader,sun,sky,blur,tone,beforeProgram])if(p)gl.deleteProgram(p.id);gl.deleteVertexArray(quad);}
+ dispose(){running=false;document.removeEventListener('visibilitychange',visibility);suspend();if(reflected)release(gl,reflected);releaseScene(gl,res);if(before)releaseScene(gl,before);if(base&&half&&quarter&&up){release(gl,base);release(gl,half);release(gl,quarter);release(gl,up);}for(const p of [shader,sun,sky,blur,tone,atmosphere,beforeProgram])if(p)gl.deleteProgram(p.id);gl.deleteVertexArray(quad);}
  };}
 export function createEngine(canvas:HTMLCanvasElement,initial:SceneState):PausableEngine{
  let state=initial,prev:SceneState|null=null,split=.5,wire=false,rotate=false,paused=false;

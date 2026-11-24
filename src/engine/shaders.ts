@@ -27,15 +27,25 @@ vec3 sky(vec3 d,int scene,float warmth){
  return c;}`;
 export const fullVert=`#version 300 es
 out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,1.,1.);}`;
+const skyLookup=`
+uniform sampler2D skyAtlas;
+vec2 octSign(vec2 p){return vec2(p.x<0.?-1.:1.,p.y<0.?-1.:1.);}
+vec3 skySample(vec3 d){d/=dot(abs(d),vec3(1.));vec2 q=d.xz;
+ if(d.y<0.)q=(1.-abs(q.yx))*octSign(q);return texture(skyAtlas,q*.5+.5).rgb*4.;}`;
+export const atmosphereFrag=`#version 300 es
+precision highp float;in vec2 uv;out vec4 fc;uniform int scene;uniform float warmth;`+air+`
+void main(){vec2 q=uv*2.-1.;vec3 d=vec3(q.x,1.-abs(q.x)-abs(q.y),q.y);
+ if(d.y<0.)d.xz=(1.-abs(d.zx))*vec2(d.x<0.?-1.:1.,d.z<0.?-1.:1.);
+ fc=vec4(sky(normalize(d),scene,warmth)*.25,1.);}`;
 export const skyFrag=`#version 300 es
-precision highp float;in vec2 uv;out vec4 fc;uniform vec3 eye,target;uniform float aspect,warmth;uniform int scene;`+air+`
-void main(){vec3 f=normalize(target-eye),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec2 p=uv*2.-1.;vec3 d=normalize(f+(r*p.x*aspect+u*p.y)/2.12);fc=vec4(sky(d,scene,warmth)*.25,1);}`;
+precision highp float;in vec2 uv;out vec4 fc;uniform vec3 eye,target;uniform float aspect;`+skyLookup+`
+void main(){vec3 f=normalize(target-eye),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec2 p=uv*2.-1.;vec3 d=normalize(f+(r*p.x*aspect+u*p.y)/2.12);fc=vec4(skySample(d)*.25,1);}`;
 export function surfaceFrag(user:string){return `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 world,norm;in vec4 lightPos;flat in vec4 paint,matProps;
 uniform vec3 eye;uniform vec4 tuning;uniform vec3 climate;uniform float time;uniform int scene;
 uniform sampler2DShadow depthMap;uniform sampler2D reflection;uniform int mirrorPass;uniform mat4 reflectVP;out vec4 fc;
-`+air+'\n#line 1\n'+user+'\n#line 1000\n'+`
+`+air+skyLookup+'\n#line 1\n'+user+'\n#line 1000\n'+`
 float visibility(vec3 N,vec3 L){vec3 p=lightPos.xyz/lightPos.w*.5+.5; if(any(lessThan(p,vec3(0)))||any(greaterThan(p,vec3(1))))return 1.;
  float bias=max(.00065,.0018*(1.-max(dot(N,L),0.)));vec2 px=vec2(1.55/1024.);float s=0.;
  for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)-.5;s+=texture(depthMap,vec3(p.xy+k*px,p.z-bias));}return s*.25;}
@@ -70,7 +80,7 @@ void main(){
  vec3 sunColor=mix(vec3(.84,.93,1.),vec3(1.,.80,.56),climate.x);
  float sh=visibility(N,L);vec3 rgb=(base*(1.-metal)+min(vec3(3.2),D*F*G/(4.*nv*nl+.001)))*nl*sh*sunColor*1.9;
  rgb+=base*mix(vec3(.075,.09,.10),vec3(.30,.42,.48),N.y*.5+.5)*(.81-.19*metal);
- vec3 R=reflect(-V,N);R.xz+=(vec2(grain,fine)-.5)*.045*water;vec3 env=sky(R,scene,climate.x);
+ vec3 R=reflect(-V,N);R.xz+=(vec2(grain,fine)-.5)*.045*water;vec3 env=skySample(R);
  if(scene==0 && water>.005 && mirrorPass==0){
  vec4 reflected=reflectVP*vec4(world.x,0.,world.z,1.);vec2 coord=reflected.xy/reflected.w*.5+.5;
  coord+=vec2(fine-.5,grain-.5)*vec2(.0018,.0035);vec2 edge=min(coord,1.-coord);
@@ -83,7 +93,7 @@ void main(){
  if(scene==0&&world.z< -12.)fog+=.13*exp(-max(0.,world.y)*.13)*smoothstep(12.,32.,-world.z);
  if(scene==2&&world.y>8.){float snow=smoothstep(10.,17.,world.y+grain*3.)*smoothstep(.22,.72,N.y);rgb=mix(rgb,vec3(.74,.81,.80)*(.62+.38*nl),snow*.85);}
 
- rgb=mix(rgb,sky(normalize(world-eye),scene,climate.x),clamp(fog,0.,.94));
+ rgb=mix(rgb,skySample(normalize(world-eye)),clamp(fog,0.,.94));
  fc=vec4(rgb*.25,1);}`;}
 export const blurFrag=`#version 300 es
 precision highp float;in vec2 uv;out vec4 fc;uniform sampler2D source;uniform vec2 stepSize;uniform int first;
