@@ -1,5 +1,5 @@
 import type { AIRouter, AIResult, AITelemetry, RoutingMode, SceneState } from '../contracts';
-import type { CloudServices } from '../firebase/services';
+import type { CloudSession } from '../firebase/channel';
 import { compileLocal } from './patch';
 import { browserReady, browserInfer, modelPrompt, generatePatch } from './model';
 import { ledger } from './ledger';
@@ -19,8 +19,8 @@ export function createAIRouter(): AIRouter {
   let threshold = 150;
   let browserProven = false;
   let pending: AbortController | undefined;
-  let services: CloudServices | undefined;
-  let opening: Promise<CloudServices> | undefined;
+  let services: CloudSession | undefined;
+  let opening: Promise<CloudSession> | undefined;
   let closing: Promise<void> = Promise.resolve();
   let syncing = false;
   let networkEpoch = 0;
@@ -42,10 +42,13 @@ export function createAIRouter(): AIRouter {
       const epoch = networkEpoch;
       const task = (async () => {
         await closing;
-        const sdk = await import('../firebase/services');
+        const sdk = await import('../firebase/frame');
         if (!cloudAllowed() || epoch !== networkEpoch) throw new Error('Cloud connection cancelled.');
-        services = sdk.openCloud(config,n=>{threshold=n;});
-        return services;
+        const frame = sdk.createCloudFrame(config,n=>{threshold=n;},()=>{
+          if(services===frame) services=undefined;
+        });
+        services=frame;
+        return frame;
       })();
       opening = task;
       void task.finally(()=>{if(opening===task) opening=undefined;}).catch(()=>{});
@@ -103,12 +106,16 @@ export function createAIRouter(): AIRouter {
         if (!configured && !resident || effective==='only_on_device' && !resident) return local(prompt,state,start);
         const result = await generatePatch(input,signal,async text=>{
           if (!configured) return browserInfer(text,signal);
-          const sdk = await import('../firebase/inference');
-          const cloud = effective==='only_on_device' ? undefined : await connect();
+          if (effective==='only_on_device') {
+            const sdk = await import('../firebase/inference');
+            signal.throwIfAborted();
+            return sdk.infer(config,undefined,effective,text,signal);
+          }
+          const cloud = await connect();
           signal.throwIfAborted();
-          if (cloud && !cloudAllowed()) throw new Error('Cloud connection cancelled.');
-          cloudAttempted ||= Boolean(cloud);
-          return sdk.infer(config,cloud?.app,effective,text,signal);
+          if (!cloudAllowed()) throw new Error('Cloud connection cancelled.');
+          cloudAttempted = true;
+          return cloud.infer(effective,text,signal);
         });
         signal.throwIfAborted();
         const output = result.output;

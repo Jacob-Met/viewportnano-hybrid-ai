@@ -1,8 +1,22 @@
 const signature = 'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time)';
 const signaturePattern = /\bvec3\s+shadeMaterial\s*\(\s*vec3\s+\w+\s*,\s*vec3\s+\w+\s*,\s*vec3\s+\w+\s*,\s*float\s+\w+\s*\)\s*\{/;
+// Generated material loops must have a small, statically bounded trip count.
+function boundedLoops(body: string) {
+  const loops = body.match(/\bfor\b/g) ?? [];
+  if (!loops.length) return true;
+  const headers = [...body.matchAll(/\bfor\s*\(\s*int\s+(\w+)\s*=\s*0\s*;\s*\1\s*<\s*(\d{1,3})\s*;\s*(?:\+\+\1|\1\+\+|\1\s*\+=\s*1)\s*\)/g)];
+  if (headers.length !== loops.length) return false;
+  const remainder = headers.reduce((text,header)=>text.replace(header[0],''),body);
+  let maxIterations = 1;
+  for (const [,counter,limit] of headers) {
+    maxIterations *= Number(limit);
+    if (maxIterations > 256 || new RegExp('(?:\\b'+counter+'\\s*(?:[+*/%-]?=(?!=)|\\+\\+|--)|(?:\\+\\+|--)\\s*'+counter+'\\b)').test(remainder)) return false;
+  }
+  return true;
+}
 export function usableShader(source: string) {
   const body = source.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');
-  return source.length <= 8192 && !source.includes('\0') && signaturePattern.test(body) && !/^\s*#/m.test(body) && !/\b(?:uniform|discard|while|do|main)\b/.test(body);
+  return source.length <= 8192 && !source.includes('\0') && signaturePattern.test(body) && boundedLoops(body) && !/^\s*#/m.test(body) && !/\b(?:uniform|discard|while|do|main)\b/.test(body);
 }
 const materials: ReadonlyArray<[RegExp,string,string]> = [
   [/lava|magma|volcan/, 'lava fissures',
