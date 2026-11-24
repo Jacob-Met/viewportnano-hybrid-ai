@@ -443,6 +443,7 @@ body {
   height: 100%;
   background: #a9a9a4;
 }
+.rail[data-scrubbing] i:before,
 .rail:hover i:before,
 .rail:focus-visible i:before {
   background: var(--signal);
