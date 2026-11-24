@@ -31,9 +31,11 @@ export function readMaterialEntries(value:unknown,allowReset:boolean):MaterialEd
 }
 
 export function selectedEdit(prompt:string,state:SceneState,selection?:EditSelection):MaterialEdit|undefined {
-  const original=requestedHolds(prompt);
+  const directives=prompt.replace(/\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)/g,' submitted source ');
+  if(!selectedReference.test(directives)) return;
+  const original=requestedHolds(directives);
   if(!original.clauses.some((clause,i)=>!original.skipped.has(i) && selectedReference.test(clause))) return;
-  const holds=requestedHolds(prompt.replace(/\b(?:the\s+)?(?:selected|picked|highlighted)\s+(?=(?:roughness|metalness)\b)/gi,''));
+  const holds=requestedHolds(directives.replace(/\b(?:the\s+)?(?:selected|picked|highlighted)\s+(?=(?:roughness|metalness)\b)/gi,''));
   const active=holds.clauses.filter((_,i)=>!holds.skipped.has(i));
   if(state.scene!=='lab' || selection?.side!=='after' || !isMaterialId(selection.id)) {
     throw new Error('Select a current BRDF specimen in the Material Lab to edit its material.');
@@ -59,6 +61,12 @@ export function selectedEdit(prompt:string,state:SceneState,selection?:EditSelec
   }
   if(edit.roughness===undefined && edit.metalness===undefined) throw new Error('The selected factors are held unchanged.');
   return edit;
+}
+
+export function selectedPatch(edit:MaterialEdit):ScenePatch {
+  const label=materialDefaults(edit.id).label;
+  const changed=factors.filter(key=>edit[key]!==undefined).map(key=>edit[key]===null ? key+' reset' : key);
+  return {summary:label+' · '+changed.join(', '),materials:[edit]};
 }
 
 export function enforceSelection(patch:ScenePatch,target:MaterialEdit|undefined):ScenePatch {

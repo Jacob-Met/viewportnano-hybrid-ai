@@ -1,5 +1,4 @@
-import {enforceSelection,selectedEdit} from './selected';
-import {materialDefaults} from '../materials';
+import {enforceSelection,selectedEdit,selectedPatch} from './selected';
 import { requestedHolds, respectHolds } from './holds';
 import { needsRefinement } from './complexity';
 import type { AIRouter, AIResult, AITelemetry, RoutingMode, SceneState } from '../contracts';
@@ -107,7 +106,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
       const target=selectedEdit(prompt,state,selection);
       setMode(requested);
       if(target && requested!=='only_in_cloud') {
-        return local({summary:materialDefaults(target.id).label+' · '+Object.keys(target).filter(k=>k!=='id').join(', '),materials:[target]},start);
+        return local(selectedPatch(target),start);
       }
       const controller = new AbortController();
       pending = controller;

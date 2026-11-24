@@ -1,9 +1,9 @@
-import {readMaterialEntries} from './selected';
+import {readMaterialEntries,selectedEdit,selectedPatch} from './selected';
 import { requestedHolds, respectHolds } from './holds';
 import { LIMITS, boundParam, editMaterial, namesRoughness } from './material';
 import { localShader, usableShader } from './shader';
 import { localStructure, wantsStructure } from './structure';
-import type { ParamKey, ScenePatch, SceneState, StructurePart } from '../contracts';
+import type { EditSelection, ParamKey, ScenePatch, SceneState, StructurePart } from '../contracts';
 
 export { LIMITS } from './material';
 const scenes = ['torii', 'reactor', 'alpine', 'lab'];
@@ -85,9 +85,11 @@ export function parsePatch(text: string): ScenePatch {
   return validatePatch(JSON.parse(raw));
 }
 
-export function compileLocal(prompt:string,state:SceneState,preview?:false):ScenePatch;
-export function compileLocal(prompt:string,state:SceneState,preview:true):ScenePatch|null;
-export function compileLocal(prompt:string,state:SceneState,preview=false):ScenePatch|null {
+export function compileLocal(prompt:string,state:SceneState,preview?:false,selection?:EditSelection):ScenePatch;
+export function compileLocal(prompt:string,state:SceneState,preview:true,selection?:EditSelection):ScenePatch|null;
+export function compileLocal(prompt:string,state:SceneState,preview=false,selection?:EditSelection):ScenePatch|null {
+  const target=selectedEdit(prompt,state,selection);
+  if(target) return preview ? null : selectedPatch(target);
   const params: ScenePatch['params'] = {};
   const patch: ScenePatch = {summary:'Local material study'};
   const authored:string[]=[];
