@@ -4,6 +4,7 @@ import {requestedHolds} from './holds';
 import {editMaterial,namedControls} from './material';
 
 const factors=['roughness','metalness'] as const;
+const materialValueTolerance=1e-6;
 const selectedReference=/\b(?:selected|selection|picked|highlighted)\b|\bthis\s+(?:specimen|sample|object|material|surface|one|roughness|metalness)\b|\b(?:roughness|metalness)\s+(?:of|on|for)\s+this\b|\b(?:make|turn)\s+this\s+(?:(?:slightly|more|less|a little|a bit|much)\s+)*(?:rough\w*|matte|smooth\w*|gloss\w*|metal\w*|polish\w*)\b|\bpolish\s+this\b/i;
 
 // “This” can also modify the name of a scene asset (e.g. “this mech”).
@@ -90,6 +91,9 @@ export function enforceSelection(patch:ScenePatch,target:MaterialEdit|undefined)
   for(const key of factors) {
     const actual=edits[0][key],expected=target[key];
     if((actual===undefined)!==(expected===undefined) || (actual===null)!==(expected===null)) throw new Error('Preserve unrelated specimen factors and reset only requested factors.');
+    if(typeof actual==='number' && typeof expected==='number' && Math.abs(actual-expected)>materialValueTolerance) {
+      throw new Error('Use the resolved numeric value for selected '+key+'.');
+    }
   }
   return patch;
 }
