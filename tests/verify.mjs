@@ -207,6 +207,24 @@ async function picture(page, name) {
 async function getState(page) {
   return page.evaluate(() => window.__VIEWPORTNANO__.getState());
 }
+async function assertRouting(page, mode, offline) {
+  const actual = await page.evaluate(() => ({
+    mode: window.__VIEWPORTNANO__.mode(),
+    offline: window.__VIEWPORTNANO__.offline(),
+    airplanePressed: document.querySelector('[data-act="offline"]').getAttribute('aria-pressed'),
+    routes: Array.from(document.querySelectorAll('[data-mode]'), (button) => ({
+      mode: button.dataset.mode,
+      active: button.getAttribute('aria-pressed') === 'true',
+      disabled: button.disabled,
+    })),
+  }));
+  assert.equal(actual.mode, mode);
+  assert.equal(actual.offline, offline);
+  assert.equal(actual.airplanePressed, String(offline));
+  assert.deepEqual(actual.routes.filter((r) => r.active).map((r) => r.mode), [mode]);
+  for (const route of actual.routes)
+    assert.equal(route.disabled, offline && route.mode !== 'only_on_device');
+}
 function validateMeasurement(m) {
   assert.equal(m.glError, 0);
   assert.equal(m.metrics.glError, 0, 'Engine recorded a WebGL error during rendering');
@@ -642,6 +660,12 @@ try {
     cancellation.base,
     'Reload did not restore the last committed scene'
   );
+  await assertRouting(page, 'only_on_device', true);
+  assert.equal(await page.locator('iframe[title="Firebase connection"]').count(), 0);
+  await page.locator('[data-act="offline"]').click();
+  await page.locator('[data-act="inspector"]').click();
+  await page.locator('[data-mode="only_in_cloud"]').click();
+  await assertRouting(page, 'only_in_cloud', false);
   assert.equal(
     await page.evaluate(() => window.__VIEWPORTNANO__.getShader()),
     source,
@@ -656,6 +680,7 @@ try {
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready);
   assert.equal((await getState(page)).shader, null, 'Invalid stored shader remained canonical');
+  await assertRouting(page, 'only_in_cloud', false);
   assert.equal(
     await page.evaluate(() => JSON.parse(localStorage.getItem('viewportnano.scene.v1')).shader),
     null
@@ -665,7 +690,11 @@ try {
     originalShader,
     'Renderer did not restore the working default shader'
   );
-  await page.evaluate(() =>
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'viewportnano.routing.v1',
+      JSON.stringify({ mode: 'only_in_cloud', offline: 'yes' })
+    );
     localStorage.setItem(
       'viewportnano.scene.v1',
       JSON.stringify({
@@ -673,11 +702,17 @@ try {
         scene: 'alpine',
         structures: false,
       })
-    )
-  );
+    );
+  });
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready);
   assert.equal((await getState(page)).scene, 'torii', 'Malformed persistent scene was accepted');
+  await assertRouting(page, 'prefer_on_device', false);
+  report.routingPersistence = {
+    airplaneRestored: true,
+    cloudRouteRestored: true,
+    malformedPreferenceRejected: true,
+  };
   report.persistence = {
     committedSceneRestored: true,
     manualLoopShaderRestored: true,
