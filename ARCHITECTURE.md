@@ -20,3 +20,17 @@ Lead owns src/main.ts, src/contracts.ts, build/serve scripts and root documentat
 ## Persistence and integrity
 
 Local revision history is bounded and versioned, with parse/schema checks. Firestore data stays under authenticated users/{uid}/ paths. Config absence is normal and visible in the UI. App Check before cloud requests. No secrets in repo. Firebase web configuration is public; debug token only in local .env, never committed or automatically shipped in production. All costly cloud requests require explicit user action in the product. No invented savings, costs, model version or performance readings.
+
+## Rendering and revision invariants
+
+Indexed topology preserves hard normals. Main-view and reflected-view instance lists stay resident and only upload when their visible membership changes. Each comparison scene owns its own shadow, reflection and atmosphere caches; exposure and bloom do not invalidate lighting caches. RAF work reuses typed arrays, including percentile scratch. Dynamic resolution has a perceptual lower bound on software-rendered phone viewports: the shorter drawing-buffer edge stays at least 224 pixels when the CSS viewport permits it. Hardware quality policy remains separate.
+
+Selection refers to the actual ray-picked mesh and comparison pane. Its vermilion silhouette respects depth; selection never alters GLB or PNG content. Replacing selected geometry or removing its comparison revision clears both the engine outline and the UI label. Material-only edits retain the selection.
+
+Speculative results render transiently without mutating the committed revision. Cancellation invalidates the request epoch and immediately restores committed geometry, shader and telemetry. Saved scene parsing preserves valid manually authored GLSL independently of the stricter generated-patch grammar. The real WebGL compiler remains authoritative: rejected source retains the last working program, and rejected cold-start shader text is removed from canonical persisted state. Context restoration retains the compiled source.
+
+Local direction parsing scopes numeric and relative changes to each material control. Asset references alone do not imply geometry creation or forced cloud escalation. Backend telemetry describes the route actually used; device-preferred Firebase inference may still use cloud when no resident model is available.
+
+## Evidence policy
+
+Browser QA records a cold sample and a separate sample after drawing-buffer dimensions settle. Both retain real RAF p95, internal resolution and observed JavaScript frame CPU time; adaptation costs are not erased. Screenshots capture the actual viewport after timing and explicitly pause only while draining and capturing compositor output. The report identifies software rendering, fixtures, configured network requests and unverified real-hardware/model targets. Performance results from tiny native fixtures are kept distinct from whole-application browser measurements.

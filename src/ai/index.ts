@@ -1,3 +1,4 @@
+import { needsRefinement } from './complexity';
 import type { AIRouter, AIResult, AITelemetry, RoutingMode, SceneState } from '../contracts';
 import type { CloudSession } from '../firebase/channel';
 import { compileLocal } from './patch';
@@ -104,7 +105,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
       pending = controller;
       const signal = controller.signal;
       const start = performance.now();
-      const heavy = prompt.length >= threshold || /\b(rebuild|cathedral|mech|volumetric|multi.pass|procedural|raymarch\w*|complex|structural|architecture|articulated)\b/i.test(prompt);
+      const heavy = needsRefinement(prompt,threshold);
       if (requested === 'only_in_cloud' && !cloudAllowed()) throw new Error('Cloud unavailable. Check Firebase and App Check configuration or Airplane Mode.');
       if (requested === 'prefer_on_device' && heavy && onPreview) onPreview(local(prompt,state,start,true));
       const effective: RoutingMode = !online() || requested === 'only_on_device' ? 'only_on_device' : heavy && configured ? 'only_in_cloud' : requested;

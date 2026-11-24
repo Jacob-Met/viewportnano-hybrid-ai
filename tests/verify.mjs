@@ -49,10 +49,15 @@ async function sample(page) {
     const step = () => new Promise((resolve) => requestAnimationFrame(resolve));
     for (let i = 0; i < 5; i++) await step();
     const intervals = [];
+    const stageCanvas = document.querySelector('canvas');
+    const initialBuffer = [stageCanvas.width, stageCanvas.height];
+    let bufferResized = false;
     let previous = await step();
     for (let i = 0; i < 30; i++) {
       const t = await step();
       intervals.push(t - previous);
+      bufferResized ||=
+        stageCanvas.width !== initialBuffer[0] || stageCanvas.height !== initialBuffer[1];
       previous = t;
     }
     const seconds = intervals.reduce((a, b) => a + b, 0) / 1000;
@@ -75,6 +80,8 @@ async function sample(page) {
       renderer,
       glError: gl.getError(),
       samples: intervals.length,
+      initialBuffer,
+      bufferResized,
       rafFPS: +(intervals.length / seconds).toFixed(2),
       rafP95Ms: +intervals[Math.ceil(intervals.length * 0.95) - 1].toFixed(2),
       metrics: window.__VIEWPORTNANO__.getMetrics(),
@@ -84,6 +91,44 @@ async function sample(page) {
     };
   });
 }
+async function sampleSteady(page) {
+  const settling = await page.evaluate(async () => {
+    const canvas = document.querySelector('canvas');
+    let width = canvas.width,
+      height = canvas.height,
+      stableFrames = 0,
+      observedFrames = 0;
+    const start = performance.now();
+    while (stableFrames < 30 && observedFrames < 180 && performance.now() - start < 60000) {
+      await new Promise(requestAnimationFrame);
+      observedFrames++;
+      if (canvas.width === width && canvas.height === height) stableFrames++;
+      else {
+        width = canvas.width;
+        height = canvas.height;
+        stableFrames = 1;
+      }
+    }
+    return {
+      stableFrames,
+      observedFrames,
+      elapsedMs: Math.round(performance.now() - start),
+      width,
+      height,
+    };
+  });
+  const measurement = await sample(page);
+  validateMeasurement(measurement);
+  return {
+    settling,
+    settled:
+      settling.stableFrames === 30 &&
+      !measurement.bufferResized &&
+      settling.width === measurement.initialBuffer[0] &&
+      settling.height === measurement.initialBuffer[1],
+    measurement,
+  };
+}
 async function picture(page, name) {
   // Capture the actual compositor output after sampling, at the measured viewport size.
   const paused = await page.evaluate(() => {
@@ -92,11 +137,15 @@ async function picture(page, name) {
     return true;
   });
   const cdp = await page.context().newCDPSession(page);
-  let data, timer;
+  let data, timer, renderBuffer;
   try {
     await page.evaluate(
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
     );
+    if (name)
+      renderBuffer = await page
+        .locator('canvas.stage')
+        .evaluate((canvas) => ({ width: canvas.width, height: canvas.height }));
     const shot = await Promise.race([
       cdp.send('Page.captureScreenshot', {
         format: 'png',
@@ -144,6 +193,15 @@ async function picture(page, name) {
     return colors.size;
   }, data.toString('base64'));
   assert.ok(palette > 4, 'The central scene region is blank or nearly flat: ' + name);
+  if (name) {
+    report.screenshots ??= {};
+    report.screenshots[name] = {
+      width: data.readUInt32BE(16),
+      height: data.readUInt32BE(20),
+      renderBuffer,
+      quantizedColors: palette,
+    };
+  }
   return palette;
 }
 async function getState(page) {
@@ -205,6 +263,8 @@ try {
   const primary = await sample(page);
   validateMeasurement(primary);
   report.devices.desktop = primary;
+  report.steadyState = { desktop: await sampleSteady(page) };
+  console.log('Desktop steady sample', JSON.stringify(report.steadyState.desktop));
   await page.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
   console.log('Desktop sample complete', JSON.stringify(primary));
   primary.quantizedColors = await picture(page, 'desktop-1920x1080.png');
@@ -230,6 +290,33 @@ try {
       quantizedColors: colors,
     });
   }
+  // The central silver sphere is sample 3 in the lab's default camera.
+  const stage = page.locator('canvas.stage');
+  const box = await stage.boundingBox();
+  await stage.click({ position: { x: box.width * 0.495, y: box.height * 0.382 } });
+  const selected = await page.locator('.selection').textContent();
+  assert.match(
+    selected,
+    /BRDF sample 3/,
+    'Click on the visible silver sphere selected a different object'
+  );
+  await page.keyboard.press('w');
+  assert.equal(await page.locator('[data-act="wire"]').getAttribute('aria-pressed'), 'true');
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  );
+  assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getMetrics().glError), 0);
+  await page.keyboard.press('w');
+  await page.keyboard.press('2');
+  assert.equal((await getState(page)).scene, 'reactor');
+  assert.equal(
+    await page.locator('.selection').evaluate((el) => el.hidden),
+    true,
+    'Scene change kept a stale selection'
+  );
+  await page.keyboard.press('4');
+  assert.equal((await getState(page)).scene, 'lab');
+  report.viewportTools = { picked: selected, wireframe: true, selectionClearedOnSceneChange: true };
   await page.locator('[data-act="inspector"]').click();
   const rail = page.getByRole('slider', { name: 'Roughness' }),
     initial = Number(await rail.getAttribute('aria-valuenow'));
@@ -270,7 +357,7 @@ try {
   const originalShader = await editor.inputValue();
   assert.ok(originalShader.trim().length);
   const source =
-    'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) { return color * vec3(1.03, 1.0, 0.98); }';
+    'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) {\n  for (int i=0; i<8; i+=2) { color += vec3(0.002 * float(i)); }\n  return color;\n}';
   assert.notEqual(source, originalShader);
   await editor.fill(source);
   await page.getByRole('button', { name: 'Compile shader' }).click();
@@ -359,7 +446,7 @@ try {
     });
     let timeout;
     try {
-      const running = qa.runPrompt('complex blue glow');
+      const running = qa.runPrompt('build an articulated mech with blue glow');
       await Promise.race([
         modelStarted,
         new Promise((_, reject) => {
@@ -413,6 +500,29 @@ try {
     cancellation.base,
     'Reload did not restore the last committed scene'
   );
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.getShader()),
+    source,
+    'Reload discarded the manually compiled loop shader'
+  );
+  await page.evaluate(() => {
+    const bad = window.__VIEWPORTNANO__.getState();
+    bad.shader =
+      'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) { return missing_variable; }';
+    localStorage.setItem('viewportnano.scene.v1', JSON.stringify(bad));
+  });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready);
+  assert.equal((await getState(page)).shader, null, 'Invalid stored shader remained canonical');
+  assert.equal(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('viewportnano.scene.v1')).shader),
+    null
+  );
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.getShader()),
+    originalShader,
+    'Renderer did not restore the working default shader'
+  );
   await page.evaluate(() =>
     localStorage.setItem(
       'viewportnano.scene.v1',
@@ -426,7 +536,12 @@ try {
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready);
   assert.equal((await getState(page)).scene, 'torii', 'Malformed persistent scene was accepted');
-  report.persistence = { committedSceneRestored: true, malformedSceneRejected: true };
+  report.persistence = {
+    committedSceneRestored: true,
+    manualLoopShaderRestored: true,
+    invalidSavedShaderRecovered: true,
+    malformedSceneRejected: true,
+  };
   await desktop.close();
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -439,6 +554,16 @@ try {
   const small = await sample(phone);
   validateMeasurement(small);
   report.devices.mobile = small;
+  report.steadyState.mobile = await sampleSteady(phone);
+  if (/swiftshader|llvmpipe|software/i.test(small.renderer)) {
+    const steady = report.steadyState.mobile;
+    assert.ok(steady.settled, 'Software mobile buffer did not settle for the 30-frame measurement');
+    assert.ok(
+      Math.min(steady.measurement.metrics.width, steady.measurement.metrics.height) >= 220,
+      '390×844 software rendering must preserve a shorter buffer edge of at least 220 pixels'
+    );
+  }
+  console.log('Mobile steady sample', JSON.stringify(report.steadyState.mobile));
   await phone.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
   small.quantizedColors = await picture(phone, 'mobile-390x844.png');
   await phone.locator('[data-act="inspector"]').tap();

@@ -1,6 +1,6 @@
 {
   "name": "viewportnano",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -11,6 +11,12 @@
     "verify": "bun tests/verify.mjs",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {"firebase": "13.4.0"},
-  "devDependencies": {"typescript": "7.0.2", "playwright": "1.65.1", "@types/bun": "1.4.5"}
+  "dependencies": {
+    "firebase": "13.4.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "playwright": "1.65.1",
+    "@types/bun": "1.4.5"
+  }
 }

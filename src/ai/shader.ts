@@ -29,7 +29,7 @@ const materials: ReadonlyArray<[RegExp,string,string]> = [
     'float rim = pow(1.0 - abs(normal.y), 2.5);\n  return mix(color, vec3(0.84, 0.49, 0.23), rim * 0.58);']
 ];
 export function localShader(command: string,current: string | null) {
-  if (/repair|fix|typo/i.test(command)) {
+  if (/repair|fix|typo/i.test(command) && /shader|glsl|typo/i.test(command)) {
     const submitted = command.match(/\x60\x60\x60(?:glsl)?\s*([\s\S]*?)\x60\x60\x60/i)?.[1];
     const source = submitted ?? current;
     if (!source) return;
@@ -37,7 +37,12 @@ export function localShader(command: string,current: string | null) {
     if (shader !== source && usableShader(shader)) return {shader,description:'shader typo repair'};
     return;
   }
-  if (!/shader|glsl/i.test(command)) return;
+  if (!/\b(shader|glsl)\b/i.test(command)) return;
+  const author=/\b(?:create|write|generate|author|apply|build|replace|synthesize|make)\b/i.exec(command);
+  const shaderNoun=/\b(?:shader|glsl)\b/i.exec(command)!;
+  const bare=/^(?:(?:a|lava|magma|striped|banded|contour|marbled?|noise|procedural|rim|fresnel|cloud|mist|iridescent|glsl|shader)\s*)+$/i.test(command.trim());
+  if(!bare && (!author || author.index>shaderNoun.index || /\b(?:existing|current|exposure|fog|bloom|lighting|light|roughness|wetness|warmer|cooler|brighter|darker)\b/i.test(command.slice(author.index,shaderNoun.index)))) return;
+  if(/\b(?:brighter|darker|warmer|cooler|wetter|rougher|glossier)\b/i.test(command.slice(shaderNoun.index+shaderNoun[0].length))) return;
   for (const [match,description,body] of materials) {
     if (match.test(command.toLowerCase())) return {shader:signature+' {\n  '+body+'\n}',description};
   }
