@@ -267,8 +267,12 @@ try {
   await page.locator('[data-act="compare"]').click();
   await page.locator('[data-act="shader"]').click();
   const editor = page.getByRole('textbox', { name: 'Shader source' });
-  const source = await editor.inputValue();
-  assert.ok(source.trim().length);
+  const originalShader = await editor.inputValue();
+  assert.ok(originalShader.trim().length);
+  const source =
+    'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) { return color * vec3(1.03, 1.0, 0.98); }';
+  assert.notEqual(source, originalShader);
+  await editor.fill(source);
   await page.getByRole('button', { name: 'Compile shader' }).click();
   assert.equal(await page.locator('.compile output').textContent(), 'Compiled');
   const revision = await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision());
