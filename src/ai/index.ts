@@ -9,10 +9,10 @@ const labels: Record<AITelemetry['backend'],string> = {
   local:'Local Hybrid Demo', browser:'Browser LanguageModel', 'firebase-device':'Firebase AI · on device', 'firebase-cloud':'Firebase AI · cloud'
 };
 const networkAvailable = () => globalThis.navigator?.onLine !== false;
-export function createAIRouter(): AIRouter {
+export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
   const config = globalThis.__FIREBASE_CONFIG__ ?? {};
   const configured = Boolean(config.apiKey && config.projectId && config.appId && (config.appCheckSiteKey || config.appCheckDebugToken));
-  const revisions = ledger();
+  const revisions = ledger(configured ? config.projectId+'/'+config.appId : 'local');
   let offline = false;
   let disposed = false;
   let mode: RoutingMode = 'prefer_on_device';
@@ -23,6 +23,7 @@ export function createAIRouter(): AIRouter {
   let opening: Promise<CloudSession> | undefined;
   let closing: Promise<void> = Promise.resolve();
   let syncing = false;
+  let flushRequested = false;
   let networkEpoch = 0;
   const online = () => !disposed && !offline && networkAvailable();
   const cloudAllowed = () => configured && online() && mode !== 'only_on_device';
@@ -56,7 +57,8 @@ export function createAIRouter(): AIRouter {
     return opening;
   }
   async function flush() {
-    if (syncing || !cloudAllowed() || !revisions.next()) return;
+    if (!cloudAllowed() || !revisions.next()) return;
+    if (syncing) {flushRequested=true;return;}
     syncing = true;
     try {
       const cloud = await connect();
@@ -65,7 +67,16 @@ export function createAIRouter(): AIRouter {
         revisions.synced(revision.id);
       }
     } catch { /* Keep the local queue for the next write or reconnect. */ }
-    finally { syncing=false; }
+    finally {
+      syncing=false;
+      if(flushRequested) {flushRequested=false;queueMicrotask(onOnline);}
+    }
+  }
+  function setMode(value:RoutingMode) {
+    if(value===mode) return;
+    mode=value;
+    if(value==='only_on_device') suspend();
+    else {cancel();void flush();}
   }
   const onOnline = () => { void flush(); };
   globalThis.addEventListener?.('offline',suspend);
@@ -88,8 +99,7 @@ export function createAIRouter(): AIRouter {
       const prompt = raw.trim();
       if (!prompt || prompt.length>4000) throw new Error('Enter a prompt of 1–4000 characters.');
       if (!Object.hasOwn({prefer_on_device:1,only_on_device:1,only_in_cloud:1},requested)) throw new Error('Unknown routing mode.');
-      if (requested === 'only_on_device' && mode !== requested) suspend();
-      mode = requested;
+      setMode(requested);
       const controller = new AbortController();
       pending = controller;
       const signal = controller.signal;
@@ -102,8 +112,8 @@ export function createAIRouter(): AIRouter {
       signal.throwIfAborted();
       let cloudAttempted = false;
       try {
+        if (!resident && (!configured || effective==='only_on_device')) return local(prompt,state,start);
         const input = modelPrompt(prompt,state);
-        if (!configured && !resident || effective==='only_on_device' && !resident) return local(prompt,state,start);
         const result = await generatePatch(input,signal,async text=>{
           if (!configured) return browserInfer(text,signal);
           if (effective==='only_on_device') {
@@ -127,6 +137,7 @@ export function createAIRouter(): AIRouter {
         return local(prompt,state,start,false,labels.local+' · model unavailable',cloudAttempted);
       } finally { if(pending===controller) pending=undefined; }
     },
+    setMode,
     setOffline(value) {
       if (offline===value) return;
       offline=value;
@@ -141,6 +152,7 @@ export function createAIRouter(): AIRouter {
     dispose() {
       disposed=true;
       suspend();
+      revisions.dispose();
       globalThis.removeEventListener?.('offline',suspend);
       globalThis.removeEventListener?.('online',onOnline);
     }
