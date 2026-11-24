@@ -1,5 +1,5 @@
 import type { AITelemetry, SceneState } from '../contracts';
-import { LIMITS, validatePatch } from './patch';
+import { readSavedScene } from './patch';
 
 export interface RevisionEntry { id:string; time:number; state:SceneState; prompt:string; telemetry:AITelemetry; pending:boolean; }
 const oldKey = 'viewportnano.revisions.v2';
@@ -17,14 +17,10 @@ function readEntry(value: unknown): RevisionEntry | null {
   if(typeof label!=='string' || !label.length || label.length>160 || !nonnegative(latencyMs) ||
     !nullableCount(inputTokens) || !nullableCount(outputTokens) || !(costUSD===null || nonnegative(costUSD)) ||
     typeof offline!=='boolean' || typeof speculative!=='boolean') return null;
-  try {
-    const patch=validatePatch({summary:'Revision',scene:state.scene,params:state.params,
-      ...(state.shader===null?{}:{shader:state.shader}),...('structures' in state?{structures:state.structures}:{})});
-    if(!patch.params || Object.keys(patch.params).length!==Object.keys(LIMITS).length) return null;
-    return {id,time,prompt,pending,state:{scene:patch.scene!,params:patch.params as SceneState['params'],
-      shader:patch.shader??null,...(patch.structures?{structures:patch.structures}:{})},
-      telemetry:{backend,label,latencyMs,inputTokens:inputTokens as number|null,outputTokens:outputTokens as number|null,costUSD,offline,speculative}};
-  } catch {return null;}
+  const restored=readSavedScene(state);
+  if(!restored) return null;
+  return {id,time,prompt,pending,state:restored,
+    telemetry:{backend,label,latencyMs,inputTokens:inputTokens as number|null,outputTokens:outputTokens as number|null,costUSD,offline,speculative}};
 }
 export function ledger(project='local') {
   const prefix='viewportnano.revisions.v3.'+encodeURIComponent(project)+'.';

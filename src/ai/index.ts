@@ -3,7 +3,7 @@ import type { CloudSession } from '../firebase/channel';
 import { compileLocal } from './patch';
 import { browserReady, browserInfer, modelPrompt, generatePatch } from './model';
 import { ledger } from './ledger';
-export { validatePatch, parsePatch, compileLocal } from './patch';
+export { validatePatch, parsePatch, compileLocal, readSavedScene, SAVED_SHADER_MAX_BYTES } from './patch';
 
 const labels: Record<AITelemetry['backend'],string> = {
   local:'Local Hybrid Demo', browser:'Browser LanguageModel', 'firebase-device':'Firebase AI · on device', 'firebase-cloud':'Firebase AI · cloud'
