@@ -99,7 +99,7 @@ function setMode(value:RoutingMode){
  view.setStatus(value==='only_in_cloud'?'Cloud Gemini selected':value==='only_on_device'?'Device-only routing selected':'Auto hybrid routing selected');
 }
 function compileShader(source:string):ShaderResult{if(new TextEncoder().encode(source).byteLength>SAVED_SHADER_MAX_BYTES||source.includes('\0'))return {ok:false,log:'Shader source must be valid text within 64 KiB'};const result=engine?.compileShader(source)??{ok:false,log:'Renderer is not ready'};if(result.ok){cancelPending();commit({...clone(state),shader:source});view.setShader(source);view.setStatus('Shader compiled · revision saved');}else view.setStatus('Compile error · last working shader retained');return result;}
-async function exportBlob(format:'glb'|'html'|'png'){if(!engine)throw new Error('Renderer is not available');return format==='glb'?engine.exportGLB():format==='html'?await engine.exportHTML():await engine.exportPNG();}
+async function exportBlob(format:'glb'|'html'|'png'){if(!engine)throw new Error('Renderer is not available');cancelPending();return format==='glb'?engine.exportGLB():format==='html'?await engine.exportHTML():await engine.exportPNG();}
 async function download(format:'glb'|'html'|'png'){
  const exportScene=state.scene, exportRevision=revision;
  view.setStatus(`Preparing ${format.toUpperCase()} export…`,true);
@@ -110,12 +110,12 @@ const view=createUI(root,actions);
 view.setRouting?.(mode,offline);persistRouting();
 try {const renderer=createEngine(view.canvas,state);engine=renderer;const unavailable=renderer.getMetrics().quality==='Unavailable',rolledBack=!unavailable&&!!state.shader&&renderer.getShader()!==state.shader;if(rolledBack){state={...state,shader:null};savedState=clone(state);displayState(state);persist();}view.setShader(renderer.getShader());view.updateState(state,revision);if(unavailable){const notice=document.createElement('section');notice.className='render-unavailable';notice.textContent='WebGL2 is unavailable. Enable hardware acceleration and reload to view this scene. Scene editing and model export remain available.';root.append(notice);view.setStatus('3D preview unavailable');}else view.setStatus(rolledBack?'Saved shader could not compile · scene restored with default material':'Drag to orbit · describe a change below');}
 catch(error){view.setStatus(error instanceof Error?error.message:'WebGL2 is unavailable. Enable hardware acceleration and reload.');}
-view.canvas.addEventListener('webglcontextlost',()=>{if(disposed)return;clearSelection();view.setStatus('Graphics context lost · waiting for browser recovery',true);});
+view.canvas.addEventListener('webglcontextlost',()=>{if(disposed)return;cancelPending();clearSelection();view.setStatus('Graphics context lost · waiting for browser recovery',true);});
 view.canvas.addEventListener('webglcontextrestored',()=>{if(!disposed&&engine&&engine.getMetrics().quality!=='Unavailable'){view.setShader(engine.getShader());view.setStatus('3D preview recovered · revision preserved');}});
 void router.capabilities().then(c=>{if(!disposed)view.setCapabilities(c);}).catch(()=>{if(!disposed)view.setCapabilities({browser:false,firebase:false,label:'Local Hybrid Demo',detail:'Offline scene compiler available'});});
 const updateTelemetry=()=>{if(engine)view.updateTelemetry(engine.getMetrics(),lastTelemetry);};
 let telemetryTimer:ReturnType<typeof setInterval>|undefined=setInterval(updateTelemetry,250);
-const qa={get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),getSelection:()=>({id:selectedMaterial,side:selectionSide}),runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,restoreSaved:()=>{if(savedState){commit(savedState);savedState=null;}},getAI:()=>lastTelemetry,mode:()=>mode,offline:()=>offline};
+const qa={get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),getSelection:()=>({id:selectedMaterial,side:selectionSide}),runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,restoreSaved:()=>{if(savedState){cancelPending();commit(savedState);savedState=null;}},getAI:()=>lastTelemetry,mode:()=>mode,offline:()=>offline};
 globalThis.__VIEWPORTNANO__=qa;
 window.addEventListener('pagehide',event=>{
  if(disposed)return;
