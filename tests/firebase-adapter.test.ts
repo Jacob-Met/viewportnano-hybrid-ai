@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 const fixtures = {
+  'Selected specimen prompts and stored revisions enforce material scope':
+    'selected-material-check.mjs',
   'Firebase device inference bounds native sessions after repair, cancellation and timeout':
     'firebase-device-lifetime-check.mjs',
   'Restored offline restrictions defer pending startup revisions until online routing resumes':

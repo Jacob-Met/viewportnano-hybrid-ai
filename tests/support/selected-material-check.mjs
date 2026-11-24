@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import { mock } from 'bun:test';
+import { resolve } from 'node:path';
+const path = (part) => resolve(process.cwd(), 'src', part);
+const { DEFAULT_PARAMS } = await import(path('contracts.ts'));
+const { applyMaterialEdits } = await import(path('materials.ts'));
+globalThis.__FIREBASE_CONFIG__ = {
+  apiKey: 'fixture',
+  appId: 'fixture',
+  projectId: 'fixture',
+  appCheckSiteKey: 'fixture',
+};
+let probes = 0,
+  frames = 0;
+globalThis.LanguageModel = {
+  availability: async () => {
+    probes++;
+    return 'unavailable';
+  },
+};
+const replies = [],
+  calls = [];
+mock.module(path('firebase/frame.ts'), () => ({
+  createCloudFrame: () => {
+    frames++;
+    return {
+      async infer(mode, prompt) {
+        calls.push({ mode, prompt });
+        return {
+          text: JSON.stringify(replies.shift()),
+          backend: 'firebase-cloud',
+          inputTokens: 10,
+          outputTokens: 3,
+        };
+      },
+      async close() {},
+    };
+  },
+}));
+const { createAIRouter, readSavedScene, validatePatch } = await import(path('ai/index.ts'));
+const a = 'lab.v1/specimen/1',
+  b = 'lab.v1/specimen/2';
+const shader =
+  'vec3 shadeMaterial(vec3 c,vec3 n,vec3 w,float t){for(int i=0;i<8;i+=2){c+=.002;}return c;}';
+const initial = {
+  scene: 'lab',
+  params: { ...DEFAULT_PARAMS },
+  shader,
+  materialOverrides: [
+    { id: a, metalness: 0.8 },
+    { id: b, roughness: 0.4 },
+  ],
+};
+const original = structuredClone(initial);
+assert.deepEqual(readSavedScene(JSON.parse(JSON.stringify(initial))), initial);
+assert.equal(readSavedScene({ ...initial, scene: 'torii' }), null);
+for (const bad of [
+  [{ id: a }],
+  [{ id: a, roughness: null }],
+  [{ id: a, color: [1, 0, 0] }],
+  [{ id: a, roughness: Infinity }],
+  [
+    { id: a, roughness: 0 },
+    { id: a, metalness: 0.8 },
+  ],
+  [{ id: 'lab.v1/specimen/6', roughness: 0.4 }],
+  new Array(2),
+]) {
+  assert.equal(readSavedScene({ ...initial, materialOverrides: bad }), null);
+}
+assert.deepEqual(
+  validatePatch({ summary: 'Reset one', materials: [{ id: a, roughness: null }] }).materials,
+  [{ id: a, roughness: null }]
+);
+for (const bad of [
+  [],
+  [{ id: a }],
+  [{ id: a, roughness: 1.1 }],
+  [{ id: a, other: 0 }],
+  [
+    { id: a, roughness: 0 },
+    { id: a, metalness: 0.1 },
+  ],
+  [{ id: 'lab.v1/specimen/7', metalness: 0.2 }],
+])
+  assert.throws(() => validatePatch({ summary: 'bad', materials: bad }));
+const r = createAIRouter(),
+  after = { id: b, side: 'after' };
+const local = (text, state = initial, selection = after) =>
+  r.run(text, state, 'prefer_on_device', undefined, selection);
+let p = await local('make this rougher');
+assert.equal(p.telemetry.backend, 'local');
+assert.equal(p.telemetry.costUSD, 0);
+assert.deepEqual(p.patch.materials, [{ id: b, roughness: 0.6 }]);
+assert.equal(p.patch.params, undefined);
+p = await local('reduce selected metalness by20%');
+assert.deepEqual(p.patch.materials, [{ id: b, metalness: 0.104 }]);
+p = await local('reset selected roughness and metalness');
+assert.deepEqual(p.patch.materials, [{ id: b, roughness: null, metalness: null }]);
+assert.deepEqual(applyMaterialEdits(initial, p.patch.materials), [{ id: a, metalness: 0.8 }]);
+p = await local('make this rougher, keep metalness unchanged');
+assert.deepEqual(p.patch.materials, [{ id: b, roughness: 0.6 }]);
+for (const selection of [
+  undefined,
+  { id: null, side: 'after' },
+  { id: b, side: 'before' },
+  { id: 'wrong', side: 'after' },
+])
+  await assert.rejects(
+    r.run('make this rougher', initial, 'prefer_on_device', undefined, selection)
+  );
+await assert.rejects(local('make this rougher', { ...initial, scene: 'torii' }));
+await assert.rejects(local('make the selected specimen brighter'));
+await assert.rejects(local('make this rougher but keep roughness unchanged'));
+assert.deepEqual([probes, frames, calls.length], [0, 0, 0]);
+assert.deepEqual(initial, original);
+replies.push(
+  { summary: 'Wrong target', materials: [{ id: a, roughness: 0.55 }] },
+  { summary: 'Current only', materials: [{ id: b, roughness: 0.58 }] }
+);
+p = await r.run('make this rougher', initial, 'only_in_cloud', undefined, after);
+assert.deepEqual(p.patch.materials, [{ id: b, roughness: 0.58 }]);
+assert.equal(p.telemetry.backend, 'firebase-cloud');
+assert.equal(p.telemetry.inputTokens, 20);
+assert.equal(calls[0].mode, 'only_in_cloud');
+assert.ok(calls[0].prompt.includes(b));
+assert.ok(!calls[0].prompt.includes(shader));
+assert.equal(calls.length, 2);
+replies.push(
+  { summary: 'Global', params: { roughness: 1 } },
+  { summary: 'Excess factor', materials: [{ id: b, roughness: 0.5, metalness: 0.9 }] }
+);
+await assert.rejects(r.run('make this rougher', initial, 'only_in_cloud', undefined, after));
+assert.equal(calls.length, 4);
+replies.push(
+  { summary: 'Unrequested material', materials: [{ id: a, roughness: 1 }] },
+  { summary: 'Global', params: { roughness: 0.5 } }
+);
+p = await r.run('raise roughness', initial, 'only_in_cloud', undefined, after);
+assert.deepEqual(p.patch.params, { roughness: 0.5 });
+assert.equal(p.patch.materials, undefined);
+r.dispose();
+delete globalThis.__FIREBASE_CONFIG__;
+delete globalThis.LanguageModel;
+const cold = createAIRouter();
+p = await cold.run('reduce fog in this cathedral', initial, 'prefer_on_device', undefined, after);
+assert.deepEqual(p.patch.params, { fog: 0.04 });
+assert.equal(p.patch.materials, undefined);
+cold.dispose();
+console.log(
+  'Validated selected material persistence, bounds, targeting, holds, reset, cold locality, cloud-only guard and one-repair scope.'
+);

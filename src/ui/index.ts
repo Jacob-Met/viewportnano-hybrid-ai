@@ -1,13 +1,18 @@
 import { bindShaderEditor } from './shader-editor';
 import { createRail, type RailSpec } from './rail';
 import { attachViewportInput } from './navigation';
+import { materialDefaults, materialValue } from '../materials';
 import {
+  DEFAULT_PARAMS,
   SCENES,
   type UIActions,
   type UIView,
   type ParamKey,
   type SceneId,
   type RoutingMode,
+  type MaterialId,
+  type MaterialKey,
+  type SceneState,
 } from '../contracts';
 import './style.css';
 
@@ -49,7 +54,8 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     <div class="compareline" hidden role="slider" tabindex="0" aria-label="Before and after split" aria-valuemin="0" aria-valuemax="100"><span>BEFORE</span><b>‹ ›</b><span>AFTER</span></div>
     <div class="viewtools">${button('compare', 'Compare', 'Space')}${button('shader', 'GLSL')}${button('undo', '↶')}${button('redo', '↷')}</div>
     <aside class="panel" id="vn-panel" hidden><div class="panelhead"><strong>Inspector</strong>${button('close', '×')}</div>
-      <h2>Surface &amp; lighting</h2><div class="rails"></div>
+      <div class="material-scope" hidden><h2>Selected material</h2><div><strong></strong>${button('clear-selection', 'Scene controls')}</div></div>
+      <h2 class="surface-heading">Surface &amp; lighting</h2><div class="material-rails"></div><h2 class="global-heading" hidden>Scene settings</h2><div class="rails"></div>
       <h2>Viewport</h2><div class="seg">${button('wire', 'Wireframe', 'W')}${button('rotate', 'Auto-orbit')}</div>
       <h2>Inference route</h2><div class="seg routes">${modes.map(([v, label]) => `<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="detail"></p><p class="selection" hidden></p><h2>Render telemetry</h2><dl class="stats"><dt>Frame / CPU</dt><dd data-stat="time">—</dd><dt>Triangles</dt><dd data-stat="tris">—</dd><dt>Render buffer</dt><dd data-stat="size">—</dd><dt>Quality</dt><dd data-stat="quality">—</dd></dl>
     </aside>
@@ -70,6 +76,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
   const canvas = $<HTMLCanvasElement>('.stage');
   const editor = $<HTMLTextAreaElement>('.source textarea');
   const prompt = $<HTMLInputElement>('form input');
+  const defaultPrompt = prompt.placeholder;
   const btn = (name: string) => $(`[data-act="${name}"]`);
   const press = (name: string, on: boolean) => btn(name).setAttribute('aria-pressed', String(on));
   for (const name of ['compare', 'wire', 'rotate']) press(name, false);
@@ -127,6 +134,9 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
         break;
       case 'close':
         close();
+        break;
+      case 'clear-selection':
+        actions.clearSelection?.();
         break;
       case 'offline':
         setRouting(offline ? 'prefer_on_device' : 'only_on_device', !offline);
@@ -202,9 +212,41 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     listener
   );
   const rails = new Map<ParamKey, (n: number) => void>();
+  let materialTarget: MaterialId | null = null;
+  let displayedState: SceneState | undefined;
+  let selection: string | null = null;
+  const isFactor = (key: ParamKey): key is MaterialKey =>
+    key === 'roughness' || key === 'metalness';
+  const paintRails = () => {
+    if (!displayedState) return;
+    for (const [key, paint] of rails) {
+      paint(
+        materialTarget && isFactor(key)
+          ? materialValue(displayedState, materialTarget, key)
+          : displayedState.params[key]
+      );
+    }
+  };
+  const paintSelection = () => {
+    $('.selection').textContent = selection ? 'Selected · ' + selection : '';
+    $('.selection').hidden = !selection || !!materialTarget;
+  };
   for (const spec of parameters) {
-    const { element, update } = createRail(spec, actions.param, events.signal);
-    $('.rails').append(element);
+    const key = spec[0];
+    const { element, update } = createRail(
+      spec,
+      (changed, value, gesture) => {
+        if (materialTarget && isFactor(changed))
+          actions.material?.(materialTarget, changed, value, gesture);
+        else actions.param(changed, value, gesture);
+      },
+      events.signal,
+      () =>
+        materialTarget && isFactor(key)
+          ? materialDefaults(materialTarget)[key]
+          : DEFAULT_PARAMS[key]
+    );
+    $(isFactor(key) ? '.material-rails' : '.rails').append(element);
     rails.set(spec[0], update);
   }
   divider.addEventListener(
@@ -268,6 +310,18 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
   return {
     canvas,
     setRouting,
+    setMaterialTarget(id) {
+      if (id === materialTarget) return;
+      materialTarget = id;
+      $('.material-scope').hidden = !id;
+      $('.surface-heading').hidden = !!id;
+      $('.global-heading').hidden = !id;
+      $('.material-scope strong').textContent = id ? materialDefaults(id).label : '';
+      prompt.placeholder = id ? 'Try ‘make this rougher’' : defaultPrompt;
+      paintRails();
+      paintSelection();
+      if (id && panels.inspector.hidden) show('inspector');
+    },
     updateState(state, revision) {
       const scene = SCENES.find((s) => s.id === state.scene)!;
       $('.code').textContent = scene.code;
@@ -276,7 +330,8 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       root
         .querySelectorAll<HTMLElement>('[data-scene]')
         .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === scene.id)));
-      for (const [key, paint] of rails) paint(state.params[key]);
+      displayedState = state;
+      paintRails();
       $('.revision').textContent = 'REV ' + String(revision).padStart(3, '0');
     },
     updateTelemetry(m, ai) {
@@ -316,8 +371,8 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       shaderEditor.setSource(source);
     },
     setSelection(name) {
-      $('.selection').textContent = name ? 'Selected · ' + name : '';
-      $('.selection').hidden = !name;
+      selection = name;
+      paintSelection();
     },
     dispose() {
       clearTimeout(messageTimer);

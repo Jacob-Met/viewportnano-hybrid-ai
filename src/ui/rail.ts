@@ -7,7 +7,8 @@ let nextGesture = 0;
 export function createRail(
   [key, label, min, max]: RailSpec,
   change: UIActions['param'],
-  signal: AbortSignal
+  signal: AbortSignal,
+  resetValue: () => number = () => DEFAULT_PARAMS[key]
 ) {
   const element = document.createElement('div');
   element.className = 'rail';
@@ -76,7 +77,7 @@ export function createRail(
   element.addEventListener('pointerup', finish, { signal });
   element.addEventListener('pointercancel', finish, { signal });
   element.addEventListener('lostpointercapture', finish, { signal });
-  element.addEventListener('dblclick', () => setValue(DEFAULT_PARAMS[key], false, ++nextGesture), {
+  element.addEventListener('dblclick', () => setValue(resetValue(), false, ++nextGesture), {
     signal,
   });
   element.addEventListener(
