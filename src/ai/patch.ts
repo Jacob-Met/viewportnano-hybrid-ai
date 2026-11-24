@@ -1,8 +1,9 @@
+import { LIMITS, boundParam, directionClauses, editMaterial, heldDirection, namesRoughness } from './material';
 import { localShader, usableShader } from './shader';
-import { localStructure } from './structure';
+import { localStructure, wantsStructure } from './structure';
 import type { ParamKey, ScenePatch, SceneState, StructurePart } from '../contracts';
 
-export const LIMITS = { exposure: [0.2, 2.5], roughness: [0, 1], metalness: [0, 1], wetness: [0, 1], lightWarmth: [0, 1], fog: [0, 1], bloom: [0, 1] } as const;
+export { LIMITS } from './material';
 const scenes = ['torii', 'reactor', 'alpine', 'lab'];
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const bounded = (n: unknown, low: number, high: number): n is number => typeof n === 'number' && Number.isFinite(n) && n >= low && n <= high;
@@ -77,36 +78,30 @@ export function parsePatch(text: string): ScenePatch {
 
 export function compileLocal(prompt: string, state: SceneState, preview = false): ScenePatch {
   const params: ScenePatch['params'] = {};
-  const update = (key: ParamKey, delta: number) => {
-    const [min,max] = LIMITS[key];
-    params[key] = Math.round(100 * Math.max(min, Math.min(max, state.params[key] + delta))) / 100;
-  };
-  const s = prompt.toLowerCase();
-  if (/warm|sunset|amber|gold|fire|volcan/.test(s)) update('lightWarmth',0.2);
-  if (/cool|blue|moon|icy|steel/.test(s)) update('lightWarmth',-0.2);
-  if (/rain|wet|puddle|slick/.test(s)) { update('wetness',0.23); update('roughness',-0.15); }
-  if (/dry|dust/.test(s)) { update('wetness',-0.28); update('roughness',0.18); }
-  if (/bright|expos|sunny/.test(s)) update('exposure',0.2);
-  if (/dark|dim|night/.test(s)) update('exposure',-0.2);
-  if (/fog|mist|haze|cloud|volumetric/.test(s)) update('fog',/less|clear|remove/.test(s) ? -0.2 : 0.2);
-  if (/glow|bloom|emiss/.test(s)) update('bloom',/less|reduce|lower/.test(s) ? -0.2 : 0.2);
-  if (/metal|chrome|steel/.test(s)) update('metalness',0.25);
-  if (/rough|matte/.test(s)) update('roughness',0.2);
-  if (/polish|smooth|mirror/.test(s)) update('roughness',-0.2);
-  for (const k of Object.keys(LIMITS) as ParamKey[]) {
-    const match = s.match(new RegExp('\\b'+k.toLowerCase()+'\\s*(?:to|=|at)?\\s*(-?\\d+(?:\\.\\d+)?)\\b'));
-    if (match) update(k, Number(match[1]) - state.params[k]);
+  const patch: ScenePatch = {summary:'Local material study'};
+  const authored:string[]=[];
+  const clauses=directionClauses(prompt);
+  const explicitRoughness=clauses.some(c=>namesRoughness(c.toLowerCase()));
+  for(const raw of clauses) {
+    const clause=raw.toLowerCase();
+    if(heldDirection(clause) || preview && wantsStructure(clause)) continue;
+    const structure=localStructure(clause,patch.structures??state.structures??[]);
+    if(structure) {
+      if(!preview){patch.structures=structure.structures;authored.push(structure.description);}
+      continue;
+    }
+    const material=localShader(raw,patch.shader??state.shader);
+    if(material) {
+      if(!preview){patch.shader=material.shader;authored.push(material.description);}
+      continue;
+    }
+    editMaterial(clause,state.params,params,explicitRoughness);
   }
-  const patch: ScenePatch = {summary: 'Local material study'};
-  const material = preview ? undefined : localShader(prompt,state.shader);
-  if (material) patch.shader = material.shader;
-  const structure = preview ? undefined : localStructure(prompt,state.structures ?? []);
-  if (structure) patch.structures = structure.structures;
   if (!Object.keys(params).length && !patch.structures && !patch.shader) {
     if (!preview) throw new Error('Local Hybrid Demo understands material, light, fog, bloom, simple structures, and common shader typos. Try “warmer light” or “add two pillars”.');
-    update('lightWarmth',state.params.lightWarmth < 0.8 ? 0.1 : -0.1);
+    params.lightWarmth=boundParam('lightWarmth',state.params.lightWarmth+(state.params.lightWarmth<0.8?0.1:-0.1));
   }
   if (Object.keys(params).length) patch.params = params;
-  patch.summary = [preview ? 'Local preview' : 'Local edit', Object.keys(params).join(', '), structure?.description, material?.description].filter(Boolean).join(' · ');
+  patch.summary = [preview ? 'Local preview' : 'Local edit', Object.keys(params).join(', '), ...authored].filter(Boolean).join(' · ');
   return validatePatch(patch);
 }
