@@ -1,6 +1,7 @@
 import {createEngine} from './index';
 import type {SceneState} from '../contracts';
-const scene=(window as Window & {__VIEWPORTNANO_SCENE__:SceneState}).__VIEWPORTNANO_SCENE__;
+declare global { interface Window { __VIEWPORTNANO_SCENE__:SceneState } }
+const scene=window.__VIEWPORTNANO_SCENE__;
 const canvas=document.querySelector('canvas')!;
 const engine=createEngine(canvas,scene);
 let x=0,y=0;
