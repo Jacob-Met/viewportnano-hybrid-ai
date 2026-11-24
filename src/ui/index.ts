@@ -89,7 +89,19 @@ export function createUI(root:HTMLElement, actions:UIActions):UIView {
     else if(b.dataset.mode) { mode=b.dataset.mode as RoutingMode; actions.mode(mode); routes(); }
     else if(b.dataset.export) { actions.export(b.dataset.export as 'html'|'png'|'glb'); close(); }
   },listener);
-  $('form').addEventListener('submit',e=>{ e.preventDefault(); const text=prompt.value.trim(); if(text) {actions.prompt(text); prompt.value='';} },listener);
+  let appliedSource='';
+  $('form').addEventListener('submit',e=>{
+    e.preventDefault();
+    const text=prompt.value.trim();
+    if (!text) return;
+    let command=text;
+    const fence=String.fromCharCode(96).repeat(3);
+    if (editor.value!==appliedSource && /\b(fix|repair|typo)\b/i.test(text) && !text.includes(fence)) {
+      command += '\n'+fence+'glsl\n'+editor.value+'\n'+fence;
+    }
+    actions.prompt(command);
+    prompt.value='';
+  },listener);
   const rails=new Map<ParamKey,(n:number)=>void>();
   for(const [key,label,min,max] of parameters) {
     const row=document.createElement('div');
@@ -154,7 +166,7 @@ export function createUI(root:HTMLElement, actions:UIActions):UIView {
     },
     setCapabilities(c){capabilityLabel=c.label;$('.backend b').textContent=c.label;$('.detail').textContent=c.detail;},
     setStatus(message,busy=false){const el=$('.message');clearTimeout(messageTimer);el.textContent=message;el.hidden=!message;$('form').setAttribute('aria-busy',String(busy));if(message&&!busy)messageTimer=setTimeout(()=>{el.hidden=true;},4500);},
-    setShader(source){if(editor.value!==source){editor.value=source;refreshLines();}},
+    setShader(source){appliedSource=source;if(editor.value!==source){editor.value=source;refreshLines();}},
     setSelection(name){$('.selection').textContent=name?'Selected · '+name:'';$('.selection').hidden=!name;},
     dispose(){clearTimeout(messageTimer);events.abort();root.replaceChildren();root.classList.remove('vn');}
   };
