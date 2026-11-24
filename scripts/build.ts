@@ -1,0 +1,51 @@
+import { mkdir, rm, readdir, stat } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+
+const root = new URL('..', import.meta.url).pathname;
+const outdir = join(root, 'dist');
+await rm(outdir, { recursive: true, force: true });
+await mkdir(outdir, { recursive: true });
+const config: Record<string, string> = {};
+const fields: Record<string, string> = {
+ apiKey:'FIREBASE_API_KEY', authDomain:'FIREBASE_AUTH_DOMAIN', projectId:'FIREBASE_PROJECT_ID',
+ storageBucket:'FIREBASE_STORAGE_BUCKET', messagingSenderId:'FIREBASE_MESSAGING_SENDER_ID',
+ appId:'FIREBASE_APP_ID', appCheckSiteKey:'FIREBASE_APPCHECK_SITE_KEY', aiModel:'FIREBASE_AI_MODEL',
+};
+for (const [key, env] of Object.entries(fields)) if (process.env[env]) config[key] = process.env[env]!;
+if (process.env.FIREBASE_ALLOW_DEBUG_TOKEN === 'true' && process.env.FIREBASE_APPCHECK_DEBUG_TOKEN) {
+ config.appCheckDebugToken = process.env.FIREBASE_APPCHECK_DEBUG_TOKEN;
+}
+let viewerSource = '';
+if (await Bun.file(join(root, 'src/engine/viewer.ts')).exists()) {
+ const viewer = await Bun.build({ entrypoints: [join(root, 'src/engine/viewer.ts')], target:'browser', minify:true,
+  define: { __VIEWER_SOURCE__: JSON.stringify('') }, format:'iife' });
+ if (!viewer.success) throw new AggregateError(viewer.logs, 'Standalone viewer compilation failed');
+ viewerSource = await viewer.outputs[0]!.text();
+}
+const result = await Bun.build({entrypoints:[join(root,'src/main.ts')], outdir, target:'browser', format:'esm',
+ minify:true, splitting:true, sourcemap:'none', naming:{entry:'[name].[ext]',chunk:'chunks/[name]-[hash].[ext]',asset:'assets/[name]-[hash].[ext]'},
+ define: {__VIEWER_SOURCE__:JSON.stringify(viewerSource)},
+});
+if (!result.success) throw new AggregateError(result.logs,'Application compilation failed');
+const cssFiles = result.outputs.filter(o=>o.path.endsWith('.css')).map(o=>'/'+relative(outdir,o.path));
+const configText = JSON.stringify(config).replace(/</g,'\\u003c');
+const html = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0A0B0D"><meta name="description" content="A precise, offline-ready 3D look development instrument. Shape light and materials, compare revisions, and export your scene."><title>ViewportNano — Light. Material. Instinct.</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest">${cssFiles.map(h=>`<link rel="stylesheet" href="${h}">`).join('')}<style>html,body{margin:0;height:100%;background:#0a0b0d;color:#edeae4;font-family:Arial,sans-serif}#app{height:100%;overflow:hidden}</style></head><body><main id="app"></main><noscript>ViewportNano requires JavaScript and WebGL2 to display its interactive 3D viewport.</noscript><script>globalThis.__FIREBASE_CONFIG__=${configText};</script><script type="module" src="/main.js"></script></body></html>`;
+await Bun.write(join(outdir,'index.html'),html);
+await Bun.write(join(outdir,'favicon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#111317"/><path d="m6 9 10 15L26 9h-5l-5 8-5-8z" fill="#E54D2E"/></svg>');
+await Bun.write(join(outdir,'manifest.webmanifest'),JSON.stringify({name:'ViewportNano',short_name:'ViewportNano',start_url:'/',display:'standalone',background_color:'#0A0B0D',theme_color:'#0A0B0D',icons:[{src:'/favicon.svg',sizes:'any',type:'image/svg+xml'}]}));
+const files: string[] = [];
+async function walk(dir:string): Promise<void> {for (const entry of await readdir(dir,{withFileTypes:true})) {const p=join(dir,entry.name); if(entry.isDirectory()) await walk(p); else files.push(relative(outdir,p));}}
+await walk(outdir);
+const core=files.filter(f=>!f.startsWith('chunks/')&&/\.(js|css)$/.test(f));
+let coreGzip=0, coreBytes=0, totalBytes=0;
+const assets: {file:string;bytes:number;gzipBytes:number}[]=[];
+const fingerprint=createHash('sha256');
+for(const file of files){const bytes=new Uint8Array(await Bun.file(join(outdir,file)).arrayBuffer());fingerprint.update(bytes);const gz=gzipSync(bytes).byteLength;assets.push({file,bytes:bytes.byteLength,gzipBytes:gz});totalBytes+=bytes.byteLength;if(core.includes(file)){coreBytes+=bytes.byteLength;coreGzip+=gz;}}
+const version=fingerprint.digest('hex').slice(0,12);
+const precache=files.map(f=>'/'+f).concat('/');
+await Bun.write(join(outdir,'sw.js'),`const CACHE='viewportnano-${version}';const ASSETS=${JSON.stringify(precache)};self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('viewportnano-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>e.request.mode==='navigate'?caches.match('/index.html'):Response.error())));});`);
+await Bun.write(join(outdir,'build-meta.json'),JSON.stringify({version,coreBytes,coreGzipBytes:coreGzip,totalBytes,assets},null,2));
+if(coreGzip>180*1024) throw new Error(`Core JS/CSS exceeds 180 KiB gzip: ${coreGzip}`);
+console.log(`Built ViewportNano ${version}: core ${(coreGzip/1024).toFixed(1)} KiB gzip; total ${(totalBytes/1024).toFixed(1)} KiB. Firebase chunks are lazy.`);
