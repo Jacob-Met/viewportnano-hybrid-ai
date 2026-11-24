@@ -58,6 +58,16 @@ void main(){vec2 q=uv*2.-1.;vec3 d=vec3(q.x,1.-abs(q.x)-abs(q.y),q.y);
 export const skyFrag=`#version 300 es
 precision highp float;in vec2 uv;out vec4 fc;uniform vec3 eye,target;uniform float aspect;`+skyLookup+`
 void main(){vec3 f=normalize(target-eye),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec2 p=uv*2.-1.;vec3 d=normalize(f+(r*p.x*aspect+u*p.y)/${focalScale});fc=vec4(skySample(d)*.25,1);}`;
+// A linked location can survive on ANGLE even when the authored function ignores its argument.
+export function mayReadMaterialTime(source:string):boolean{
+ const code=source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,' ');
+ // Preprocessing can assemble names or splice lines. Leave those shaders time-dependent.
+ if(code.includes('#')||source.includes('\\'))return true;
+ const signature=/\bvec3\s+shadeMaterial\s*\(\s*vec3\s+\w+\s*,\s*vec3\s+\w+\s*,\s*vec3\s+\w+\s*,\s*float\s+([a-zA-Z_]\w*)\s*\)\s*\{/.exec(code);
+ if(!signature)return true;
+ const remaining=code.slice(0,signature.index)+' '+code.slice(signature.index+signature[0].length);
+ return /\btime\b/.test(remaining)||new RegExp('\\b'+signature[1]+'\\b').test(remaining);
+}
 export function surfaceFrag(user:string,sceneClock='viewportNanoSceneTime'){return `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 world,norm;in vec4 lightPos;flat in vec4 paint,matProps;
