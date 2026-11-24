@@ -2,6 +2,9 @@ import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 const fixtures = {
+  'Preview and final edits preserve explicitly held scene properties': 'held-preview-check.mjs',
+  'Concurrent model readiness checks coalesce without sharing observer cancellation':
+    'model-readiness-check.mjs',
   'Existing scene references and structural requests take distinct inference routes':
     'route-intent-check.mjs',
   'Relative material edits respect held parameters and explicit percentage changes':

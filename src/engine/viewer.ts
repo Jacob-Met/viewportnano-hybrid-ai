@@ -1,10 +1,8 @@
 import {createEngine} from './index';
+import type {OrbitSnapshot} from './camera';
 import type {SceneState} from '../contracts';
-declare global { interface Window { __VIEWPORTNANO_SCENE__:SceneState } }
-const scene=window.__VIEWPORTNANO_SCENE__;
+import {attachViewportInput} from '../ui/navigation';
+declare global { interface Window { __VIEWPORTNANO_SCENE__:SceneState; __VIEWPORTNANO_CAMERA__?:OrbitSnapshot|null } }
 const canvas=document.querySelector('canvas')!;
-const engine=createEngine(canvas,scene);
-let x=0,y=0;
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);x=e.clientX;y=e.clientY;};
-canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){engine.orbit(e.clientX-x,e.clientY-y);x=e.clientX;y=e.clientY;}};
-canvas.onwheel=e=>{e.preventDefault();engine.zoom(e.deltaY);};
+const engine=createEngine(canvas,window.__VIEWPORTNANO_SCENE__,window.__VIEWPORTNANO_CAMERA__??undefined);
+attachViewportInput(canvas,{orbit:engine.orbit,zoom:engine.zoom});

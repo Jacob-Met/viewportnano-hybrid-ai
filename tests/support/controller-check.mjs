@@ -98,6 +98,25 @@ assert.deepEqual(displayed, initial, 'the cancelled preview remained visible');
 assert.equal(qa.currentRevision(), revision);
 assert.equal(qa.getAI(), null, 'a cancelled preview replaced committed telemetry');
 
+const gestureRevision = qa.currentRevision();
+actions.param('roughness', 0.52, 1001);
+await Bun.sleep(475);
+actions.param('roughness', 0.6, 1001);
+assert.equal(
+  qa.currentRevision(),
+  gestureRevision + 1,
+  'A paused drag split into multiple revisions'
+);
+actions.param('roughness', 0.72, 1002);
+assert.equal(
+  qa.currentRevision(),
+  gestureRevision + 2,
+  'A separate quick drag merged with the previous gesture'
+);
+actions.undo();
+assert.equal(qa.getState().params.roughness, 0.6);
+actions.undo();
+assert.equal(qa.getState().params.roughness, initial.params.roughness);
 actions.param('roughness', 0.65);
 const shaderRevision = defaultShader.replace('return color;', 'return color * 0.8;');
 actions.shader(shaderRevision);

@@ -137,9 +137,9 @@ export function makeScene(state:SceneState):Part[]{
  }
  for(let i=0;i<20;i++)tree(-8-rnd()*18,-rnd()*32,3+rnd()*6);
  }else{
- add('Slate cyclorama','box',0,-.67,-3,100,1.22,100,[.15,.17,.17],2);
- add('Studio sweep','box',0,3.9,-8,65,9.2,.53,[.12,.142,.146],1);
- for(let i=0;i<13;i++){add('Acoustic slat','box',(i-6)*1.52,3.86,-7.68,.11,8.5,.17,ink);}
+ add('Slate cyclorama','box',0,-.61,-3,100,1.22,100,[.074,.082,.084],2);
+ add('Studio sweep','box',0,7.2,-8,65,16,.53,[.032,.036,.039],1);
+ for(let i=0;i<13;i++){add('Acoustic slat','box',(i-6)*1.52,7.2,-7.68,.062,16,.085,[.050,.054,.056]);}
  for(const side of [-1,1]){
  add('Stripbox housing','box',side*6.64,2.2,-3.95,.42,4.5,.36,ink);
  add('Diffusion strip','box',side*6.64,2.2,-3.73,.19,4.13,.05,paper,0,1.43);
@@ -150,8 +150,10 @@ export function makeScene(state:SceneState):Part[]{
  for(let j=0;j<3;j++)add('Lathed plinth band','torus',x,h*(.24+j*.19),z,1.76,.085,1.76,slate);
  add('Specimen tab','box',x,.10,z+1.03,.59,.11,.33,brass);
  for(let j=0;j<=i;j++)add('Sample index','box',x+.046*(2*j-i),.159,z+1.03,.019,.012,.15,ink);
- const cols:RGB[]=[paper,red,steel,brass,ink];add('BRDF sample '+(i+1),'sphere',x,h+1.01,z,1.99,1.99,1.99,cols[i],i===1?3:i===4?1:0,0,0,0,0,.1+i*.15,.93-i*.18);}
- add('Calibration hoop','torus',0,3,-3.5,7.3,1.4,7.3,steel,0,0,Math.PI/2);
+ const cols:RGB[]=[[.86,.81,.70],[.62,.112,.055],[.53,.55,.55],[.65,.44,.21],[.099,.104,.103]];
+ const roughness=[.20,.11,.23,.43,.83],metal=[.02,.13,.95,.88,.16];
+ add('BRDF sample '+(i+1),'sphere',x,h+1.01,z,1.99,1.99,1.99,cols[i],4,0,0,0,0,roughness[i],metal[i]);}
+ add('Calibration hoop','torus',0,3,-3.5,6.65,.92,6.65,[.17,.183,.179],0,0,Math.PI/2);
  for(let i=0;i<19;i++)add('Calibration ruler','box',(i-9)*.5,.02,3.02,.028,.026,i%3===0?.42:.20,paper);}
  for(const p of (state.structures||[]).slice(0,96))add('Procedural '+p.shape,p.shape,...p.position,...p.scale,p.color,0,0,...p.rotation,p.roughness,p.metalness);
  return parts;

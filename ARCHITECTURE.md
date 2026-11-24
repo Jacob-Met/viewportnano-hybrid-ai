@@ -29,7 +29,13 @@ Selection refers to the actual ray-picked mesh and comparison pane. Its vermilio
 
 Speculative results render transiently without mutating the committed revision. Cancellation invalidates the request epoch and immediately restores committed geometry, shader and telemetry. Saved scene parsing preserves valid manually authored GLSL independently of the stricter generated-patch grammar. The real WebGL compiler remains authoritative: rejected source retains the last working program, and rejected cold-start shader text is removed from canonical persisted state. Context restoration retains the compiled source.
 
+UIActions.param accepts an optional gesture token. A pointer drag sends one token across its entire lifetime, including pauses, and creates no revision on pointer-down. The next drag or explicit reset sends a new token. Keyboard edits retain bounded time coalescing. Successful shader compilation synchronizes the active source marker; failed compilation preserves the editable draft and last working material.
+
+Exports capture actual camera state independently of scene revision data. Standalone HTML embeds an engine-local orbit snapshot and keeps the shared touch/pinch controls. GLB adds a standard perspective camera node with world transform, field of view, aspect ratio and clipping planes from the rendered view. Selection and the comparison divider remain editing aids and are excluded from studio exports.
+
 Local direction parsing scopes numeric and relative changes to each material control. Asset references alone do not imply geometry creation or forced cloud escalation. Backend telemetry describes the route actually used; device-preferred Firebase inference may still use cloud when no resident model is available.
+
+Explicit preservation directions filter local, speculative and validated model patches before commit. A local-only heavy request returns one final result without an unnecessary intermediate preview; a request awaiting inference may preview allowed changes. Concurrent resident-model capability checks share their probe without sharing individual callers' cancellation. A first unresolved browser capability probe remains bounded at 1.2 seconds, separate from inference latency targets.
 
 ## Evidence policy
 

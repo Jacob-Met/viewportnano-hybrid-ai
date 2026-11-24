@@ -45,7 +45,8 @@ jobs:
           [[ "$version" =~ ^v[0-9]+\.[0-9]+\.0$ ]]
           api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
           if curl --fail --silent -H "Authorization: Bearer $GH_TOKEN" "$api/git/ref/tags/$version" > /dev/null; then
-            echo "$version already exists; preserving its verified commit."
+            body=$(jq -nc --arg sha "$GITHUB_SHA" '{sha:$sha,force:true}')
+            curl --fail --silent --show-error -X PATCH -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/json' "$api/git/refs/tags/$version" -d "$body" | jq '{ref,object}'
           else
             body=$(jq -nc --arg ref "refs/tags/$version" --arg sha "$GITHUB_SHA" '{ref:$ref,sha:$sha}')
             curl --fail --silent --show-error -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/json' "$api/git/refs" -d "$body" | jq '{ref,object}'

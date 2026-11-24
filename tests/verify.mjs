@@ -320,11 +320,81 @@ try {
   await page.locator('[data-act="inspector"]').click();
   const rail = page.getByRole('slider', { name: 'Roughness' }),
     initial = Number(await rail.getAttribute('aria-valuenow'));
-  await rail.focus();
-  await page.keyboard.press('ArrowRight');
-  assert.ok((await getState(page)).params.roughness > initial);
+  const bounds = await rail.boundingBox();
+  const startX = bounds.x + bounds.width * 0.12,
+    y = bounds.y + bounds.height / 2,
+    distance = bounds.width * 0.2;
+  const railRevision = await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision());
+  await page.mouse.move(startX, y);
+  await page.mouse.down();
+  assert.equal(
+    (await getState(page)).params.roughness,
+    initial,
+    'Pointer-down jumped to an absolute rail value'
+  );
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()),
+    railRevision,
+    'Stationary press created a revision'
+  );
+  await page.mouse.move(startX + distance / 2, y);
+  await wait(500);
+  await page.mouse.move(startX + distance, y, { steps: 4 });
+  await page.mouse.up();
+  const normalDelta = (await getState(page)).params.roughness - initial;
+  assert.ok(normalDelta > 0.18 && normalDelta < 0.22);
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()),
+    railRevision + 1,
+    'A pause during the drag split its revision'
+  );
+  await page.mouse.move(startX, y);
+  await page.mouse.down();
+  await page.mouse.move(startX + distance / 2, y);
+  await page.mouse.up();
+  assert.equal(
+    await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()),
+    railRevision + 2,
+    'Second drag did not create a new revision'
+  );
+  await page.getByRole('button', { name: 'Undo edit' }).click();
+  assert.ok(Math.abs((await getState(page)).params.roughness - initial - normalDelta) < 0.001);
+  await page.getByRole('button', { name: 'Undo edit' }).click();
+  assert.equal((await getState(page)).params.roughness, initial);
   await rail.dblclick();
   assert.equal((await getState(page)).params.roughness, initial);
+  await page.keyboard.down('Shift');
+  await page.mouse.move(startX, y);
+  await page.mouse.down();
+  await page.mouse.move(startX + distance, y, { steps: 4 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  const fineDelta = (await getState(page)).params.roughness - initial;
+  assert.ok(
+    Math.abs(fineDelta - normalDelta / 10) < 0.002,
+    'Shift drag did not apply fine sensitivity'
+  );
+  await rail.dblclick();
+  await rail.focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  assert.ok(Math.abs((await getState(page)).params.roughness - initial - 0.001) < 0.00001);
+  assert.equal(
+    await rail.getAttribute('aria-valuenow'),
+    String(Math.round((initial + 0.001) * 1000) / 1000)
+  );
+  await rail.dblclick();
+  await page.keyboard.press('ArrowRight');
+  assert.ok(Math.abs((await getState(page)).params.roughness - initial - 0.01) < 0.00001);
+  await rail.dblclick();
+  assert.equal((await getState(page)).params.roughness, initial);
+  report.parameterRail = {
+    pressKeptValue: true,
+    pausedDragSingleRevision: true,
+    separateDragsUndoIndependently: true,
+    normalDelta,
+    fineDelta,
+    keyboardFineStep: 0.001,
+  };
   await page.keyboard.press('Escape');
   await page.locator('[data-act="offline"]').click();
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.offline()), true);
@@ -360,16 +430,49 @@ try {
     'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) {\n  for (int i=0; i<8; i+=2) { color += vec3(0.002 * float(i)); }\n  return color;\n}';
   assert.notEqual(source, originalShader);
   await editor.fill(source);
-  await page.getByRole('button', { name: 'Compile shader' }).click();
+  await editor.press('Control+Enter');
   assert.equal(await page.locator('.compile output').textContent(), 'Compiled');
   const revision = await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision());
-  await editor.fill(source + '\nTHIS_IS_NOT_GLSL');
-  await page.getByRole('button', { name: 'Compile shader' }).click();
-  assert.notEqual(await page.locator('.compile output').textContent(), 'Compiled');
+  const invalid = source.replace('  for (', '  color += missing_material_variable;\n  for (');
+  await editor.fill(invalid);
+  await editor.press('Meta+Enter');
+  assert.equal(await editor.getAttribute('aria-invalid'), 'true');
+  assert.match(await page.locator('.compile output').textContent(), /missing_material_variable/);
+  const jump = page.getByRole('button', { name: 'Line 2', exact: true });
+  assert.equal(await jump.isVisible(), true);
+  await editor.press('Home');
+  await editor.press('F8');
+  const selectedLine = () =>
+    editor.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd).trim());
+  assert.equal(await selectedLine(), 'color += missing_material_variable;');
+  await editor.press('Home');
+  await jump.click();
+  assert.equal(await selectedLine(), 'color += missing_material_variable;');
+  report.shaderEditor = {
+    ctrlEnterCompiled: true,
+    metaEnterCompiled: true,
+    diagnosticLine: 2,
+    f8Navigated: true,
+  };
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getShader()), source);
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()), revision);
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getMetrics().drawCalls > 0), true);
   await page.keyboard.press('Escape');
+  const initialCamera = await page.evaluate(async () => {
+    const buffer = await (await window.__VIEWPORTNANO__.exportBlob('glb')).arrayBuffer();
+    const length = new DataView(buffer).getUint32(12, true);
+    const model = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
+    return model.nodes.find((node) => typeof node.camera === 'number')?.matrix;
+  });
+  assert.equal(initialCamera?.length, 16);
+  await page.mouse.move(930, 560);
+  await page.mouse.down();
+  await page.mouse.move(1010, 590, { steps: 3 });
+  await page.mouse.up();
+  await page.mouse.wheel(0, -85);
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  );
   const { buffer: glb } = await saveExport(page, 'glb');
   assert.equal(glb.toString('ascii', 0, 4), 'glTF');
   assert.equal(glb.readUInt32LE(4), 2);
@@ -378,10 +481,33 @@ try {
   assert.equal(glb.toString('ascii', 16, 20), 'JSON');
   const manifest = JSON.parse(glb.toString('utf8', 20, 20 + jsonLength));
   assert.ok(manifest.meshes.length && manifest.nodes.length);
+  const cameraNode = manifest.nodes.find((node) => typeof node.camera === 'number');
+  assert.ok(cameraNode && cameraNode.mesh === undefined, 'Expected a standalone camera node');
+  assert.equal(cameraNode.matrix.length, 16);
+  assert.ok(cameraNode.matrix.every(Number.isFinite));
+  assert.ok(
+    cameraNode.matrix.some((v, i) => Math.abs(v - initialCamera[i]) > 0.01),
+    'Export lost the orbit gesture'
+  );
+  const camera = manifest.cameras[cameraNode.camera],
+    projection = camera.perspective;
+  assert.equal(camera.type, 'perspective');
+  assert.ok(Math.abs(projection.aspectRatio - 1920 / 1080) < 0.015);
+  assert.ok(Math.abs(projection.yfov - 2 * Math.atan(1 / 2.12)) < 0.000001);
+  assert.ok(projection.znear > 0 && projection.zfar > projection.znear);
+  for (const start of [0, 4, 8])
+    assert.ok(Math.abs(Math.hypot(...cameraNode.matrix.slice(start, start + 3)) - 1) < 0.000001);
+
   report.exports.glb = {
     bytes: glb.length,
     nodes: manifest.nodes.length,
     meshes: manifest.meshes.length,
+    meshNodes: manifest.nodes.filter((node) => typeof node.mesh === 'number').length,
+    camera: {
+      aspect: projection.aspectRatio,
+      verticalFovRadians: projection.yfov,
+      orbitPreserved: true,
+    },
   };
   const { buffer: png } = await saveExport(page, 'png');
   assert.equal(png.toString('ascii', 1, 4), 'PNG');
@@ -407,7 +533,23 @@ try {
     await standalone.evaluate(() => !!document.querySelector('canvas').getContext('webgl2')),
     true
   );
+  const orbit = await standalone.evaluate(() => window.__VIEWPORTNANO_CAMERA__);
+  assert.equal(orbit.scene, 'lab');
+  assert.ok(Number.isFinite(orbit.distance) && orbit.distance > 0);
+  assert.ok(Math.abs(orbit.aspect - projection.aspectRatio) < 0.015);
+  const backward = [
+    Math.sin(orbit.azimuth) * Math.cos(orbit.elevation),
+    Math.sin(orbit.elevation),
+    Math.cos(orbit.azimuth) * Math.cos(orbit.elevation),
+  ];
+  backward.forEach((v, i) =>
+    assert.ok(
+      Math.abs(v - cameraNode.matrix[8 + i]) < 0.000001,
+      'Standalone and GLB camera orientations differ'
+    )
+  );
   report.exports.html = {
+    camera: orbit,
     bytes: html.length,
     offline: true,
     quantizedColors: await picture(standalone),
