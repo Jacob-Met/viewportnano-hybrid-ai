@@ -29,6 +29,7 @@ const defaultShader =
   'vec3 shadeMaterial(vec3 color, vec3 normal, vec3 world, float time) { return color; }';
 let shader = defaultShader,
   displayed,
+  rendered,
   comparison,
   actions,
   release;
@@ -45,8 +46,10 @@ const engine = {
   },
   setState: (state) => {
     if (disposed) lateUpdates++;
+    rendered = structuredClone(state);
     shader = state.shader ?? defaultShader;
   },
+  exportGLB: () => new Blob([JSON.stringify(rendered)]),
   setComparison: (before) => {
     comparison = before;
   },
@@ -196,7 +199,9 @@ actions.compare(true);
 assert.deepEqual(comparison, originalLab, 'Before retained an in-progress specimen edit');
 actions.material(specimen, 'metalness', 0.62, 2002);
 assert.deepEqual(comparison.materialOverrides, [{ id: specimen, roughness: 0 }]);
-assert.deepEqual(qa.getState().materialOverrides, [{ id: specimen, roughness: 0, metalness: 0.62 }]);
+assert.deepEqual(qa.getState().materialOverrides, [
+  { id: specimen, roughness: 0, metalness: 0.62 },
+]);
 assert.deepEqual(qa.getState().params, originalLab.params);
 actions.select(0.49, 0.36);
 assert.deepEqual(qa.getSelection(), { id: null, side: 'before' });
@@ -204,6 +209,29 @@ actions.material(specimen, 'roughness', 0.8, 2003);
 assert.equal(qa.currentRevision(), editRevision + 2);
 actions.clearSelection();
 assert.deepEqual(qa.getSelection(), { id: null, side: null });
+for (const interruption of ['export', 'context loss']) {
+  const committed = qa.getState(),
+    committedRevision = qa.currentRevision();
+  const request = qa.runPrompt('build an articulated mech with blue glow');
+  assert.equal(rendered.params.lightWarmth, 0.23, 'Expected a speculative renderer state');
+  assert.notDeepEqual(rendered, committed);
+  if (interruption === 'export') {
+    const capture = await qa.exportBlob('glb');
+    assert.deepEqual(
+      JSON.parse(await capture.text()),
+      committed,
+      'Export captured a speculative preview'
+    );
+  } else {
+    view.canvas.dispatchEvent(new Event('webglcontextlost'));
+  }
+  assert.deepEqual(rendered, committed);
+  assert.deepEqual(displayed, committed);
+  release();
+  await request;
+  assert.deepEqual(qa.getState(), committed, 'Late inference committed after ' + interruption);
+  assert.equal(qa.currentRevision(), committedRevision);
+}
 const beforeClose = qa.getState(),
   beforeCloseRevision = qa.currentRevision();
 const late = qa.runPrompt('build an articulated mech with blue glow');
