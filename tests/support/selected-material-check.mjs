@@ -122,10 +122,10 @@ assert.deepEqual([probes, frames, calls.length], [0, 0, 0]);
 assert.deepEqual(initial, original);
 replies.push(
   { summary: 'Wrong target', materials: [{ id: a, roughness: 0.55 }] },
-  { summary: 'Current only', materials: [{ id: b, roughness: 0.58 }] }
+  { summary: 'Current only', materials: [{ id: b, roughness: 0.6 }] }
 );
 p = await r.run('make this rougher', initial, 'only_in_cloud', undefined, after);
-assert.deepEqual(p.patch.materials, [{ id: b, roughness: 0.58 }]);
+assert.deepEqual(p.patch.materials, [{ id: b, roughness: 0.6 }]);
 assert.equal(p.telemetry.backend, 'firebase-cloud');
 assert.equal(p.telemetry.inputTokens, 20);
 assert.equal(calls[0].mode, 'only_in_cloud');
@@ -145,6 +145,42 @@ replies.push(
 p = await r.run('raise roughness', initial, 'only_in_cloud', undefined, after);
 assert.deepEqual(p.patch.params, { roughness: 0.5 });
 assert.equal(p.patch.materials, undefined);
+const third = { id: 'lab.v1/specimen/3', side: 'after' };
+let attempt = calls.length;
+replies.push(
+  { summary: 'Reversed direction', materials: [{ id: third.id, metalness: 1 }] },
+  { summary: 'Reduced by 20%', materials: [{ id: third.id, metalness: 0.76 }] }
+);
+p = await r.run('reduce selected metalness by 20%', initial, 'only_in_cloud', undefined, third);
+assert.deepEqual(p.patch.materials, [{ id: third.id, metalness: 0.76 }]);
+assert.equal(calls.length, attempt + 2);
+assert.equal(p.telemetry.inputTokens, 20);
+assert.equal(p.telemetry.outputTokens, 6);
+assert.deepEqual(JSON.parse(calls[attempt].prompt.split('\n').at(-1)).resolvedFactors, {
+  metalness: 0.76,
+});
+attempt = calls.length;
+const wrongValue = {
+  summary: 'Wrong absolute value',
+  materials: [{ id: third.id, roughness: 0.97 }],
+};
+replies.push(wrongValue, wrongValue);
+await assert.rejects(
+  r.run('set selected roughness to 0.30', initial, 'only_in_cloud', undefined, third)
+);
+assert.equal(
+  calls.length,
+  attempt + 2,
+  'A second bad numeric result received an additional repair'
+);
+attempt = calls.length;
+replies.push({
+  summary: 'Decimal representation',
+  materials: [{ id: third.id, roughness: 0.3000002 }],
+});
+p = await r.run('set selected roughness to 0.30', initial, 'only_in_cloud', undefined, third);
+assert.ok(Math.abs(p.patch.materials[0].roughness - 0.3) <= 0.000001);
+assert.equal(calls.length, attempt + 1);
 r.dispose();
 delete globalThis.__FIREBASE_CONFIG__;
 delete globalThis.LanguageModel;
