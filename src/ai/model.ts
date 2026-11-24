@@ -12,7 +12,7 @@ interface ModelAPI {
 export function languageModel(): ModelAPI | undefined {
   return (globalThis as typeof globalThis & {LanguageModel?: ModelAPI}).LanguageModel;
 }
-function abortable<T>(work:Promise<T>,signal:AbortSignal):Promise<T> {
+export function abortable<T>(work:Promise<T>,signal:AbortSignal):Promise<T> {
   return new Promise((resolve,reject)=>{
     const abort=()=>reject(signal.reason);
     if(signal.aborted) abort();
