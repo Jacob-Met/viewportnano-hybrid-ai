@@ -1,0 +1,86 @@
+import type {EditSelection, MaterialEdit, MaterialKey, MaterialOverride, ScenePatch, SceneState} from '../contracts';
+import {isMaterialId, LAB_MATERIALS, materialDefaults, materialValue} from '../materials';
+import {requestedHolds} from './holds';
+import {editMaterial,namedControls} from './material';
+
+const factors=['roughness','metalness'] as const;
+const selectedReference=/\b(?:selected|selection|picked|highlighted)\b|\bthis\s+(?:specimen|sample|object|material|surface|one|roughness|metalness)\b|\b(?:roughness|metalness)\s+(?:of|on|for)\s+this\b|\b(?:make|turn)\s+this\s+(?:(?:slightly|more|less|a little|a bit|much)\s+)*(?:rough\w*|matte|smooth\w*|gloss\w*|metal\w*|polish\w*)\b|\bpolish\s+this\b/i;
+
+export function readMaterialEntries(value:unknown,allowReset:true):MaterialEdit[];
+export function readMaterialEntries(value:unknown,allowReset:false):MaterialOverride[];
+export function readMaterialEntries(value:unknown,allowReset:boolean):MaterialEdit[] {
+  const invalid=()=>{throw new Error('Invalid material specimen or factor.');};
+  if(!Array.isArray(value) || value.length>LAB_MATERIALS.length || (allowReset && !value.length)) return invalid();
+  const seen=new Set<string>();
+  return Array.from(value,(entry:unknown)=>{
+    if(!entry || typeof entry!=='object' || Array.isArray(entry)) return invalid();
+    const record=entry as Record<string,unknown>;
+    if(!isMaterialId(record.id) || seen.has(record.id) || Object.keys(record).some(k=>k!=='id' && k!=='roughness' && k!=='metalness')) return invalid();
+    seen.add(record.id);
+    const edit:MaterialEdit={id:record.id};
+    for(const key of factors) {
+      if(!Object.hasOwn(record,key)) continue;
+      const val=record[key];
+      if(val===null && allowReset) edit[key]=null;
+      else if(typeof val==='number' && Number.isFinite(val) && val>=0 && val<=1) edit[key]=val;
+      else return invalid();
+    }
+    if(edit.roughness===undefined && edit.metalness===undefined) return invalid();
+    return edit;
+  });
+}
+
+export function selectedEdit(prompt:string,state:SceneState,selection?:EditSelection):MaterialEdit|undefined {
+  const directives=prompt.replace(/\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)/g,' submitted source ');
+  if(!selectedReference.test(directives)) return;
+  const original=requestedHolds(directives);
+  if(!original.clauses.some((clause,i)=>!original.skipped.has(i) && selectedReference.test(clause))) return;
+  const holds=requestedHolds(directives.replace(/\b(?:the\s+)?(?:selected|picked|highlighted)\s+(?=(?:roughness|metalness)\b)/gi,''));
+  const active=holds.clauses.filter((_,i)=>!holds.skipped.has(i));
+  if(state.scene!=='lab' || selection?.side!=='after' || !isMaterialId(selection.id)) {
+    throw new Error('Select a current BRDF specimen in the Material Lab to edit its material.');
+  }
+  const id=selection.id;
+  const edit:MaterialEdit={id};
+  const base={...state.params,roughness:materialValue(state,id,'roughness'),metalness:materialValue(state,id,'metalness')};
+  for(const raw of active) {
+    const clause=raw.toLowerCase();
+    const keys=namedControls(clause);
+    if(!keys.length && /\b(?:reset|restore)\b/.test(clause) && /\b(?:material|specimen|sample)\b/.test(clause)) keys.push(...factors);
+    if(!keys.length || keys.some(k=>k!=='roughness' && k!=='metalness')) throw new Error('Selected specimens support roughness and metalness edits.');
+    if(/\b(?:reset|restore)\b/.test(clause)) {
+      for(const key of keys as MaterialKey[]) if(!holds.params.has(key)) {
+        edit[key]=null;
+        base[key]=materialDefaults(id)[key];
+      }
+    } else {
+      const values:Partial<typeof base>={};
+      editMaterial(clause,base,values,true,holds.params);
+      for(const key of factors) if(values[key]!==undefined) {edit[key]=values[key];base[key]=values[key];}
+    }
+  }
+  if(edit.roughness===undefined && edit.metalness===undefined) throw new Error('The selected factors are held unchanged.');
+  return edit;
+}
+
+export function selectedPatch(edit:MaterialEdit):ScenePatch {
+  const label=materialDefaults(edit.id).label;
+  const changed=factors.filter(key=>edit[key]!==undefined).map(key=>edit[key]===null ? key+' reset' : key);
+  return {summary:label+' · '+changed.join(', '),materials:[edit]};
+}
+
+export function enforceSelection(patch:ScenePatch,target:MaterialEdit|undefined):ScenePatch {
+  if(!target) {
+    if(patch.materials) throw new Error('This request did not authorize a specimen edit.');
+    return patch;
+  }
+  const edits=patch.materials;
+  if(Object.keys(patch).some(k=>k!=='summary' && k!=='materials') || edits?.length!==1 || edits[0].id!==target.id) {
+    throw new Error('Return only the requested factors on the captured specimen.');
+  }
+  for(const key of factors) {
+    const actual=edits[0][key],expected=target[key];
+    if((actual===undefined)!==(expected===undefined) || (actual===null)!==(expected===null)) throw new Error('Preserve unrelated specimen factors and reset only requested factors.');
+  }
+  return patch;
+}
