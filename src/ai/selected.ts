@@ -6,6 +6,15 @@ import {editMaterial,namedControls} from './material';
 const factors=['roughness','metalness'] as const;
 const selectedReference=/\b(?:selected|selection|picked|highlighted)\b|\bthis\s+(?:specimen|sample|object|material|surface|one|roughness|metalness)\b|\b(?:roughness|metalness)\s+(?:of|on|for)\s+this\b|\b(?:make|turn)\s+this\s+(?:(?:slightly|more|less|a little|a bit|much)\s+)*(?:rough\w*|matte|smooth\w*|gloss\w*|metal\w*|polish\w*)\b|\bpolish\s+this\b/i;
 
+// “This” can also modify the name of a scene asset (e.g. “this mech”).
+// Match a direct predicate separately so unsupported specimen properties
+// cannot fall through to a global scene edit.
+const directProperty=/\b(?:make|turn)\s+this\s+(?:(?:slightly|gently|much|more|less|a bit|a little)\s+)*(?:bright(?:er)?|light(?:er)?|dark(?:er)?|dim(?:mer)?|warm(?:er)?|cool(?:er)?|wet(?:ter)?|dry|drier|foggier|shinier|shiny|reflective|transparent|translucent|glow(?:ing)?)\b(?=\s*(?:$|[,;.!]|(?:by|to|than|and|but|without|while)\b))/i;
+const directValue=/\b(?:set|adjust|reset|restore)\s+this\s+(?:to|at|by|back to)\b/i;
+function refersToSelection(text:string) {
+  return selectedReference.test(text) || directProperty.test(text) || directValue.test(text);
+}
+
 export function readMaterialEntries(value:unknown,allowReset:true):MaterialEdit[];
 export function readMaterialEntries(value:unknown,allowReset:false):MaterialOverride[];
 export function readMaterialEntries(value:unknown,allowReset:boolean):MaterialEdit[] {
@@ -32,9 +41,9 @@ export function readMaterialEntries(value:unknown,allowReset:boolean):MaterialEd
 
 export function selectedEdit(prompt:string,state:SceneState,selection?:EditSelection):MaterialEdit|undefined {
   const directives=prompt.replace(/\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)/g,' submitted source ');
-  if(!selectedReference.test(directives)) return;
+  if(!refersToSelection(directives)) return;
   const original=requestedHolds(directives);
-  if(!original.clauses.some((clause,i)=>!original.skipped.has(i) && selectedReference.test(clause))) return;
+  if(!original.clauses.some((clause,i)=>!original.skipped.has(i) && refersToSelection(clause))) return;
   const holds=requestedHolds(directives.replace(/\b(?:the\s+)?(?:selected|picked|highlighted)\s+(?=(?:roughness|metalness)\b)/gi,''));
   const active=holds.clauses.filter((_,i)=>!holds.skipped.has(i));
   if(state.scene!=='lab' || selection?.side!=='after' || !isMaterialId(selection.id)) {
@@ -44,7 +53,7 @@ export function selectedEdit(prompt:string,state:SceneState,selection?:EditSelec
   const edit:MaterialEdit={id};
   const base={...state.params,roughness:materialValue(state,id,'roughness'),metalness:materialValue(state,id,'metalness')};
   for(const raw of active) {
-    const clause=raw.toLowerCase();
+    const clause=raw.toLowerCase().replace(/\b(to|at)\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)\s*(?:percent(?:age)?|%)?)\s+(roughness|metalness)\b/g,'$3 $1 $2');
     const keys=namedControls(clause);
     if(!keys.length && /\b(?:reset|restore)\b/.test(clause) && /\b(?:material|specimen|sample)\b/.test(clause)) keys.push(...factors);
     if(!keys.length || keys.some(k=>k!=='roughness' && k!=='metalness')) throw new Error('Selected specimens support roughness and metalness edits.');
