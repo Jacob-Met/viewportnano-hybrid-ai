@@ -1,5 +1,6 @@
 import { createEngine } from './engine/index';
-import { createAIRouter, validatePatch } from './ai/index';
+import { createAIRouter } from './ai/index';
+import { readSavedScene, SAVED_SHADER_MAX_BYTES } from './ai/patch';
 import { createUI } from './ui/index';
 import { DEFAULT_PARAMS, SCENES } from './contracts';
 import type { AITelemetry, Engine, ParamKey, RoutingMode, SceneId, ScenePatch, SceneState, ShaderResult, UIActions } from './contracts';
@@ -17,17 +18,7 @@ let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
 const router=createAIRouter();
 let savedState:SceneState|null=null;
-try {const raw=localStorage.getItem('viewportnano.scene.v1');if(raw)savedState=readScene(JSON.parse(raw));} catch { /* Storage is optional in private browsing. */ }
-function readScene(value:unknown):SceneState|null {
- if(!value||typeof value!=='object')return null;
- const v=value as Partial<SceneState>;
- try {
-  if(v.shader!==null&&typeof v.shader!=='string')return null;
-  const patch=validatePatch({summary:'Restore saved scene',scene:v.scene,params:v.params,...(v.shader===null?{}:{shader:v.shader}),...('structures' in v?{structures:v.structures}:{})});
-  if(!patch.scene||!patch.params||!Object.keys(DEFAULT_PARAMS).every(k=>typeof patch.params?.[k as ParamKey]==='number'))return null;
-  return {scene:patch.scene,params:{...DEFAULT_PARAMS,...patch.params},shader:patch.shader??null,...(patch.structures?{structures:patch.structures}:{})};
- }catch{return null;}
-}
+try {const raw=localStorage.getItem('viewportnano.scene.v1');if(raw)savedState=readSavedScene(JSON.parse(raw));} catch { /* Storage is optional in private browsing. */ }
 if(savedState)state=clone(savedState);
 function persist(){try{localStorage.setItem('viewportnano.scene.v1',JSON.stringify(state));}catch{/* Optional local persistence. */}}
 function sync(){engine?.setState(state);engine?.setComparison(comparing?before:null,split);view.updateState(state,revision);persist();}
@@ -58,12 +49,12 @@ async function runPrompt(text:string){
  }catch(error){if(request!==epoch)return;previewActive=false;lastTelemetry=previewPreviousTelemetry;state=base;engine?.setState(state);view.updateState(state,revision);view.setStatus(error instanceof Error?error.message:'Could not apply that revision');}
 }
 function setOffline(value:boolean){offline=value;cancelPending();router.setOffline(value);if(value)mode='only_on_device';else if(mode==='only_on_device')mode='prefer_on_device';router.setMode?.(mode);view.setStatus(value?'Airplane Mode · all requests stay on this device':'Auto hybrid routing restored');}
-function compileShader(source:string):ShaderResult{const result=engine?.compileShader(source)??{ok:false,log:'Renderer is not ready'};if(result.ok){cancelPending();commit({...clone(state),shader:source});view.setStatus('Shader compiled · revision saved');}else view.setStatus('Compile error · last working shader retained');return result;}
+function compileShader(source:string):ShaderResult{if(new TextEncoder().encode(source).byteLength>SAVED_SHADER_MAX_BYTES||source.includes('\0'))return {ok:false,log:'Shader source must be valid text within 64 KiB'};const result=engine?.compileShader(source)??{ok:false,log:'Renderer is not ready'};if(result.ok){cancelPending();commit({...clone(state),shader:source});view.setStatus('Shader compiled · revision saved');}else view.setStatus('Compile error · last working shader retained');return result;}
 async function exportBlob(format:'glb'|'html'|'png'){if(!engine)throw new Error('Renderer is not available');return format==='glb'?engine.exportGLB():format==='html'?await engine.exportHTML():await engine.exportPNG();}
 async function download(format:'glb'|'html'|'png'){
  const exportScene=state.scene, exportRevision=revision;
  view.setStatus(`Preparing ${format.toUpperCase()} export…`,true);
- try{const blob=await exportBlob(format);const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`viewportnano-${exportScene}-r${String(exportRevision).padStart(3,'0')}.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);view.setStatus(`${format.toUpperCase()} exported · revision ${String(revision).padStart(3,'0')}`);}catch(error){view.setStatus(error instanceof Error?error.message:'Export unavailable');}
+ try{const blob=await exportBlob(format);const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`viewportnano-${exportScene}-r${String(exportRevision).padStart(3,'0')}.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);view.setStatus(`${format.toUpperCase()} exported · revision ${String(exportRevision).padStart(3,'0')}`);}catch(error){view.setStatus(error instanceof Error?error.message:'Export unavailable');}
 }
 const actions:UIActions={scene:setScene,param:setParam,prompt:text=>void runPrompt(text),mode:value=>{cancelPending();if(offline&&value==='only_in_cloud'){view.setStatus('Leave Airplane Mode to use Cloud Gemini');return;}mode=value;router.setMode?.(value);view.setStatus(value==='only_in_cloud'?'Cloud Gemini selected':value==='only_on_device'?'Device-only routing selected':'Auto hybrid routing selected');},offline:setOffline,compare:enabled=>{comparing=enabled;engine?.setComparison(enabled?before:null,split);if(enabled&&!before)view.setStatus('Make an edit to compare revisions');},split:value=>{split=Math.max(0.03,Math.min(0.97,value));engine?.setComparison(comparing?before:null,split);},undo,redo,wireframe:value=>engine?.setWireframe(value),autoRotate:value=>engine?.setAutoRotate(value),orbit:(dx,dy)=>engine?.orbit(dx,dy),zoom:delta=>engine?.zoom(delta),select:(x,y)=>view.setSelection(engine?.select(x,y)??null),shader:compileShader,export:format=>void download(format)};
 const view=createUI(root,actions);
