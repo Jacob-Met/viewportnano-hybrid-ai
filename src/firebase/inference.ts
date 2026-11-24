@@ -19,9 +19,20 @@ export async function infer(config: Record<string,string>, cloudApp: FirebaseApp
     onDeviceParams:{createOptions:{signal}}
   },{timeout:30000});
   const stream = await model.generateContentStream(prompt,{signal});
-  const response = await stream.response;
+  let inputTokens: number | null = null;
+  let outputTokens: number | null = null;
+  // The SDK's aggregated stream response can omit usage present in the final chunk.
+  const usage = (async () => {
+    for await (const chunk of stream.stream) {
+      if (chunk.usageMetadata) {
+        inputTokens = chunk.usageMetadata.promptTokenCount ?? inputTokens;
+        outputTokens = chunk.usageMetadata.candidatesTokenCount ?? outputTokens;
+      }
+    }
+  })();
+  const [response] = await Promise.all([stream.response,usage]);
   signal.throwIfAborted();
   const source = response.inferenceSource;
   if (source !== InferenceSource.ON_DEVICE && source !== InferenceSource.IN_CLOUD) throw new Error('Firebase omitted the inference source.');
-  return {text:response.text(),backend:source === InferenceSource.ON_DEVICE ? 'firebase-device' : 'firebase-cloud',inputTokens:response.usageMetadata?.promptTokenCount ?? null,outputTokens:response.usageMetadata?.candidatesTokenCount ?? null};
+  return {text:response.text(),backend:source === InferenceSource.ON_DEVICE ? 'firebase-device' : 'firebase-cloud',inputTokens:response.usageMetadata?.promptTokenCount ?? inputTokens,outputTokens:response.usageMetadata?.candidatesTokenCount ?? outputTokens};
 }
