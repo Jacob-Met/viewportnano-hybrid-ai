@@ -36,6 +36,8 @@ let cancels = 0,
   disposed = false,
   lateUpdates = 0;
 const engine = {
+  select: () => 'BRDF sample 3',
+  getSelectedMaterial: () => 'lab.v1/specimen/3',
   getShader: () => shader,
   compileShader: (value) => {
     shader = value;
@@ -48,7 +50,7 @@ const engine = {
   setComparison: (before) => {
     comparison = before;
   },
-  getMetrics: () => ({ quality: 'Studio', renderer: 'Test adapter', drawCalls: 1 }),
+  getMetrics: () => ({ quality: 'Studio', renderer: 'Test adapter', drawCalls: 1, width: 501 }),
   dispose: noop,
 };
 const view = {
@@ -178,6 +180,30 @@ actions.redo();
 assert.equal(qa.getState().params.roughness, 0.7);
 assert.equal(qa.getState().shader, shaderRevision);
 assert.deepEqual(JSON.parse(store.get('viewportnano.scene.v1')), qa.getState());
+actions.scene('lab');
+actions.compare(false);
+actions.select(0.5, 0.36);
+const specimen = 'lab.v1/specimen/3';
+assert.deepEqual(qa.getSelection(), { id: specimen, side: 'after' });
+const originalLab = qa.getState();
+const editRevision = qa.currentRevision();
+actions.material('lab.v1/specimen/4', 'roughness', 0.8, 2001);
+assert.equal(qa.currentRevision(), editRevision, 'An unselected specimen accepted a rail edit');
+actions.material(specimen, 'roughness', 0.16, 2001);
+actions.material(specimen, 'roughness', 0, 2001);
+assert.equal(qa.currentRevision(), editRevision + 1);
+actions.compare(true);
+assert.deepEqual(comparison, originalLab, 'Before retained an in-progress specimen edit');
+actions.material(specimen, 'metalness', 0.62, 2002);
+assert.deepEqual(comparison.materialOverrides, [{ id: specimen, roughness: 0 }]);
+assert.deepEqual(qa.getState().materialOverrides, [{ id: specimen, roughness: 0, metalness: 0.62 }]);
+assert.deepEqual(qa.getState().params, originalLab.params);
+actions.select(0.49, 0.36);
+assert.deepEqual(qa.getSelection(), { id: null, side: 'before' });
+actions.material(specimen, 'roughness', 0.8, 2003);
+assert.equal(qa.currentRevision(), editRevision + 2);
+actions.clearSelection();
+assert.deepEqual(qa.getSelection(), { id: null, side: null });
 const beforeClose = qa.getState(),
   beforeCloseRevision = qa.currentRevision();
 const late = qa.runPrompt('build an articulated mech with blue glow');
