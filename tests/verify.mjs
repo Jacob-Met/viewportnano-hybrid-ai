@@ -279,6 +279,107 @@ try {
     offline: true,
     quantizedColors: await picture(standalone),
   };
+  await standalone.close();
+  await desktop.setOffline(false);
+  await page.locator('[data-act="offline"]').click();
+  const cancellation = await page.evaluate(async () => {
+    const qa = window.__VIEWPORTNANO__;
+    const base = qa.getState();
+    const revision = qa.currentRevision();
+    const telemetry = qa.getAI();
+    const saved = localStorage.getItem('viewportnano.scene.v1');
+    // A pending test model lets the UI cancel after the speculative pass has rendered.
+    let started, finish;
+    const modelStarted = new Promise((resolve) => {
+      started = resolve;
+    });
+    const reply = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const original = Object.getOwnPropertyDescriptor(window, 'LanguageModel');
+    Object.defineProperty(window, 'LanguageModel', {
+      configurable: true,
+      value: {
+        availability: async () => 'available',
+        create: async () => ({
+          prompt: async () => {
+            started();
+            return reply;
+          },
+          destroy() {},
+        }),
+      },
+    });
+    let timeout;
+    try {
+      const running = qa.runPrompt('complex blue glow');
+      await Promise.race([
+        modelStarted,
+        new Promise((_, reject) => {
+          timeout = setTimeout(
+            () => reject(new Error('Test model did not receive the in-flight request')),
+            10000
+          );
+        }),
+      ]);
+      const draftWarmth = Number(
+        document.querySelector('[role="slider"][aria-label="Warmth"]').getAttribute('aria-valuenow')
+      );
+      qa.setOffline(true);
+      finish(JSON.stringify({ summary: 'Late edit', params: { fog: 0.95 } }));
+      await running;
+      return {
+        base,
+        revision,
+        telemetry,
+        saved,
+        draftWarmth,
+        settled: qa.getState(),
+        settledRevision: qa.currentRevision(),
+        settledTelemetry: qa.getAI(),
+        settledSaved: localStorage.getItem('viewportnano.scene.v1'),
+      };
+    } finally {
+      clearTimeout(timeout);
+      if (original) Object.defineProperty(window, 'LanguageModel', original);
+      else delete window.LanguageModel;
+    }
+  });
+  assert.notEqual(
+    cancellation.draftWarmth,
+    cancellation.base.params.lightWarmth,
+    'Speculative preview never reached the controls'
+  );
+  assert.deepEqual(
+    cancellation.settled,
+    cancellation.base,
+    'Cancelling retained speculative material changes'
+  );
+  assert.equal(cancellation.settledRevision, cancellation.revision);
+  assert.deepEqual(cancellation.settledTelemetry, cancellation.telemetry);
+  assert.equal(cancellation.settledSaved, cancellation.saved);
+  report.cancelledPreview = true;
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready);
+  assert.deepEqual(
+    await getState(page),
+    cancellation.base,
+    'Reload did not restore the last committed scene'
+  );
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'viewportnano.scene.v1',
+      JSON.stringify({
+        ...window.__VIEWPORTNANO__.getState(),
+        scene: 'alpine',
+        structures: false,
+      })
+    )
+  );
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready);
+  assert.equal((await getState(page)).scene, 'torii', 'Malformed persistent scene was accepted');
+  report.persistence = { committedSceneRestored: true, malformedSceneRejected: true };
   await desktop.close();
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
