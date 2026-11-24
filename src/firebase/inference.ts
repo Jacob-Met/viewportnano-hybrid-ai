@@ -6,7 +6,7 @@ import { browserReady, languageModel, type ModelOutput } from '../ai/model';
 
 const modes = {prefer_on_device:InferenceMode.PREFER_ON_DEVICE, only_on_device:InferenceMode.ONLY_ON_DEVICE, only_in_cloud:InferenceMode.ONLY_IN_CLOUD};
 export async function infer(config: Record<string,string>, cloudApp: FirebaseApp | undefined, mode: RoutingMode, prompt: string, signal: AbortSignal): Promise<ModelOutput> {
-  if (mode === 'only_on_device' && (!globalThis.window || !(await browserReady()))) throw new Error('A resident browser model is required for device inference.');
+  if (mode === 'only_on_device' && (!globalThis.window || !(await browserReady(signal)))) throw new Error('A resident browser model is required for device inference.');
   signal.throwIfAborted();
   if (mode !== 'only_on_device' && !cloudApp) throw new Error('Cloud inference is unavailable.');
   const app = cloudApp ?? (getApps().find(a=>a.name==='viewportnano-device') ?? initializeApp(config,'viewportnano-device'));

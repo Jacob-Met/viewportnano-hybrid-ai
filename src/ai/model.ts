@@ -12,9 +12,21 @@ interface ModelAPI {
 export function languageModel(): ModelAPI | undefined {
   return (globalThis as typeof globalThis & {LanguageModel?: ModelAPI}).LanguageModel;
 }
-export async function browserReady() {
-  try { return await languageModel()?.availability() === 'available'; }
-  catch { return false; }
+function abortable<T>(work:Promise<T>,signal:AbortSignal):Promise<T> {
+  return new Promise((resolve,reject)=>{
+    const abort=()=>reject(signal.reason);
+    if(signal.aborted) abort();
+    else signal.addEventListener('abort',abort,{once:true});
+    void work.then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));
+  });
+}
+export async function browserReady(signal?:AbortSignal) {
+  const api=languageModel();
+  if(!api) return false;
+  const timer=AbortSignal.timeout(1200);
+  const guard=signal ? AbortSignal.any([signal,timer]) : timer;
+  try { return await abortable(api.availability(),guard) === 'available'; }
+  catch { signal?.throwIfAborted(); return false; }
 }
 export function modelPrompt(command: string, state: SceneState) {
   return [
@@ -34,12 +46,17 @@ export interface ModelOutput {
 }
 export async function browserInfer(input: string, signal: AbortSignal): Promise<ModelOutput> {
   const api = languageModel();
-  if (!api || !(await browserReady())) throw new Error('Browser model is unavailable.');
-  signal.throwIfAborted();
-  const session = await api.create({signal});
+  if (!api || !(await browserReady(signal))) throw new Error('Browser model is unavailable.');
+  const deadline=AbortSignal.any([signal,AbortSignal.timeout(30000)]);
+  deadline.throwIfAborted();
+  const opening=api.create({signal:deadline}).then(session=>{
+    if(deadline.aborted) {session.destroy();deadline.throwIfAborted();}
+    return session;
+  });
+  const session = await abortable(opening,deadline);
   try {
-    signal.throwIfAborted();
-    const text = await session.prompt(input,{signal});
+    deadline.throwIfAborted();
+    const text = await abortable(session.prompt(input,{signal:deadline}),deadline);
     return {text, backend:'browser', inputTokens:null, outputTokens:null};
   } finally { session.destroy(); }
 }
