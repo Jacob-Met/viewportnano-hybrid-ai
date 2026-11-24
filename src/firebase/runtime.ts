@@ -7,11 +7,13 @@ function boot() {
   const origin=new URL(document.baseURI).origin;
   const stopTransport=guardFrameTransport(globalThis);
   const jobs=new Map<number,AbortController>();
+  const modelLifetime=new AbortController();
   let disposed=false;
   let port:MessagePort|undefined;
   let services:CloudServices|undefined;
   function stop() {
     disposed=true;
+    modelLifetime.abort();
     stopTransport();
     for(const controller of jobs.values()) controller.abort();
     jobs.clear();
@@ -42,7 +44,7 @@ function boot() {
           } else if(cmd.type==='infer') {
             const ai=await import('./inference');
             controller.signal.throwIfAborted();
-            const output=await ai.infer(config,services.app,cmd.mode,cmd.prompt,controller.signal);
+            const output=await ai.infer(config,services.app,cmd.mode,cmd.prompt,controller.signal,modelLifetime.signal);
             send({type:'result',id:cmd.id,output});
           }
         } catch(error) {send({type:'error',id:cmd.id,message:message(error)});}
