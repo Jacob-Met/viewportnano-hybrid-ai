@@ -3,26 +3,26 @@
     {
       "scene": "torii",
       "drawCalls": 13,
-      "triangles": 151192,
+      "triangles": 136518,
       "quantizedColors": 211
     },
     {
       "scene": "reactor",
       "drawCalls": 9,
-      "triangles": 72596,
-      "quantizedColors": 129
+      "triangles": 68552,
+      "quantizedColors": 126
     },
     {
       "scene": "alpine",
       "drawCalls": 11,
-      "triangles": 51116,
+      "triangles": 47894,
       "quantizedColors": 130
     },
     {
       "scene": "lab",
       "drawCalls": 9,
       "triangles": 29380,
-      "quantizedColors": 116
+      "quantizedColors": 117
     }
   ],
   "devices": {
@@ -30,19 +30,24 @@
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "glError": 0,
       "samples": 30,
-      "rafFPS": 3.01,
-      "rafP95Ms": 1483.27,
+      "initialBuffer": [
+        924,
+        520
+      ],
+      "bufferResized": true,
+      "rafFPS": 1.89,
+      "rafP95Ms": 3199.87,
       "metrics": {
         "glError": 0,
-        "fps": 2.1257749288759964,
-        "frameMs": 470.4166873060028,
-        "p95FrameMs": 1283.2799999999997,
-        "cpuMs": 0.12999999895691872,
+        "fps": 1.2819590304680608,
+        "frameMs": 780.0561299021282,
+        "p95FrameMs": 1316.6149999999998,
+        "cpuMs": 0.39499999955296516,
         "drawCalls": 13,
-        "triangles": 151192,
+        "triangles": 136518,
         "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-        "width": 684,
-        "height": 385,
+        "width": 672,
+        "height": 378,
         "quality": "Adaptive"
       },
       "canvasCoverage": 1,
@@ -54,55 +59,190 @@
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "glError": 0,
       "samples": 30,
-      "rafFPS": 4.71,
-      "rafP95Ms": 733.31,
+      "initialBuffer": [
+        390,
+        844
+      ],
+      "bufferResized": true,
+      "rafFPS": 6.62,
+      "rafP95Ms": 616.64,
       "metrics": {
         "glError": 0,
-        "fps": 3.0925884857380184,
-        "frameMs": 323.3537228155847,
-        "p95FrameMs": 733.31,
-        "cpuMs": 0.13499999977648258,
+        "fps": 4.347264817457386,
+        "frameMs": 230.02969498988944,
+        "p95FrameMs": 616.6400000000003,
+        "cpuMs": 3.030000001192093,
         "drawCalls": 13,
-        "triangles": 151192,
+        "triangles": 107964,
         "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-        "width": 244,
-        "height": 528,
+        "width": 293,
+        "height": 633,
         "quality": "Adaptive"
       },
       "canvasCoverage": 1,
       "visibleViewportFraction": 0.8532098276673958,
       "horizontalOverflow": false,
-      "quantizedColors": 175
+      "quantizedColors": 172
     }
   },
   "exports": {
     "glb": {
-      "bytes": 177756,
+      "bytes": 177832,
       "nodes": 89,
       "meshes": 15
     },
     "png": {
-      "bytes": 2613286,
+      "bytes": 2672715,
       "width": 1920,
       "height": 1080
     },
     "html": {
-      "bytes": 40031,
+      "bytes": 46594,
       "offline": true,
-      "quantizedColors": 116
+      "quantizedColors": 109
     }
   },
   "errors": [],
   "externalRequests": [],
   "build": {
-    "version": "acd64de32878",
-    "coreGzipBytes": 37731
+    "version": "dccd9a4f0c01",
+    "coreGzipBytes": 41992
   },
   "chromium": "158.0.8127.0",
+  "steadyState": {
+    "desktop": {
+      "settling": {
+        "stableFrames": 30,
+        "observedFrames": 30,
+        "elapsedMs": 12125,
+        "width": 672,
+        "height": 378
+      },
+      "settled": true,
+      "measurement": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "glError": 0,
+        "samples": 30,
+        "initialBuffer": [
+          672,
+          378
+        ],
+        "bufferResized": false,
+        "rafFPS": 3.04,
+        "rafP95Ms": 616.64,
+        "metrics": {
+          "glError": 0,
+          "fps": 3.0192432968096243,
+          "frameMs": 331.20881681071563,
+          "p95FrameMs": 1233.2849999999999,
+          "cpuMs": 0.14499999955296516,
+          "drawCalls": 13,
+          "triangles": 136518,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 672,
+          "height": 378,
+          "quality": "Adaptive"
+        },
+        "canvasCoverage": 1,
+        "visibleViewportFraction": 0.9059716289426074,
+        "horizontalOverflow": false
+      }
+    },
+    "mobile": {
+      "settling": {
+        "stableFrames": 30,
+        "observedFrames": 38,
+        "elapsedMs": 8028,
+        "width": 224,
+        "height": 485
+      },
+      "settled": true,
+      "measurement": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "glError": 0,
+        "samples": 30,
+        "initialBuffer": [
+          224,
+          485
+        ],
+        "bufferResized": false,
+        "rafFPS": 6.77,
+        "rafP95Ms": 433.31,
+        "metrics": {
+          "glError": 0,
+          "fps": 7.094093601285274,
+          "frameMs": 140.96233517680466,
+          "p95FrameMs": 533.3100000000004,
+          "cpuMs": 0.11500000022351742,
+          "drawCalls": 13,
+          "triangles": 107964,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 224,
+          "height": 485,
+          "quality": "Adaptive"
+        },
+        "canvasCoverage": 1,
+        "visibleViewportFraction": 0.8532098276673958,
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "screenshots": {
+    "desktop-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 211
+    },
+    "reactor-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 126
+    },
+    "alpine-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 130
+    },
+    "lab-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 117
+    },
+    "mobile-390x844.png": {
+      "width": 390,
+      "height": 844,
+      "renderBuffer": {
+        "width": 224,
+        "height": 485
+      },
+      "quantizedColors": 172
+    }
+  },
+  "viewportTools": {
+    "picked": "Selected · BRDF sample 3",
+    "wireframe": true,
+    "selectionClearedOnSceneChange": true
+  },
   "offline": {
     "backend": "local",
     "label": "Local Hybrid Demo",
-    "latencyMs": 52.309999998658895,
+    "latencyMs": 167.82000000029802,
     "inputTokens": null,
     "outputTokens": null,
     "costUSD": 0,
@@ -112,6 +252,8 @@
   "cancelledPreview": true,
   "persistence": {
     "committedSceneRestored": true,
+    "manualLoopShaderRestored": true,
+    "invalidSavedShaderRecovered": true,
     "malformedSceneRejected": true
   },
   "firebaseAdapter": {

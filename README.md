@@ -4,7 +4,9 @@ An offline-ready 3D look development instrument. Orbit procedural scenes, scrub 
 
 ![ViewportNano shrine workspace](media/desktop-1920x1080.png)
 
-The v1.0.0 browser verification and measured limitations are recorded in [media/README.md](media/README.md).
+The v1.1.0 browser verification and measured limitations are recorded in [media/README.md](media/README.md).
+
+This revision adds exact mesh selection with a depth-tested outline, two-finger viewport zoom, reliable manual shader restoration, relative material instructions, and intent-aware hybrid routing. Cached comparison reflections and resident instance buffers reduce redundant rendering work. Software-rendered phone viewports retain a minimum 224-pixel short edge instead of sacrificing scene legibility to the FPS readout.
 
 ## Run
 
@@ -23,6 +25,8 @@ Open **http://localhost:4173**. No credentials are required for Local Hybrid Dem
 3. Press **Space** and drag the before/after divider.
 4. Toggle **Airplane mode** and edit again. The footer identifies the actual backend.
 5. Export GLB, 1920 × 1080 PNG, or standalone offline HTML.
+
+For precise directions, try **“reduce fog and bloom by 20%”** or **“set exposure to 1.3 and preserve roughness”**. These edits preserve existing authored geometry and shaders.
 
 | Control | Action |
 | --- | --- |

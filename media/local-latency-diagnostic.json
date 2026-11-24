@@ -1,0 +1,61 @@
+{
+  "build": "dccd9a4f0c01",
+  "viewport": "1920x1080",
+  "results": [
+    {
+      "routingMs": 4.05,
+      "wallMs": 5.46,
+      "backend": "local",
+      "offline": true
+    },
+    {
+      "routingMs": 0.5,
+      "wallMs": 0.87,
+      "backend": "local",
+      "offline": true
+    },
+    {
+      "routingMs": 0.63,
+      "wallMs": 1.03,
+      "backend": "local",
+      "offline": true
+    },
+    {
+      "routingMs": 1.75,
+      "wallMs": 2.05,
+      "backend": "local",
+      "offline": true
+    },
+    {
+      "routingMs": 0.55,
+      "wallMs": 0.84,
+      "backend": "local",
+      "offline": true
+    },
+    {
+      "routingMs": 0.77,
+      "wallMs": 1.36,
+      "backend": "local",
+      "offline": true
+    },
+    {
+      "routingMs": 1.05,
+      "wallMs": 1.33,
+      "backend": "local",
+      "offline": true
+    },
+    {
+      "routingMs": 4.46,
+      "wallMs": 4.8,
+      "backend": "local",
+      "offline": true
+    },
+    {
+      "routingMs": 0.66,
+      "wallMs": 0.94,
+      "backend": "local",
+      "offline": true
+    }
+  ],
+  "rendering": "Live, unpaused SwiftShader software rendering"
+}
