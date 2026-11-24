@@ -458,6 +458,21 @@ try {
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.currentRevision()), revision);
   assert.equal(await page.evaluate(() => window.__VIEWPORTNANO__.getMetrics().drawCalls > 0), true);
   await page.keyboard.press('Escape');
+  const initialCamera = await page.evaluate(async () => {
+    const buffer = await (await window.__VIEWPORTNANO__.exportBlob('glb')).arrayBuffer();
+    const length = new DataView(buffer).getUint32(12, true);
+    const model = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
+    return model.nodes.find((node) => typeof node.camera === 'number')?.matrix;
+  });
+  assert.equal(initialCamera?.length, 16);
+  await page.mouse.move(930, 560);
+  await page.mouse.down();
+  await page.mouse.move(1010, 590, { steps: 3 });
+  await page.mouse.up();
+  await page.mouse.wheel(0, -85);
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  );
   const { buffer: glb } = await saveExport(page, 'glb');
   assert.equal(glb.toString('ascii', 0, 4), 'glTF');
   assert.equal(glb.readUInt32LE(4), 2);
@@ -466,10 +481,33 @@ try {
   assert.equal(glb.toString('ascii', 16, 20), 'JSON');
   const manifest = JSON.parse(glb.toString('utf8', 20, 20 + jsonLength));
   assert.ok(manifest.meshes.length && manifest.nodes.length);
+  const cameraNode = manifest.nodes.find((node) => typeof node.camera === 'number');
+  assert.ok(cameraNode && cameraNode.mesh === undefined, 'Expected a standalone camera node');
+  assert.equal(cameraNode.matrix.length, 16);
+  assert.ok(cameraNode.matrix.every(Number.isFinite));
+  assert.ok(
+    cameraNode.matrix.some((v, i) => Math.abs(v - initialCamera[i]) > 0.01),
+    'Export lost the orbit gesture'
+  );
+  const camera = manifest.cameras[cameraNode.camera],
+    projection = camera.perspective;
+  assert.equal(camera.type, 'perspective');
+  assert.ok(Math.abs(projection.aspectRatio - 1920 / 1080) < 0.015);
+  assert.ok(Math.abs(projection.yfov - 2 * Math.atan(1 / 2.12)) < 0.000001);
+  assert.ok(projection.znear > 0 && projection.zfar > projection.znear);
+  for (const start of [0, 4, 8])
+    assert.ok(Math.abs(Math.hypot(...cameraNode.matrix.slice(start, start + 3)) - 1) < 0.000001);
+
   report.exports.glb = {
     bytes: glb.length,
     nodes: manifest.nodes.length,
     meshes: manifest.meshes.length,
+    meshNodes: manifest.nodes.filter((node) => typeof node.mesh === 'number').length,
+    camera: {
+      aspect: projection.aspectRatio,
+      verticalFovRadians: projection.yfov,
+      orbitPreserved: true,
+    },
   };
   const { buffer: png } = await saveExport(page, 'png');
   assert.equal(png.toString('ascii', 1, 4), 'PNG');
@@ -495,7 +533,23 @@ try {
     await standalone.evaluate(() => !!document.querySelector('canvas').getContext('webgl2')),
     true
   );
+  const orbit = await standalone.evaluate(() => window.__VIEWPORTNANO_CAMERA__);
+  assert.equal(orbit.scene, 'lab');
+  assert.ok(Number.isFinite(orbit.distance) && orbit.distance > 0);
+  assert.ok(Math.abs(orbit.aspect - projection.aspectRatio) < 0.015);
+  const backward = [
+    Math.sin(orbit.azimuth) * Math.cos(orbit.elevation),
+    Math.sin(orbit.elevation),
+    Math.cos(orbit.azimuth) * Math.cos(orbit.elevation),
+  ];
+  backward.forEach((v, i) =>
+    assert.ok(
+      Math.abs(v - cameraNode.matrix[8 + i]) < 0.000001,
+      'Standalone and GLB camera orientations differ'
+    )
+  );
   report.exports.html = {
+    camera: orbit,
     bytes: html.length,
     offline: true,
     quantizedColors: await picture(standalone),
