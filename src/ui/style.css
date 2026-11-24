@@ -792,6 +792,14 @@ body {
     font-size: 14px;
   }
 }
+@media (max-width: 640px) and (min-height: 540px) {
+  .panel:has(.material-scope:not([hidden])) {
+    top: auto;
+    bottom: 124px;
+    max-height: 28dvh;
+    width: calc(100% - 16px);
+  }
+}
 
 .diagnostic {
   min-width: 0;
