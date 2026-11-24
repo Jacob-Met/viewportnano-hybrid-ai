@@ -2,6 +2,10 @@ import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 const fixtures = {
+  'Firebase device inference bounds native sessions after repair, cancellation and timeout':
+    'firebase-device-lifetime-check.mjs',
+  'Restored offline restrictions defer pending startup revisions until online routing resumes':
+    'startup-routing-gate.mjs',
   'Preview and final edits preserve explicitly held scene properties': 'held-preview-check.mjs',
   'Concurrent model readiness checks coalesce without sharing observer cancellation':
     'model-readiness-check.mjs',
@@ -19,6 +23,7 @@ const fixtures = {
 for (const [description, filename] of Object.entries(fixtures)) {
   test(description, async () => {
     const child = Bun.spawn([process.execPath, join(import.meta.dir, 'support', filename)], {
+      cwd: join(import.meta.dir, '..'),
       stdout: 'pipe',
       stderr: 'pipe',
     });
