@@ -84,10 +84,39 @@ async function sample(page) {
   });
 }
 async function picture(page, name) {
-  const data = await page.screenshot({
-    ...(name ? { path: join(media, name) } : {}),
-    animations: 'disabled',
+  // Capture the actual compositor output after sampling, at the measured viewport size.
+  const paused = await page.evaluate(() => {
+    if (!window.__VIEWPORTNANO__?.setPaused) return false;
+    window.__VIEWPORTNANO__.setPaused(true);
+    return true;
   });
+  const cdp = await page.context().newCDPSession(page);
+  let data, timer;
+  try {
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    );
+    const shot = await Promise.race([
+      cdp.send('Page.captureScreenshot', {
+        format: 'png',
+        fromSurface: true,
+        captureBeyondViewport: false,
+        optimizeForSpeed: true,
+      }),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('Browser screenshot exceeded 120 seconds')),
+          120000
+        );
+      }),
+    ]);
+    data = Buffer.from(shot.data, 'base64');
+    if (name) await writeFile(join(media, name), data);
+  } finally {
+    clearTimeout(timer);
+    await cdp.detach();
+    if (paused) await page.evaluate(() => window.__VIEWPORTNANO__.setPaused(false));
+  }
   const palette = await page.evaluate(async (b64) => {
     const img = new Image();
     img.src = 'data:image/png;base64,' + b64;
@@ -172,6 +201,7 @@ try {
   validateMeasurement(primary);
   report.devices.desktop = primary;
   await page.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
+  console.log('Desktop sample complete', JSON.stringify(primary));
   primary.quantizedColors = await picture(page, 'desktop-1920x1080.png');
   console.log('Desktop sampled', JSON.stringify(primary));
   for (const id of ['torii', 'reactor', 'alpine', 'lab']) {
@@ -263,6 +293,7 @@ try {
   report.exports.png = { bytes: png.length, width: 1920, height: 1080 };
   const { file, buffer: html } = await saveExport(page, 'html');
   assert.ok(html.toString().toLowerCase().includes('<canvas'));
+  await page.evaluate(() => window.__VIEWPORTNANO__?.setPaused?.(true));
   const standalone = await desktop.newPage();
   observe(standalone);
   await standalone.goto(pathToFileURL(file).href, { waitUntil: 'load' });
@@ -280,6 +311,7 @@ try {
     quantizedColors: await picture(standalone),
   };
   await standalone.close();
+  await page.evaluate(() => window.__VIEWPORTNANO__?.setPaused?.(false));
   await desktop.setOffline(false);
   await page.locator('[data-act="offline"]').click();
   const cancellation = await page.evaluate(async () => {
