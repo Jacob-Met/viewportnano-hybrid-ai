@@ -2,6 +2,10 @@
 
 An offline-ready 3D look development instrument. Orbit procedural scenes, scrub light and materials, describe changes, compare revisions, edit GLSL safely, and export the result. Pure TypeScript, native CSS, raw WebGL2, and Bun.
 
+![ViewportNano shrine workspace](media/desktop-1920x1080.png)
+
+The v1.0.0 browser verification and measured limitations are recorded in [media/README.md](media/README.md).
+
 ## Run
 
 ```sh
