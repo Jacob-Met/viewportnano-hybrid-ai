@@ -3,7 +3,8 @@ import { createAIRouter } from './ai/index';
 import { readSavedScene, SAVED_SHADER_MAX_BYTES } from './ai/patch';
 import { createUI } from './ui/index';
 import { DEFAULT_PARAMS, SCENES } from './contracts';
-import type { AITelemetry, Engine, ParamKey, RoutingMode, SceneId, ScenePatch, SceneState, ShaderResult, UIActions } from './contracts';
+import { applyMaterialEdits, isMaterialId, materialValue } from './materials';
+import type { AITelemetry, EditSelection, Engine, MaterialId, MaterialKey, ParamKey, RoutingMode, SceneId, ScenePatch, SceneState, ShaderResult, UIActions } from './contracts';
 
 const root = document.getElementById('app')!;
 const HISTORY_LIMIT = 48;
@@ -23,7 +24,7 @@ try {
   }
  }
 }catch{/* Optional preferences must never prevent a cold start. */}
-let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:ParamKey|null=null, paramTime=0, paramGesture:number|undefined;
+let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:string|null=null, paramTime=0, paramGesture:number|undefined;
 let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
 let pageSuspended=false, disposed=false;
@@ -34,9 +35,10 @@ let savedState:SceneState|null=null;
 try {const raw=localStorage.getItem('viewportnano.scene.v1');if(raw)savedState=readSavedScene(JSON.parse(raw));} catch { /* Storage is optional in private browsing. */ }
 if(savedState)state=clone(savedState);
 let renderedState=state,renderedBefore:SceneState|null=null,selectionSide:'before'|'after'|null=null;
+let selectedMaterial:MaterialId|null=null;
 function persist(){try{localStorage.setItem('viewportnano.scene.v1',JSON.stringify(state));}catch{/* Optional local persistence. */}}
 function persistRouting(){try{localStorage.setItem(ROUTING_STORAGE_KEY,JSON.stringify({mode,offline}));}catch{/* Optional local preferences. */}}
-function clearSelection(){selectionSide=null;view.setSelection(null);}
+function clearSelection(){selectionSide=null;selectedMaterial=null;paramKey=null;paramGesture=undefined;engine?.clearSelection?.();view.setSelection(null);view.setMaterialTarget?.(null);}
 function displayState(next:SceneState){if(selectionSide==='after'&&(next.scene!==renderedState.scene||JSON.stringify(next.structures)!==JSON.stringify(renderedState.structures)))clearSelection();engine?.setState(next);renderedState=next;}
 function displayComparison(next:SceneState|null){if(selectionSide==='before'&&next!==renderedBefore)clearSelection();engine?.setComparison(next,split);renderedBefore=next;}
 function sync(){displayState(state);displayComparison(comparing?before:null);view.updateState(state,revision);persist();}
@@ -44,24 +46,45 @@ function cancelPending(){epoch++;router.cancel();if(previewActive){previewActive
 function checkpoint(){undoStack.push(clone(state));if(undoStack.length>HISTORY_LIMIT)undoStack.shift();redoStack.length=0;before=clone(state);revision++;}
 function commit(next:SceneState){paramKey=null;paramGesture=undefined;checkpoint();state=next;sync();}
 function setScene(id:SceneId){if(!SCENES.some(s=>s.id===id))return;cancelPending();paramKey=null;commit({scene:id,params:{...DEFAULT_PARAMS},shader:null});view.setShader(engine?.getShader()??'');view.setStatus(SCENES.find(s=>s.id===id)!.subtitle);}
+function startEdit(key:string,gesture?:number){const now=performance.now();if(key!==paramKey||(gesture===undefined?paramGesture!==undefined||now-paramTime>450:gesture!==paramGesture)){checkpoint();paramKey=key;}paramTime=now;paramGesture=gesture;}
 function setParam(key:ParamKey,value:number,gesture?:number){
  if(!(key in DEFAULT_PARAMS)||!Number.isFinite(value))return;
- cancelPending();const now=performance.now();if(key!==paramKey||(gesture===undefined?paramGesture!==undefined||now-paramTime>450:gesture!==paramGesture)){checkpoint();paramKey=key;}paramTime=now;paramGesture=gesture;
+ cancelPending();startEdit(key,gesture);
  const max=key==='exposure'?2.5:1;state={...state,params:{...state.params,[key]:Math.min(max,Math.max(key==='exposure'?0.2:0,value))}};sync();
+}
+function setMaterial(id:MaterialId,key:MaterialKey,value:number,gesture?:number){
+ if(state.scene!=='lab'||selectionSide!=='after'||id!==selectedMaterial||!isMaterialId(id)||(key!=='roughness'&&key!=='metalness')||!Number.isFinite(value))return;
+ value=Math.max(0,Math.min(1,value));if(materialValue(state,id,key)===value)return;
+ cancelPending();startEdit(`material/${id}/${key}`,gesture);
+ const next={...state},overrides=applyMaterialEdits(state,[{id,[key]:value}]);
+ if(overrides)next.materialOverrides=overrides;else delete next.materialOverrides;
+ state=next;sync();
+}
+function selectAt(x:number,y:number){
+ const cancelled=previewActive;if(cancelled)cancelPending();
+ const name=engine?.select(x,y)??null,width=engine?.getMetrics().width??0;
+ const side=name?(comparing&&before&&x*width<Math.round(width*split)?'before':'after'):null;
+ const id=side==='after'?(engine?.getSelectedMaterial?.()??null):null;
+ if(!cancelled&&(id!==selectedMaterial||side!==selectionSide))cancelPending();
+ selectionSide=side;selectedMaterial=id;paramKey=null;paramGesture=undefined;
+ view.setSelection(name);view.setMaterialTarget?.(id);
 }
 function undo(){cancelPending();paramKey=null;const previous=undoStack.pop();if(!previous){view.setStatus('You are at the first revision');return;}redoStack.push(clone(state));before=clone(state);state=previous;revision++;sync();view.setShader(engine?.getShader()??'');view.setStatus('Previous revision restored');}
 function redo(){cancelPending();paramKey=null;const next=redoStack.pop();if(!next){view.setStatus('No newer revision');return;}undoStack.push(clone(state));before=clone(state);state=next;revision++;sync();view.setShader(engine?.getShader()??'');view.setStatus('Revision reapplied');}
 function applyPatch(patch:ScenePatch,base:SceneState):SceneState{
  const next=clone(base);if(patch.scene)next.scene=patch.scene;if(patch.params)Object.assign(next.params,patch.params);if(patch.structures)next.structures=patch.structures;
+ if(next.scene!==base.scene)delete next.materialOverrides;
+ if(patch.materials){const overrides=applyMaterialEdits(next,patch.materials);if(overrides)next.materialOverrides=overrides;else delete next.materialOverrides;}
  if(patch.shader!==undefined){const result=engine?.compileShader(patch.shader);if(result&&!result.ok)throw new Error(`Shader retained: ${result.log}`);next.shader=patch.shader;}
  return next;
 }
 async function runPrompt(text:string){
  const prompt=text.trim().slice(0,4000);if(!prompt)return;
  cancelPending();const request=epoch;const base=clone(state);paramKey=null;previewPreviousTelemetry=lastTelemetry;
+ const selection:EditSelection|undefined=selectionSide?{id:selectedMaterial,side:selectionSide}:undefined;
  view.setStatus('Working on your revision…',true);
  try{
-  const result=await router.run(prompt,base,mode,preview=>{if(request!==epoch)return;try{const transient=applyPatch(preview.patch,base);previewActive=true;displayState(transient);view.updateState(transient,revision);lastTelemetry=preview.telemetry;view.setStatus('Local preview · refining scene',true);}catch{/* A preview cannot invalidate the working scene. */}});
+  const result=await router.run(prompt,base,mode,preview=>{if(request!==epoch)return;try{const transient=applyPatch(preview.patch,base);previewActive=true;displayState(transient);view.updateState(transient,revision);lastTelemetry=preview.telemetry;view.setStatus('Local preview · refining scene',true);}catch{/* A preview cannot invalidate the working scene. */}},selection);
   if(request!==epoch)return;previewActive=false;const next=applyPatch(result.patch,base);commit(next);lastTelemetry=result.telemetry;view.setShader(engine?.getShader()??'');view.setStatus(result.patch.summary);
   void router.persistRevision(state,prompt,result.telemetry).catch(()=>{});
  }catch(error){if(request!==epoch)return;previewActive=false;lastTelemetry=previewPreviousTelemetry;state=base;displayState(state);view.updateState(state,revision);view.setStatus(error instanceof Error?error.message:'Could not apply that revision');}
@@ -82,7 +105,7 @@ async function download(format:'glb'|'html'|'png'){
  view.setStatus(`Preparing ${format.toUpperCase()} export…`,true);
  try{const blob=await exportBlob(format);if(disposed)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`viewportnano-${exportScene}-r${String(exportRevision).padStart(3,'0')}.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);view.setStatus(`${format.toUpperCase()} exported · revision ${String(exportRevision).padStart(3,'0')}`);}catch(error){if(!disposed)view.setStatus(error instanceof Error?error.message:'Export unavailable');}
 }
-const actions:UIActions={scene:setScene,param:setParam,prompt:text=>void runPrompt(text),mode:setMode,offline:setOffline,compare:enabled=>{comparing=enabled;displayComparison(enabled?before:null);if(enabled&&!before)view.setStatus('Make an edit to compare revisions');},split:value=>{split=Math.max(0.02,Math.min(0.98,value));displayComparison(comparing?before:null);},undo,redo,wireframe:value=>engine?.setWireframe(value),autoRotate:value=>engine?.setAutoRotate(value),orbit:(dx,dy)=>engine?.orbit(dx,dy),zoom:delta=>engine?.zoom(delta),select:(x,y)=>{const name=engine?.select(x,y)??null;const width=engine?.getMetrics().width??0;selectionSide=name?(comparing&&before&&x*width<Math.round(width*split)?'before':'after'):null;view.setSelection(name);},shader:compileShader,export:format=>void download(format)};
+const actions:UIActions={scene:setScene,param:setParam,material:setMaterial,clearSelection:()=>{cancelPending();clearSelection();},prompt:text=>void runPrompt(text),mode:setMode,offline:setOffline,compare:enabled=>{comparing=enabled;displayComparison(enabled?before:null);if(enabled&&!before)view.setStatus('Make an edit to compare revisions');},split:value=>{split=Math.max(0.02,Math.min(0.98,value));displayComparison(comparing?before:null);},undo,redo,wireframe:value=>engine?.setWireframe(value),autoRotate:value=>engine?.setAutoRotate(value),orbit:(dx,dy)=>engine?.orbit(dx,dy),zoom:delta=>engine?.zoom(delta),select:selectAt,shader:compileShader,export:format=>void download(format)};
 const view=createUI(root,actions);
 view.setRouting?.(mode,offline);persistRouting();
 try {const renderer=createEngine(view.canvas,state);engine=renderer;const unavailable=renderer.getMetrics().quality==='Unavailable',rolledBack=!unavailable&&!!state.shader&&renderer.getShader()!==state.shader;if(rolledBack){state={...state,shader:null};savedState=clone(state);displayState(state);persist();}view.setShader(renderer.getShader());view.updateState(state,revision);if(unavailable){const notice=document.createElement('section');notice.className='render-unavailable';notice.textContent='WebGL2 is unavailable. Enable hardware acceleration and reload to view this scene. Scene editing and model export remain available.';root.append(notice);view.setStatus('3D preview unavailable');}else view.setStatus(rolledBack?'Saved shader could not compile · scene restored with default material':'Drag to orbit · describe a change below');}
@@ -92,7 +115,7 @@ view.canvas.addEventListener('webglcontextrestored',()=>{if(!disposed&&engine&&e
 void router.capabilities().then(c=>{if(!disposed)view.setCapabilities(c);}).catch(()=>{if(!disposed)view.setCapabilities({browser:false,firebase:false,label:'Local Hybrid Demo',detail:'Offline scene compiler available'});});
 const updateTelemetry=()=>{if(engine)view.updateTelemetry(engine.getMetrics(),lastTelemetry);};
 let telemetryTimer:ReturnType<typeof setInterval>|undefined=setInterval(updateTelemetry,250);
-const qa={get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,restoreSaved:()=>{if(savedState){commit(savedState);savedState=null;}},getAI:()=>lastTelemetry,mode:()=>mode,offline:()=>offline};
+const qa={get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),getSelection:()=>({id:selectedMaterial,side:selectionSide}),runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,restoreSaved:()=>{if(savedState){commit(savedState);savedState=null;}},getAI:()=>lastTelemetry,mode:()=>mode,offline:()=>offline};
 globalThis.__VIEWPORTNANO__=qa;
 window.addEventListener('pagehide',event=>{
  if(disposed)return;
