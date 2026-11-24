@@ -60,3 +60,5 @@ html,body{margin:0;width:100%;height:100%;background:var(--void)}
   .vn footer{height:23px;padding:0 10px;font-size:9px;gap:7px}.revision{display:none}
   .panel,.exports,.editor{top:49px;right:8px}.compareline{top:44px}.panel{max-height:calc(100% - 180px)}.editor{width:calc(100% - 16px)}
 }
+.stats{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font:11px var(--mono)}.stats dt{color:var(--muted)}.stats dd{margin:0;text-align:right}
+@media(max-width:640px){.topbar{height:42px}.vn footer{height:21px}.command form{height:40px}.scenes button{min-height:26px}.viewtools button{padding-top:5px;padding-bottom:5px}}

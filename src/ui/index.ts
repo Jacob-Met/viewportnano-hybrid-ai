@@ -31,7 +31,7 @@ export function createUI(root:HTMLElement, actions:UIActions):UIView {
     <aside class="panel" id="vn-panel" hidden><div class="panelhead"><strong>Inspector</strong>${button('close','×')}</div>
       <h2>Surface &amp; lighting</h2><div class="rails"></div>
       <h2>Viewport</h2><div class="seg">${button('wire','Wireframe','W')}${button('rotate','Auto-orbit')}</div>
-      <h2>Inference route</h2><div class="seg routes">${modes.map(([v,label])=>`<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="detail"></p><p class="selection" hidden></p>
+      <h2>Inference route</h2><div class="seg routes">${modes.map(([v,label])=>`<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="detail"></p><p class="selection" hidden></p><h2>Render telemetry</h2><dl class="stats"><dt>Frame / CPU</dt><dd data-stat="time">—</dd><dt>Triangles</dt><dd data-stat="tris">—</dd><dt>Render buffer</dt><dd data-stat="size">—</dd><dt>Quality</dt><dd data-stat="quality">—</dd></dl>
     </aside>
     <aside class="exports" id="vn-export" hidden><h2>Export scene</h2>${[['glb','3D model','.glb'],['png','Studio image','.png'],['html','Standalone viewer','.html']].map(([f,label,ext])=>`<button type="button" data-export="${f}">${label}<b>${ext}</b></button>`).join('')}</aside>
     <section class="editor" hidden aria-label="GLSL editor"><div class="panelhead"><strong>GLSL editor</strong>${button('close','×')}</div><label class="sr" for="vn-code">Shader source</label><div class="source"><pre aria-hidden="true"></pre><textarea id="vn-code" spellcheck="false"></textarea></div><div class="compile"><output></output>${button('compile','Compile shader')}</div></section>
@@ -69,7 +69,7 @@ export function createUI(root:HTMLElement, actions:UIActions):UIView {
     switch(name) {
       case 'inspector': case 'exports': case 'shader': show(name); break;
       case 'close': close(); break;
-      case 'offline': offline=!offline; press(name,offline); routes(); actions.offline(offline); break;
+      case 'offline': offline=!offline; mode=offline?'only_on_device':'prefer_on_device'; press(name,offline); routes(); actions.offline(offline); break;
       case 'compare': comparing=!comparing; press(name,comparing); divider.hidden=!comparing; actions.compare(comparing); if(comparing) setSplit(split); break;
       case 'wire': wire=!wire; press(name,wire); actions.wireframe(wire); break;
       case 'rotate': rotating=!rotating; press(name,rotating); actions.autoRotate(rotating); break;
@@ -142,6 +142,12 @@ export function createUI(root:HTMLElement, actions:UIActions):UIView {
       $('.metric').title=m.renderer+' · '+m.cpuMs.toFixed(2)+' ms CPU · '+m.width+' × '+m.height;
       $('.backend b').textContent=ai?ai.label+' · '+Math.round(ai.latencyMs)+' ms'+(ai.costUSD===0?' · $0.00':''):capabilityLabel;
       $('.backend').classList.toggle('cloud',ai?.backend==='firebase-cloud');
+      if (!panels.inspector.hidden) {
+        $('[data-stat="time"]').textContent=m.frameMs.toFixed(1)+' / '+m.cpuMs.toFixed(2)+' ms';
+        $('[data-stat="tris"]').textContent=m.triangles.toLocaleString('en-US');
+        $('[data-stat="size"]').textContent=m.width+' × '+m.height;
+        $('[data-stat="quality"]').textContent=m.quality;
+      }
     },
     setCapabilities(c){capabilityLabel=c.label;$('.backend b').textContent=c.label;$('.detail').textContent=c.detail;},
     setStatus(message,busy=false){const el=$('.message');clearTimeout(messageTimer);el.textContent=message;el.hidden=!message;$('form').setAttribute('aria-busy',String(busy));if(message&&!busy)messageTimer=setTimeout(()=>{el.hidden=true;},4500);},
