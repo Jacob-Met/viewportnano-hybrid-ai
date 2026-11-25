@@ -124,18 +124,18 @@ async function timedPage(browser, base, boot, diagnostics) {
   }
 }
 
-export async function verifyLocalTiming(browser, base, boot) {
+export async function verifyOrdinaryTiming(browser, base, boot) {
   const ordinary = await timedPage(browser, base, boot, false);
-  const diagnostic = await timedPage(browser, base, boot, true);
   return {
     viewport,
     prompt,
     firstEdit: ordinary.samples[0],
     repeatedEdits: ordinary.samples.slice(1),
     nativeModelAPIPresent: ordinary.nativeModelAPIPresent,
-    diagnostic: {
-      nativeModelAPIPresent: diagnostic.nativeModelAPIPresent,
-      sample: diagnostic.samples[0],
-    },
   };
+}
+
+export async function verifyDiagnosticTiming(browser, base, boot) {
+  const diagnostic = await timedPage(browser, base, boot, true);
+  return { nativeModelAPIPresent: diagnostic.nativeModelAPIPresent, sample: diagnostic.samples[0] };
 }

@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { verifyFirebaseFrame } from './support/verify-firebase-frame.mjs';
-import { verifyLocalTiming } from './support/verify-local-timing.mjs';
+import { verifyOrdinaryTiming, verifyDiagnosticTiming } from './support/verify-local-timing.mjs';
 import {
   verifySpecimenEditor,
   captureMobileSpecimen,
@@ -35,7 +35,38 @@ const errors = [],
 function saveReport() {
   return writeFile(join(media, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
 }
-let browser;
+let browser, activePhase;
+async function closeBrowserPhase() {
+  if (!browser) return;
+  await browser.close();
+  assert.equal(browser.isConnected(), false);
+  activePhase.closedAt = new Date().toISOString();
+  console.log('Chromium phase closed', activePhase.id, activePhase.name, activePhase.closedAt);
+  browser = undefined;
+  await saveReport();
+}
+async function startBrowserPhase(name) {
+  await closeBrowserPhase();
+  report.browserPhases ??= [];
+  activePhase = { id: report.browserPhases.length + 1, name, startedAt: new Date().toISOString() };
+  report.browserPhases.push(activePhase);
+  await saveReport();
+  console.log('Launching Chromium phase', activePhase.id, name, activePhase.startedAt);
+  browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    args: [
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--autoplay-policy=no-user-gesture-required',
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+    ],
+  });
+  report.chromium = activePhase.version = browser.version();
+  await saveReport();
+}
 function observe(page) {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {
@@ -142,6 +173,7 @@ async function sampleSteady(page) {
 async function picture(page, name) {
   const capture = {
     picture: name || 'standalone-html-viewport',
+    browserPhaseId: activePhase.id,
     method: 'Page.captureScreenshot',
     fromSurface: false,
     startedAt: new Date().toISOString(),
@@ -321,19 +353,7 @@ try {
   assert.ok(ready, 'Built server never returned its index at ' + base);
   const buildMeta = await (await fetch(new URL('/build-meta.json', base))).json();
   report.build = { version: buildMeta.version, coreGzipBytes: buildMeta.coreGzipBytes };
-  browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
-    args: [
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
-      '--enable-unsafe-swiftshader',
-      '--autoplay-policy=no-user-gesture-required',
-      '--no-sandbox',
-      '--disable-dev-shm-usage',
-    ],
-  });
-  report.chromium = browser.version();
+  await startBrowserPhase('desktop');
   const desktop = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
     deviceScaleFactor: 1,
@@ -841,6 +861,7 @@ try {
     malformedSceneRejected: true,
   };
   await desktop.close();
+  await startBrowserPhase('mobile');
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
@@ -872,17 +893,22 @@ try {
   console.log('Mobile sampled', JSON.stringify(small));
   await mobile.close();
   console.log('Measuring first and repeated Airplane submissions on fresh pages');
-  report.localPromptTiming = await verifyLocalTiming(browser, base, boot);
+  await startBrowserPhase('ordinary-timing');
+  report.localPromptTiming = await verifyOrdinaryTiming(browser, base, boot);
+  await startBrowserPhase('diagnostic-timing');
+  report.localPromptTiming.diagnostic = await verifyDiagnosticTiming(browser, base, boot);
   assert.deepEqual(errors, [], 'Unexpected console, WebGL or page errors');
   assert.deepEqual(network, [], 'Cold local build requested external network resources');
+  await startBrowserPhase('controlled-adapter');
   report.firebaseAdapter = await verifyFirebaseFrame(browser, base, project);
   report.verified = true;
 } catch (error) {
   report.verified = false;
   report.failure = String(error);
+  if (activePhase) report.failedBrowserPhase = { id: activePhase.id, name: activePhase.name };
   throw error;
 } finally {
-  if (browser) await browser.close();
+  await closeBrowserPhase();
   if (server) {
     server.kill();
     await server.exited;
