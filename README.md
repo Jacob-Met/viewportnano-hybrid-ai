@@ -78,6 +78,8 @@ bun run verify --resume ./tmp/verification-01
 
 Resume requires the same application, built files, QA code, browser and launch configuration. An incomplete phase runs again in full; completed evidence is rechecked before reuse. `--phase desktop`, `mobile`, `ordinary-timing`, `diagnostic-timing` or `controlled-adapter` runs only that phase and never declares an overall pass. All five phases must validate before the runner publishes the combined report and screenshots.
 
+The v1.7 full gate verified natural Lab inactivity while opening and closing the Inspector: the canvas pixels remained intact at 289 submissions, and the next selection submitted frame 290. Main-app offline reload and query navigation came from the installed service worker. The [release evidence](media/README.md) records exact-command timing, all eleven reviewed images, the two expected optional-module failures in the controlled offline fallback, and the unavailable genuine back/forward-cache check.
+
 Software-renderer timing does not establish the real-GPU 60 FPS target. Local Hybrid Demo is a deterministic compiler, not Nano. Live Firebase and resident-model inference require their configured environments; adapter fixtures do not establish those claims.
 
 See [FIREBASE_SETUP.md](FIREBASE_SETUP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md), and the preserved [SPEC.md](SPEC.md).

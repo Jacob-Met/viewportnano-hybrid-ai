@@ -1,0 +1,526 @@
+{
+  "release": "v1.7.0",
+  "build": "1bb13e31169a",
+  "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+  "publishedSource": "89409f9917f4d4e65c67b670e969b126afcbed61",
+  "runId": "5b1e7f7e-e427-42ed-9451-c4158f2b863a",
+  "fingerprint": {
+    "build": "1bb13e31169a",
+    "app": "b8f26174f70816821edbe3ad0f7c3c401680bad5cb9e6ca97ff95a7cd2a7062e",
+    "dist": "27a857fc68d1d0f5dba260ff6aca137b2b95bae21dd44feddf6508535dfd6002",
+    "tests": "b09e30c77f0d40910dee3ecaf8284326603f3df7eb8d446051a9cd780726502d",
+    "chromium": "d2787d49d12ab92f7746551d0427638dc80af3af6d96a57b9f1d3e260969d816",
+    "playwright": "1.65.1",
+    "bun": "1.4.5",
+    "platform": "linux",
+    "arch": "x64",
+    "launchEnvironment": "d490b7cf9fd4148290509ca111d6b6f7b6225d770fb0f59edfb57a8204733b0e",
+    "id": "8ad99fdcda94ce443e176d862cd478768635a830c8ac11272a2be2a19dc4eac5"
+  },
+  "commandExit": {
+    "runRoot": "/workspace/tmp/v17-root-closure-1bb13e31169a",
+    "exitCode": 0,
+    "observedSession": 15409,
+    "observation": "Root observed completed exec session exit_code 0 before evidence assembly."
+  },
+  "automatedGatePassed": true,
+  "leadVisualReviewPassed": true,
+  "images": [
+    {
+      "file": "desktop-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/desktop-1920x1080.png",
+      "originalBytes": 2036719,
+      "originalSHA256": "48ab7dafa16af10a4b1ad662102e6355b23ef1481897812d55c3578914e3e310",
+      "decompressedScanlinesSHA256": "f11b286292d9a4db719b9c94d1574e53c9d6ca380855719b9b8e290967102042",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 1459996,
+      "publishedSHA256": "5c3db9c7a7503e5500e882d8f0a510ae07f274e75910ce2743b39ea3fbdf8a95"
+    },
+    {
+      "file": "reactor-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/reactor-1920x1080.png",
+      "originalBytes": 1622923,
+      "originalSHA256": "fd47fddc6271333b8bd75d7feba3062f9f846f95f02463dc36ab8a6358602e21",
+      "decompressedScanlinesSHA256": "116a00a0a02ee3bf49797384a6fa809bdbb815d8d3811185a919621da9238ecc",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 1068733,
+      "publishedSHA256": "5699619c33f23d6935034607bb1d0d71965d9f68cbef732550b3d19615abfa09"
+    },
+    {
+      "file": "alpine-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/alpine-1920x1080.png",
+      "originalBytes": 1930991,
+      "originalSHA256": "b835caa29763cfeae0e1c0bd2483abac72d4dc2cd8edfd5d47071fa78c25814c",
+      "decompressedScanlinesSHA256": "0cc824b83a8467ff572af8630c8c1d1c1fd61570abb986f81a4c4fc636e95009",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 1310905,
+      "publishedSHA256": "1407e1a81b7ec4d1681e300d73edb555e895fc8b1e51af80a28eec62643ac0e9"
+    },
+    {
+      "file": "lab-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/lab-1920x1080.png",
+      "originalBytes": 1325742,
+      "originalSHA256": "0c2324c8878246b28fd94c6fb4f36a616eabbdfb043b68bf9c76ee1679e0e6c5",
+      "decompressedScanlinesSHA256": "d2fc2b2f783833dd91021fa532da8eeb6cbfb4830148ad3ce436b1a30d0a7e72",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 799764,
+      "publishedSHA256": "404f65f2fa2778e53f5a0abe3426b3997eca8838251508a674644cd3238686ec"
+    },
+    {
+      "file": "selected-material-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/selected-material-1920x1080.png",
+      "originalBytes": 1274321,
+      "originalSHA256": "a8a9039294ce500c7c581d7451325446dc1c8705495db42e5b733bfb0932e50f",
+      "decompressedScanlinesSHA256": "02a133aa8f0608da5a0ba174e30b2960d4159e9a7a0357dd81efbf90da08654f",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 794278,
+      "publishedSHA256": "06d9976108a5a38407ab56c70c78d8b0845a077223eb830fc580cd9e019c6c33"
+    },
+    {
+      "file": "mobile-390x844.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/mobile-6f6d347c-db6a-4e4c-b6f0-0d1517d56926/mobile-390x844.png",
+      "originalBytes": 382653,
+      "originalSHA256": "369cb5c52a1acaf22167ef703d7295bb266612e60a77220f7b41da29193a29b4",
+      "decompressedScanlinesSHA256": "3b86c7557ea99c1954a5d9b98803b8da9c5e65d6184e2b7acc0f229145a309e8",
+      "opacity": {
+        "pixelsChecked": 329160,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 298547,
+      "publishedSHA256": "d13d04a71d36c1ef3d42c9dff0a23ec8c3e0442c3a82b3885c0c16cead847af7"
+    },
+    {
+      "file": "selected-material-390x844.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/mobile-6f6d347c-db6a-4e4c-b6f0-0d1517d56926/selected-material-390x844.png",
+      "originalBytes": 232793,
+      "originalSHA256": "ff87471e62e3737cd836551018dc74ebd65a043dbb863632fa1db7ac63285e2e",
+      "decompressedScanlinesSHA256": "fc69ec80e6d1a26e5529b12bd02e2260aff6baa5fba83d6973cec4506d7dff74",
+      "opacity": {
+        "pixelsChecked": 329160,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 166877,
+      "publishedSHA256": "3b936cfde2326b7f84d190297332b1899aa6df6363be7667ad0ee30c8d8896d3"
+    },
+    {
+      "file": "studio-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/scene.png",
+      "originalBytes": 2750580,
+      "originalSHA256": "e0305045ea5ab2a312ac3054c68e090ce194d391c959b66aab23719bb2e5c726",
+      "decompressedScanlinesSHA256": "42b64277887779e41fd6e4ba1f874a8179aaff6deb61098fa628124a7ba60cb9",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 1578835,
+      "publishedSHA256": "bd40bf44597503afc996f002665ebc51c9c2d056a334a3a3be78d89b6746e69b"
+    },
+    {
+      "file": "standalone-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/standalone-viewport.png",
+      "originalBytes": 1829271,
+      "originalSHA256": "a5b209c6b1d2d101bb0dc86621f19caefe14db5e602524299c0d2a0650a452e1",
+      "decompressedScanlinesSHA256": "3fb5eed3e31995f54147af5728f97bc19993e2162867ad489ab7490561fdc1f8",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 1147620,
+      "publishedSHA256": "29e3f3a6d6093fa616139e385f4f4e08553f8ff2f502ebbf16d0fd0999d80d37"
+    },
+    {
+      "file": "idle-before-inspector-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/idle-before-inspector.png",
+      "originalBytes": 1325718,
+      "originalSHA256": "46dda0561c293f560b0ac6d73765b87d494f6c6bcec279e709bcf5b974290277",
+      "decompressedScanlinesSHA256": "a30b55cab92ac7665f69b0b39c05e44e4846d1c73eae7b1e9c3b362dabae06e9",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 799750,
+      "publishedSHA256": "6f0995a8d375c3f5ac570a2f368f610bf60407920c492d5aad5708d4120adddf"
+    },
+    {
+      "file": "idle-after-inspector-1920x1080.png",
+      "source": "/workspace/tmp/v17-root-closure-1bb13e31169a/desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933/idle-after-inspector.png",
+      "originalBytes": 1325898,
+      "originalSHA256": "eb784a61f23650543d59d726d48ca9e66abbefbc3d8c8d6fe74770bbbc2fb5da",
+      "decompressedScanlinesSHA256": "dd46305f66f9ea5ca089554326708de1aa44f7c304cee62090a73623b886aa92",
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "leadVisuallyInspected": true,
+      "publishedBytes": 799976,
+      "publishedSHA256": "181ef0d64b4055ba283461a94d3da7cd288c0258a1b9828f525f233a31461ff0"
+    }
+  ],
+  "receipts": [
+    {
+      "runId": "5b1e7f7e-e427-42ed-9451-c4158f2b863a",
+      "phase": "desktop",
+      "attempt": "desktop-8a05dcd7-e9d0-46ce-9fdc-f3f78c33b933",
+      "fingerprint": "8ad99fdcda94ce443e176d862cd478768635a830c8ac11272a2be2a19dc4eac5",
+      "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+      "startedAt": "2026-11-25T05:51:58.729Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 21,
+          "parent": 4,
+          "group": 21,
+          "start": "4118418"
+        },
+        {
+          "pid": 37,
+          "parent": 21,
+          "group": 21,
+          "start": "4118467"
+        },
+        {
+          "pid": 49,
+          "parent": 21,
+          "group": 49,
+          "start": "4118479"
+        },
+        {
+          "pid": 74,
+          "parent": 51,
+          "group": 49,
+          "start": "4118484"
+        },
+        {
+          "pid": 75,
+          "parent": 49,
+          "group": 49,
+          "start": "4118484"
+        }
+      ],
+      "endedAt": "2026-11-25T05:56:15.039Z",
+      "files": {
+        "desktop-1920x1080.png": {
+          "bytes": 2036719,
+          "sha256": "48ab7dafa16af10a4b1ad662102e6355b23ef1481897812d55c3578914e3e310"
+        },
+        "reactor-1920x1080.png": {
+          "bytes": 1622923,
+          "sha256": "fd47fddc6271333b8bd75d7feba3062f9f846f95f02463dc36ab8a6358602e21"
+        },
+        "alpine-1920x1080.png": {
+          "bytes": 1930991,
+          "sha256": "b835caa29763cfeae0e1c0bd2483abac72d4dc2cd8edfd5d47071fa78c25814c"
+        },
+        "lab-1920x1080.png": {
+          "bytes": 1325742,
+          "sha256": "0c2324c8878246b28fd94c6fb4f36a616eabbdfb043b68bf9c76ee1679e0e6c5"
+        },
+        "selected-material-1920x1080.png": {
+          "bytes": 1274321,
+          "sha256": "a8a9039294ce500c7c581d7451325446dc1c8705495db42e5b733bfb0932e50f"
+        },
+        "idle-before-inspector.png": {
+          "bytes": 1325718,
+          "sha256": "46dda0561c293f560b0ac6d73765b87d494f6c6bcec279e709bcf5b974290277"
+        },
+        "idle-after-inspector.png": {
+          "bytes": 1325898,
+          "sha256": "eb784a61f23650543d59d726d48ca9e66abbefbc3d8c8d6fe74770bbbc2fb5da"
+        },
+        "standalone-viewport.png": {
+          "bytes": 1829271,
+          "sha256": "a5b209c6b1d2d101bb0dc86621f19caefe14db5e602524299c0d2a0650a452e1"
+        },
+        "scene.png": {
+          "bytes": 2750580,
+          "sha256": "e0305045ea5ab2a312ac3054c68e090ce194d391c959b66aab23719bb2e5c726"
+        },
+        "scene.glb": {
+          "bytes": 178836,
+          "sha256": "7ff872e799f906e8399b52018e7bd134f80d60c7633e7b5f56ff575f8c9076da"
+        },
+        "scene.html": {
+          "bytes": 53343,
+          "sha256": "991647301e23f6f4d56a2493eff774a750734762c1cdfe7485ecb81ce4e2104f"
+        },
+        "checkpoint.json": {
+          "bytes": 11048,
+          "sha256": "5cae0e64aebf36ec09bd8bf8bbd442d093abe2200ae42362fa670a999ae720ea"
+        },
+        "native.log": {
+          "bytes": 10053,
+          "sha256": "f1ab735da372f354f38d5d0a1db57a0f77b21e411f65d12772b8a23b7b7f1497"
+        }
+      }
+    },
+    {
+      "runId": "5b1e7f7e-e427-42ed-9451-c4158f2b863a",
+      "phase": "mobile",
+      "attempt": "mobile-6f6d347c-db6a-4e4c-b6f0-0d1517d56926",
+      "fingerprint": "8ad99fdcda94ce443e176d862cd478768635a830c8ac11272a2be2a19dc4eac5",
+      "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+      "startedAt": "2026-11-25T05:56:15.078Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 353,
+          "parent": 4,
+          "group": 353,
+          "start": "4144053"
+        },
+        {
+          "pid": 370,
+          "parent": 353,
+          "group": 353,
+          "start": "4144160"
+        },
+        {
+          "pid": 382,
+          "parent": 353,
+          "group": 382,
+          "start": "4144182"
+        },
+        {
+          "pid": 400,
+          "parent": 384,
+          "group": 382,
+          "start": "4144187"
+        },
+        {
+          "pid": 402,
+          "parent": 382,
+          "group": 382,
+          "start": "4144188"
+        }
+      ],
+      "endedAt": "2026-11-25T05:57:39.908Z",
+      "files": {
+        "mobile-390x844.png": {
+          "bytes": 382653,
+          "sha256": "369cb5c52a1acaf22167ef703d7295bb266612e60a77220f7b41da29193a29b4"
+        },
+        "selected-material-390x844.png": {
+          "bytes": 232793,
+          "sha256": "ff87471e62e3737cd836551018dc74ebd65a043dbb863632fa1db7ac63285e2e"
+        },
+        "checkpoint.json": {
+          "bytes": 4289,
+          "sha256": "c477253f62bd0f6f4a92a30e00884a14a9668bf77cb45d679f38c622539cf583"
+        },
+        "native.log": {
+          "bytes": 5943,
+          "sha256": "fbc3af2ef8156701b3c557e98c60c4a96ecab8d19761e42b44df7a8e8042f94a"
+        }
+      }
+    },
+    {
+      "runId": "5b1e7f7e-e427-42ed-9451-c4158f2b863a",
+      "phase": "ordinary-timing",
+      "attempt": "ordinary-timing-bf449450-54ec-475c-9926-8405ed91cb24",
+      "fingerprint": "8ad99fdcda94ce443e176d862cd478768635a830c8ac11272a2be2a19dc4eac5",
+      "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+      "startedAt": "2026-11-25T05:57:39.920Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 531,
+          "parent": 4,
+          "group": 531,
+          "start": "4152537"
+        },
+        {
+          "pid": 548,
+          "parent": 531,
+          "group": 531,
+          "start": "4152638"
+        },
+        {
+          "pid": 561,
+          "parent": 531,
+          "group": 561,
+          "start": "4152656"
+        },
+        {
+          "pid": 580,
+          "parent": 563,
+          "group": 561,
+          "start": "4152665"
+        },
+        {
+          "pid": 585,
+          "parent": 561,
+          "group": 561,
+          "start": "4152665"
+        }
+      ],
+      "endedAt": "2026-11-25T05:58:49.573Z",
+      "files": {
+        "checkpoint.json": {
+          "bytes": 2027,
+          "sha256": "0f184361bd9263099fb2d20b3dadab7797aecb89b21405c454efb0e0b513ff89"
+        },
+        "native.log": {
+          "bytes": 3127,
+          "sha256": "abe2671fefb80223a48603c7d5648a7c0d95a638e71b3061ac8d4e3c08cdd623"
+        }
+      }
+    },
+    {
+      "runId": "5b1e7f7e-e427-42ed-9451-c4158f2b863a",
+      "phase": "diagnostic-timing",
+      "attempt": "diagnostic-timing-fcb353a0-5ce7-4459-b358-e33b93dc4c1c",
+      "fingerprint": "8ad99fdcda94ce443e176d862cd478768635a830c8ac11272a2be2a19dc4eac5",
+      "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+      "startedAt": "2026-11-25T05:58:49.575Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 692,
+          "parent": 4,
+          "group": 692,
+          "start": "4159503"
+        },
+        {
+          "pid": 710,
+          "parent": 692,
+          "group": 692,
+          "start": "4159535"
+        },
+        {
+          "pid": 722,
+          "parent": 692,
+          "group": 722,
+          "start": "4159547"
+        },
+        {
+          "pid": 741,
+          "parent": 724,
+          "group": 722,
+          "start": "4159550"
+        },
+        {
+          "pid": 743,
+          "parent": 722,
+          "group": 722,
+          "start": "4159550"
+        }
+      ],
+      "endedAt": "2026-11-25T05:59:16.430Z",
+      "files": {
+        "checkpoint.json": {
+          "bytes": 1470,
+          "sha256": "5453f4bbd0d2dfc3019c1adec9a1742873adbc65925d83ee75ac0a8110486374"
+        },
+        "native.log": {
+          "bytes": 3635,
+          "sha256": "1544effade9ae79e810a65fe778ede0645b32132271a13ddca8a9c3d2b6f2c68"
+        }
+      }
+    },
+    {
+      "runId": "5b1e7f7e-e427-42ed-9451-c4158f2b863a",
+      "phase": "controlled-adapter",
+      "attempt": "controlled-adapter-95ac2135-19cf-481c-b2a3-85dcd1bfb05d",
+      "fingerprint": "8ad99fdcda94ce443e176d862cd478768635a830c8ac11272a2be2a19dc4eac5",
+      "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+      "startedAt": "2026-11-25T05:59:16.435Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 822,
+          "parent": 4,
+          "group": 822,
+          "start": "4162189"
+        },
+        {
+          "pid": 840,
+          "parent": 822,
+          "group": 822,
+          "start": "4162226"
+        },
+        {
+          "pid": 853,
+          "parent": 822,
+          "group": 853,
+          "start": "4162238"
+        },
+        {
+          "pid": 871,
+          "parent": 855,
+          "group": 853,
+          "start": "4162244"
+        },
+        {
+          "pid": 873,
+          "parent": 853,
+          "group": 853,
+          "start": "4162246"
+        }
+      ],
+      "endedAt": "2026-11-25T05:59:28.331Z",
+      "files": {
+        "checkpoint.json": {
+          "bytes": 6462,
+          "sha256": "b01ae8da41fa7c770d84601a3a44ba44af8c523a1ab3adcf81a44e61f18be859"
+        },
+        "native.log": {
+          "bytes": 3716,
+          "sha256": "5ad502dff89f075001aa4ef4cb4232e7d3525c7adb32e1d872e7ed9e6057d831"
+        }
+      }
+    }
+  ],
+  "compression": "Only PNG IDAT deflate streams were recompressed. The SHA256 of the complete decompressed scanline stream is identical before and after for every image. All original files remain in the immutable run directory.",
+  "limits": "Screenshot size is browser viewport size, not internal WebGL rendering resolution. Studio PNG is the separately rendered full-HD export. Software rendering and controlled providers do not prove hardware FPS or real model service behavior. Back-forward caching was disabled in this Chromium launch and natural restoration was not verified."
+}

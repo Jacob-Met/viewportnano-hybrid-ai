@@ -1,0 +1,107 @@
+{
+  "build": "1bb13e31169a",
+  "completeDirectoryBytes": 824818,
+  "metadataBytes": 2149,
+  "assetBytes": 822669,
+  "initialExecutableCoreBytes": 180356,
+  "initialExecutableCoreGzipBytes": 61885,
+  "initialCoreDefinition": "main.js and transitive static imports, linked CSS, and sw.js. Excludes cloud iframe runtime, dynamic imports, HTML, and metadata. Gzip counts sum independently compressed assets.",
+  "initialCoreAssets": [
+    {
+      "file": "chunks/main-4znex0y8.js",
+      "bytes": 544,
+      "gzipBytes": 410
+    },
+    {
+      "file": "chunks/main-cwwpczmt.js",
+      "bytes": 25987,
+      "gzipBytes": 10268
+    },
+    {
+      "file": "chunks/main-dd60dhtn.js",
+      "bytes": 139,
+      "gzipBytes": 135
+    },
+    {
+      "file": "main.css",
+      "bytes": 11132,
+      "gzipBytes": 3179
+    },
+    {
+      "file": "main.js",
+      "bytes": 140751,
+      "gzipBytes": 47111
+    },
+    {
+      "file": "sw.js",
+      "bytes": 1803,
+      "gzipBytes": 782
+    }
+  ],
+  "directDynamicImports": [
+    "chunks/frame-c4yejed1.js",
+    "chunks/inference-a0r413r7.js"
+  ],
+  "fileCount": 20,
+  "requiredOfflineCacheEntries": [
+    {
+      "path": "/",
+      "file": "index.html",
+      "bytes": 946,
+      "gzipBytes": 579
+    },
+    {
+      "path": "/chunks/main-4znex0y8.js",
+      "file": "chunks/main-4znex0y8.js",
+      "bytes": 544,
+      "gzipBytes": 410
+    },
+    {
+      "path": "/chunks/main-cwwpczmt.js",
+      "file": "chunks/main-cwwpczmt.js",
+      "bytes": 25987,
+      "gzipBytes": 10268
+    },
+    {
+      "path": "/chunks/main-dd60dhtn.js",
+      "file": "chunks/main-dd60dhtn.js",
+      "bytes": 139,
+      "gzipBytes": 135
+    },
+    {
+      "path": "/favicon.svg",
+      "file": "favicon.svg",
+      "bytes": 173,
+      "gzipBytes": 161
+    },
+    {
+      "path": "/index.html",
+      "file": "index.html",
+      "bytes": 946,
+      "gzipBytes": 579
+    },
+    {
+      "path": "/main.css",
+      "file": "main.css",
+      "bytes": 11132,
+      "gzipBytes": 3179
+    },
+    {
+      "path": "/main.js",
+      "file": "main.js",
+      "bytes": 140751,
+      "gzipBytes": 47111
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "file": "manifest.webmanifest",
+      "bytes": 213,
+      "gzipBytes": 162
+    }
+  ],
+  "requiredOfflineCacheBytes": 180831,
+  "requiredOfflineCacheGzipBytes": 62584,
+  "requiredCacheDefinition": "Decoded response bytes for the required version-cache entries. The / and /index.html keys each store the shell. Gzip is the sum of independently compressed responses, not measured network transfer. Worker registration separately downloads sw.js.",
+  "verification": "Every file byte count and independently recompressed gzip size matches build metadata; complete directory and metadata self-size match exactly. Parsed transitive static imports match the initial core inventory and totals.",
+  "backgroundPrecache": "The generated worker requires the shell and static application graph; optional Firebase assets cache only after successful use. Initial core and installed cache have different inventories."
+}

@@ -1,0 +1,1558 @@
+{
+  "scope": "Retained incomplete v1.7 run and focused corrected pilot, not the final release evidence.",
+  "attempts": [
+    {
+      "root": "/workspace/tmp/v17-root-1bb13e31169a",
+      "exitCode": 1,
+      "session": 74394,
+      "role": "Incomplete full run: exact optional dependency expectation omitted the adapter preloader dependency.",
+      "run": {
+        "version": 1,
+        "id": "63f7e1fa-c967-4755-9228-396d5871da6e",
+        "startedAt": "2026-11-25T05:41:53.454Z",
+        "source": "cf32a836e8ec89e66f7c66440dccfbc9e9577d9b",
+        "key": {
+          "build": "1bb13e31169a",
+          "app": "b8f26174f70816821edbe3ad0f7c3c401680bad5cb9e6ca97ff95a7cd2a7062e",
+          "dist": "27a857fc68d1d0f5dba260ff6aca137b2b95bae21dd44feddf6508535dfd6002",
+          "tests": "be61328f95f77881c5568bf9a9bfbbcb099b002481e551b94c793bcfe6cc5918",
+          "chromium": "d2787d49d12ab92f7746551d0427638dc80af3af6d96a57b9f1d3e260969d816",
+          "playwright": "1.65.1",
+          "bun": "1.4.5",
+          "platform": "linux",
+          "arch": "x64",
+          "launchEnvironment": "d490b7cf9fd4148290509ca111d6b6f7b6225d770fb0f59edfb57a8204733b0e",
+          "id": "0070ef0de4e83d1b25176402d63a807eef4441f04e254bd8776aeb89c04384e4"
+        },
+        "completed": {
+          "desktop": "desktop-237e9926-5536-4197-a75e-8a5d66db22b3",
+          "mobile": "mobile-6baa6cb5-ca1e-400b-be9c-f68f4c8c9d47",
+          "ordinary-timing": "ordinary-timing-1d68b038-62fd-4089-b17e-42432b19bcac",
+          "diagnostic-timing": "diagnostic-timing-e91af520-3463-4db8-a0ba-f7e82a5f0a4b"
+        },
+        "attempts": [
+          {
+            "phase": "desktop",
+            "attempt": "desktop-237e9926-5536-4197-a75e-8a5d66db22b3"
+          },
+          {
+            "phase": "mobile",
+            "attempt": "mobile-6baa6cb5-ca1e-400b-be9c-f68f4c8c9d47"
+          },
+          {
+            "phase": "ordinary-timing",
+            "attempt": "ordinary-timing-1d68b038-62fd-4089-b17e-42432b19bcac"
+          },
+          {
+            "phase": "diagnostic-timing",
+            "attempt": "diagnostic-timing-e91af520-3463-4db8-a0ba-f7e82a5f0a4b"
+          },
+          {
+            "phase": "controlled-adapter",
+            "attempt": "controlled-adapter-e6cfe3cd-7d9f-43df-8c04-39a9af6d0a64"
+          }
+        ],
+        "verified": false
+      },
+      "phases": [
+        {
+          "phase": "desktop",
+          "attempt": "desktop-237e9926-5536-4197-a75e-8a5d66db22b3",
+          "receipt": {
+            "runId": "63f7e1fa-c967-4755-9228-396d5871da6e",
+            "phase": "desktop",
+            "attempt": "desktop-237e9926-5536-4197-a75e-8a5d66db22b3",
+            "fingerprint": "0070ef0de4e83d1b25176402d63a807eef4441f04e254bd8776aeb89c04384e4",
+            "source": "cf32a836e8ec89e66f7c66440dccfbc9e9577d9b",
+            "startedAt": "2026-11-25T05:41:53.455Z",
+            "status": "complete",
+            "workerExit": 0,
+            "nativeExit": 0,
+            "cleanClose": true,
+            "children": [
+              {
+                "pid": 25,
+                "parent": 8,
+                "group": 25,
+                "start": "4057891"
+              },
+              {
+                "pid": 45,
+                "parent": 25,
+                "group": 25,
+                "start": "4057948"
+              },
+              {
+                "pid": 57,
+                "parent": 25,
+                "group": 57,
+                "start": "4057960"
+              },
+              {
+                "pid": 76,
+                "parent": 59,
+                "group": 57,
+                "start": "4057963"
+              },
+              {
+                "pid": 82,
+                "parent": 57,
+                "group": 57,
+                "start": "4057964"
+              }
+            ],
+            "endedAt": "2026-11-25T05:44:20.897Z",
+            "files": {
+              "desktop-1920x1080.png": {
+                "bytes": 2036897,
+                "sha256": "cb6e0f44d37551147f08949addbbc9d637fa38ab566ad38064b301c78d78bda9"
+              },
+              "reactor-1920x1080.png": {
+                "bytes": 1624038,
+                "sha256": "811c5ee06c3706de4a791c4ddf24be9115db511d9ab8130bc73b64487715a290"
+              },
+              "alpine-1920x1080.png": {
+                "bytes": 1930901,
+                "sha256": "784d0f49dbae519e0697f0910206c814b9ffe6c603e4a5fac16b4aa5d02c68d1"
+              },
+              "lab-1920x1080.png": {
+                "bytes": 1325742,
+                "sha256": "0c2324c8878246b28fd94c6fb4f36a616eabbdfb043b68bf9c76ee1679e0e6c5"
+              },
+              "selected-material-1920x1080.png": {
+                "bytes": 1274203,
+                "sha256": "a6ff04ff61741b1d955ade773da56c0e2ad51d3be56fe857ec24f43fb21e8718"
+              },
+              "idle-before-inspector.png": {
+                "bytes": 1325718,
+                "sha256": "46dda0561c293f560b0ac6d73765b87d494f6c6bcec279e709bcf5b974290277"
+              },
+              "idle-after-inspector.png": {
+                "bytes": 1325898,
+                "sha256": "eb784a61f23650543d59d726d48ca9e66abbefbc3d8c8d6fe74770bbbc2fb5da"
+              },
+              "standalone-viewport.png": {
+                "bytes": 1829271,
+                "sha256": "a5b209c6b1d2d101bb0dc86621f19caefe14db5e602524299c0d2a0650a452e1"
+              },
+              "scene.png": {
+                "bytes": 2750580,
+                "sha256": "e0305045ea5ab2a312ac3054c68e090ce194d391c959b66aab23719bb2e5c726"
+              },
+              "scene.glb": {
+                "bytes": 178836,
+                "sha256": "7ff872e799f906e8399b52018e7bd134f80d60c7633e7b5f56ff575f8c9076da"
+              },
+              "scene.html": {
+                "bytes": 53343,
+                "sha256": "991647301e23f6f4d56a2493eff774a750734762c1cdfe7485ecb81ce4e2104f"
+              },
+              "checkpoint.json": {
+                "bytes": 11058,
+                "sha256": "eea6c399351b97a902a1ffbbf8e722d0219293c0fa16c7527caa4bb867bb1749"
+              },
+              "native.log": {
+                "bytes": 10056,
+                "sha256": "3dd5deeb25173085336ef81c200e3168b70347ddfc563935ffb5e12fd35b5421"
+              }
+            }
+          },
+          "checkpoint": {
+            "phase": "desktop",
+            "scenes": [
+              {
+                "scene": "torii",
+                "drawCalls": 13,
+                "triangles": 136518,
+                "quantizedColors": 210
+              },
+              {
+                "scene": "reactor",
+                "drawCalls": 9,
+                "triangles": 68552,
+                "quantizedColors": 130
+              },
+              {
+                "scene": "alpine",
+                "drawCalls": 11,
+                "triangles": 47894,
+                "quantizedColors": 130
+              },
+              {
+                "scene": "lab",
+                "drawCalls": 14,
+                "triangles": 58760,
+                "quantizedColors": 171
+              }
+            ],
+            "devices": {
+              "desktop": {
+                "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "glError": 0,
+                "samples": 30,
+                "viewportSubmissions": 30,
+                "viewportSubmissionsPerSecond": 1.8789893292195994,
+                "initialBuffer": [
+                  924,
+                  520
+                ],
+                "bufferResized": true,
+                "rafFPS": 1.88,
+                "rafP95Ms": 1983.26,
+                "metrics": {
+                  "glError": 0,
+                  "submittedFrames": 41,
+                  "activity": "active",
+                  "fps": 1.3403448597156715,
+                  "frameMs": 746.0766479248713,
+                  "p95FrameMs": 1866.5899999999992,
+                  "cpuMs": 0.48499999940395355,
+                  "drawCalls": 13,
+                  "triangles": 136518,
+                  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                  "width": 672,
+                  "height": 378,
+                  "quality": "Adaptive"
+                },
+                "canvasCoverage": 1,
+                "visibleViewportFraction": 0.9059716289426074,
+                "horizontalOverflow": false,
+                "quantizedColors": 210
+              }
+            },
+            "steadyState": {
+              "desktop": {
+                "settling": {
+                  "stableFrames": 30,
+                  "observedFrames": 30,
+                  "elapsedMs": 20667,
+                  "width": 672,
+                  "height": 378
+                },
+                "settled": true,
+                "measurement": {
+                  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                  "glError": 0,
+                  "samples": 30,
+                  "viewportSubmissions": 30,
+                  "viewportSubmissionsPerSecond": 2.0432146713710546,
+                  "initialBuffer": [
+                    672,
+                    378
+                  ],
+                  "bufferResized": false,
+                  "rafFPS": 2.04,
+                  "rafP95Ms": 1133.28,
+                  "metrics": {
+                    "glError": 0,
+                    "submittedFrames": 109,
+                    "activity": "active",
+                    "fps": 2.0635544414012648,
+                    "frameMs": 484.6007354770568,
+                    "p95FrameMs": 1816.5950000000003,
+                    "cpuMs": 0.7349999994039536,
+                    "drawCalls": 13,
+                    "triangles": 136518,
+                    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                    "width": 672,
+                    "height": 378,
+                    "quality": "Adaptive"
+                  },
+                  "canvasCoverage": 1,
+                  "visibleViewportFraction": 0.9059716289426074,
+                  "horizontalOverflow": false
+                }
+              }
+            },
+            "exports": {
+              "glb": {
+                "bytes": 178836,
+                "nodes": 90,
+                "meshes": 16,
+                "meshNodes": 89,
+                "camera": {
+                  "aspect": 1.7777777777777777,
+                  "verticalFovRadians": 0.8815016955588442,
+                  "orbitPreserved": true
+                }
+              },
+              "png": {
+                "bytes": 2750580,
+                "width": 1920,
+                "height": 1080
+              },
+              "html": {
+                "camera": {
+                  "scene": "lab",
+                  "azimuth": -0.21,
+                  "elevation": 0.35,
+                  "distance": 13.777684266021861,
+                  "aspect": 1.7777777777777777
+                },
+                "bytes": 53343,
+                "offline": true,
+                "quantizedColors": 166
+              }
+            },
+            "captureAttempts": [
+              {
+                "picture": "desktop-1920x1080.png",
+                "browserPhaseId": 1,
+                "method": "Page.captureScreenshot",
+                "fromSurface": false,
+                "startedAt": "2026-11-25T05:42:55.266Z",
+                "phase": "complete",
+                "captureMs": 11293.046681,
+                "opacity": {
+                  "pixelsChecked": 2073600,
+                  "nonOpaquePixels": 0,
+                  "fullyTransparentPixels": 0
+                },
+                "endedAt": "2026-11-25T05:43:13.630Z",
+                "elapsedMs": 18364.796171
+              },
+              {
+                "picture": "reactor-1920x1080.png",
+                "browserPhaseId": 1,
+                "method": "Page.captureScreenshot",
+                "fromSurface": false,
+                "startedAt": "2026-11-25T05:43:19.084Z",
+                "phase": "complete",
+                "captureMs": 6544.855467000001,
+                "opacity": {
+                  "pixelsChecked": 2073600,
+                  "nonOpaquePixels": 0,
+                  "fullyTransparentPixels": 0
+                },
+                "endedAt": "2026-11-25T05:43:30.637Z",
+                "elapsedMs": 11553.114900999994
+              },
+              {
+                "picture": "alpine-1920x1080.png",
+                "browserPhaseId": 1,
+                "method": "Page.captureScreenshot",
+                "fromSurface": false,
+                "startedAt": "2026-11-25T05:43:36.005Z",
+                "phase": "complete",
+                "captureMs": 6624.9215140000015,
+                "opacity": {
+                  "pixelsChecked": 2073600,
+                  "nonOpaquePixels": 0,
+                  "fullyTransparentPixels": 0
+                },
+                "endedAt": "2026-11-25T05:43:48.578Z",
+                "elapsedMs": 12573.533509999994
+              },
+              {
+                "picture": "lab-1920x1080.png",
+                "browserPhaseId": 1,
+                "method": "Page.captureScreenshot",
+                "fromSurface": false,
+                "startedAt": "2026-11-25T05:43:53.622Z",
+                "phase": "complete",
+                "captureMs": 255.53729599999497,
+                "opacity": {
+                  "pixelsChecked": 2073600,
+                  "nonOpaquePixels": 0,
+                  "fullyTransparentPixels": 0
+                },
+                "endedAt": "2026-11-25T05:43:54.427Z",
+                "elapsedMs": 804.9558930000057
+              },
+              {
+                "picture": "selected-material-1920x1080.png",
+                "browserPhaseId": 1,
+                "method": "Page.captureScreenshot",
+                "fromSurface": false,
+                "startedAt": "2026-11-25T05:43:57.763Z",
+                "phase": "complete",
+                "captureMs": 3716.5938599999936,
+                "opacity": {
+                  "pixelsChecked": 2073600,
+                  "nonOpaquePixels": 0,
+                  "fullyTransparentPixels": 0
+                },
+                "endedAt": "2026-11-25T05:44:02.036Z",
+                "elapsedMs": 4272.473032000009
+              },
+              {
+                "picture": "standalone-html-viewport",
+                "browserPhaseId": 1,
+                "method": "Page.captureScreenshot",
+                "fromSurface": false,
+                "startedAt": "2026-11-25T05:44:09.179Z",
+                "phase": "complete",
+                "captureMs": 497.12914699999965,
+                "opacity": {
+                  "pixelsChecked": 2073600,
+                  "nonOpaquePixels": 0,
+                  "fullyTransparentPixels": 0
+                },
+                "endedAt": "2026-11-25T05:44:09.976Z",
+                "elapsedMs": 797.1516610000108
+              }
+            ],
+            "errors": [],
+            "externalRequests": [],
+            "build": {
+              "version": "1bb13e31169a",
+              "coreGzipBytes": 61885
+            },
+            "browserPhases": [
+              {
+                "id": 1,
+                "name": "desktop",
+                "startedAt": "2026-11-25T05:41:54.133Z",
+                "version": "158.0.8127.0",
+                "closedAt": "2026-11-25T05:44:20.485Z"
+              }
+            ],
+            "chromium": "158.0.8127.0",
+            "graphics": {
+              "gpuCompositing": "enabled",
+              "rasterization": "enabled"
+            },
+            "screenshots": {
+              "desktop-1920x1080.png": {
+                "width": 1920,
+                "height": 1080,
+                "renderBuffer": {
+                  "width": 672,
+                  "height": 378
+                },
+                "quantizedColors": 210
+              },
+              "reactor-1920x1080.png": {
+                "width": 1920,
+                "height": 1080,
+                "renderBuffer": {
+                  "width": 672,
+                  "height": 378
+                },
+                "quantizedColors": 130
+              },
+              "alpine-1920x1080.png": {
+                "width": 1920,
+                "height": 1080,
+                "renderBuffer": {
+                  "width": 672,
+                  "height": 378
+                },
+                "quantizedColors": 130
+              },
+              "lab-1920x1080.png": {
+                "width": 1920,
+                "height": 1080,
+                "renderBuffer": {
+                  "width": 672,
+                  "height": 378
+                },
+                "quantizedColors": 171
+              },
+              "selected-material-1920x1080.png": {
+                "width": 1920,
+                "height": 1080,
+                "renderBuffer": {
+                  "width": 672,
+                  "height": 378
+                },
+                "quantizedColors": 181
+              }
+            },
+            "idleUncover": {
+              "activity": "idle",
+              "initial": 265,
+              "opened": 265,
+              "final": 265,
+              "captures": [
+                {
+                  "file": "idle-before-inspector.png",
+                  "opacity": {
+                    "pixelsChecked": 2073600,
+                    "nonOpaquePixels": 0,
+                    "fullyTransparentPixels": 0
+                  }
+                },
+                {
+                  "file": "idle-after-inspector.png",
+                  "opacity": {
+                    "pixelsChecked": 2073600,
+                    "nonOpaquePixels": 0,
+                    "fullyTransparentPixels": 0
+                  }
+                }
+              ],
+              "region": {
+                "x": 1616,
+                "y": 60,
+                "width": 288,
+                "height": 617.75
+              },
+              "initialHash": "454a06ac39aeecabccd1166c0db43ca0e98291e0fb8b56c48bc38cf002fe5fbe",
+              "finalHash": "454a06ac39aeecabccd1166c0db43ca0e98291e0fb8b56c48bc38cf002fe5fbe",
+              "submissionsAfterSelection": 266
+            },
+            "viewportTools": {
+              "picked": "Selected · BRDF sample 3",
+              "wireframe": true,
+              "selectionClearedOnSceneChange": true
+            },
+            "parameterRail": {
+              "pressKeptValue": true,
+              "pausedDragSingleRevision": true,
+              "separateDragsUndoIndependently": true,
+              "normalDelta": 0.20000000000000007,
+              "fineDelta": 0.020000000000000018,
+              "keyboardFineStep": 0.001
+            },
+            "specimen": {
+              "target": "lab.v1/specimen/3",
+              "defaults": {
+                "roughness": 0.23,
+                "metalness": 0.95
+              },
+              "authored": {
+                "roughness": 0,
+                "metalness": 0.62
+              },
+              "fourOtherSpecimensUnchanged": true,
+              "globalParametersUnchanged": true,
+              "resetUndoRedo": true,
+              "beforeReadOnly": true,
+              "deicticPromptEditedSpecimen": true
+            },
+            "offline": {
+              "backend": "local",
+              "label": "Local Hybrid Demo",
+              "latencyMs": 4.21000000089407,
+              "inputTokens": null,
+              "outputTokens": null,
+              "costUSD": 0,
+              "offline": true,
+              "speculative": false
+            },
+            "shaderEditor": {
+              "ctrlEnterCompiled": true,
+              "metaEnterCompiled": true,
+              "diagnosticLine": 2,
+              "f8Navigated": true
+            },
+            "pageLifecycle": {
+              "simulation": "Synthetic persisted pagehide/pageshow",
+              "sameCanvas": true,
+              "sameContext": true,
+              "sameRevision": true,
+              "drawsWhileHidden": 0,
+              "drawsAfterResume": 5,
+              "scenePreserved": true,
+              "cameraPreserved": true
+            },
+            "cancelledPreview": true,
+            "routingPersistence": {
+              "airplaneRestored": true,
+              "cloudRouteRestored": true,
+              "malformedPreferenceRejected": true
+            },
+            "persistence": {
+              "committedSceneRestored": true,
+              "manualLoopShaderRestored": true,
+              "invalidSavedShaderRecovered": true,
+              "malformedSceneRejected": true
+            },
+            "offlineReload": {
+              "cache": "viewportnano-1bb13e31169a",
+              "script": "http://127.0.0.1:34803/sw.js",
+              "scope": "http://127.0.0.1:34803/",
+              "fromServiceWorker": true,
+              "queryFromServiceWorker": true,
+              "freshRealm": true,
+              "backend": "local",
+              "scene": "lab"
+            },
+            "historyNavigation": {
+              "available": false,
+              "reason": "History navigation created a fresh document; no persisted pageshow observed",
+              "event": {
+                "persisted": false,
+                "trusted": true
+              },
+              "navigationType": "back_forward"
+            },
+            "demandActivity": {
+              "scene": "lab",
+              "initial": 1,
+              "autoRotateSubmitted": 6,
+              "afterOrbit": 11
+            },
+            "assertionsPassed": true
+          }
+        },
+        {
+          "phase": "mobile",
+          "attempt": "mobile-6baa6cb5-ca1e-400b-be9c-f68f4c8c9d47",
+          "receipt": {
+            "runId": "63f7e1fa-c967-4755-9228-396d5871da6e",
+            "phase": "mobile",
+            "attempt": "mobile-6baa6cb5-ca1e-400b-be9c-f68f4c8c9d47",
+            "fingerprint": "0070ef0de4e83d1b25176402d63a807eef4441f04e254bd8776aeb89c04384e4",
+            "source": "cf32a836e8ec89e66f7c66440dccfbc9e9577d9b",
+            "startedAt": "2026-11-25T05:44:20.924Z",
+            "status": "complete",
+            "workerExit": 0,
+            "nativeExit": 0,
+            "cleanClose": true,
+            "children": [
+              {
+                "pid": 254,
+                "parent": 8,
+                "group": 254,
+                "start": "4072638"
+              },
+              {
+                "pid": 273,
+                "parent": 254,
+                "group": 254,
+                "start": "4072673"
+              },
+              {
+                "pid": 285,
+                "parent": 254,
+                "group": 285,
+                "start": "4072685"
+              },
+              {
+                "pid": 304,
+                "parent": 287,
+                "group": 285,
+                "start": "4072687"
+              },
+              {
+                "pid": 305,
+                "parent": 285,
+                "group": 285,
+                "start": "4072688"
+              }
+            ],
+            "endedAt": "2026-11-25T05:44:55.522Z",
+            "files": {
+              "mobile-390x844.png": {
+                "bytes": 382332,
+                "sha256": "c66e4516d5f789795d0a68030c627d187b6fb4f07d50be8a3255f91acdb12872"
+              },
+              "selected-material-390x844.png": {
+                "bytes": 232591,
+                "sha256": "18c45ea619238a0060a2219393f4487542a157a451da2e8901f97bcd47924d1d"
+              },
+              "checkpoint.json": {
+                "bytes": 4292,
+                "sha256": "75bdf188104b85f033d91d48a3b536ecab9c11d846cf05b98bbedf98c4aaaf2c"
+              },
+              "native.log": {
+                "bytes": 5938,
+                "sha256": "afacc31c092695dc24131ca0f4e67d3b671b4752db5c3bf8572971fd6b2eb4d3"
+              }
+            }
+          },
+          "checkpoint": {
+            "phase": "mobile",
+            "scenes": [],
+            "devices": {
+              "mobile": {
+                "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "glError": 0,
+                "samples": 30,
+                "viewportSubmissions": 30,
+                "viewportSubmissionsPerSecond": 5.042220190394234,
+                "initialBuffer": [
+                  390,
+                  844
+                ],
+                "bufferResized": true,
+                "rafFPS": 5.04,
+                "rafP95Ms": 833.3,
+                "metrics": {
+                  "glError": 0,
+                  "submittedFrames": 41,
+                  "activity": "active",
+                  "fps": 3.163609327880583,
+                  "frameMs": 316.0946552999123,
+                  "p95FrameMs": 766.6350000000002,
+                  "cpuMs": 0.10999999940395355,
+                  "drawCalls": 13,
+                  "triangles": 107964,
+                  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                  "width": 293,
+                  "height": 633,
+                  "quality": "Adaptive"
+                },
+                "canvasCoverage": 1,
+                "visibleViewportFraction": 0.8532098276673958,
+                "horizontalOverflow": false,
+                "quantizedColors": 169
+              }
+            },
+            "steadyState": {
+              "mobile": {
+                "settling": {
+                  "stableFrames": 30,
+                  "observedFrames": 36,
+                  "elapsedMs": 11868,
+                  "width": 224,
+                  "height": 485
+                },
+                "settled": true,
+                "measurement": {
+                  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                  "glError": 0,
+                  "samples": 30,
+                  "viewportSubmissions": 30,
+                  "viewportSubmissionsPerSecond": 8.108436828520079,
+                  "initialBuffer": [
+                    224,
+                    485
+                  ],
+                  "bufferResized": false,
+                  "rafFPS": 8.11,
+                  "rafP95Ms": 316.65,
+                  "metrics": {
+                    "glError": 0,
+                    "submittedFrames": 117,
+                    "activity": "active",
+                    "fps": 7.398938576111022,
+                    "frameMs": 135.1545211131639,
+                    "p95FrameMs": 833.2999999999997,
+                    "cpuMs": 0.380000002682209,
+                    "drawCalls": 13,
+                    "triangles": 107964,
+                    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                    "width": 224,
+                    "height": 485,
+                    "quality": "Adaptive"
+                  },
+                  "canvasCoverage": 1,
+                  "visibleViewportFraction": 0.8532098276673958,
+                  "horizontalOverflow": false
+                }
+              }
+            },
+            "exports": {},
+            "captureAttempts": [
+              {
+                "picture": "mobile-390x844.png",
+                "browserPhaseId": 2,
+                "method": "Page.captureScreenshot",
+                "fromSurface": false,
+                "startedAt": "2026-11-25T05:44:46.302Z",
+                "phase": "complete",
+                "captureMs": 3561.4575000000004,
+                "opacity": {
+                  "pixelsChecked": 329160,
+                  "nonOpaquePixels": 0,
+                  "fullyTransparentPixels": 0
+                },
+                "endedAt": "2026-11-25T05:44:51.816Z",
+                "elapsedMs": 5514.419696000001
+              },
+              {
+                "picture": "selected-material-390x844.png",
+                "browserPhaseId": 2,
+                "method": "Page.captureScreenshot",
+                "fromSurface": false,
+                "startedAt": "2026-11-25T05:44:52.290Z",
+                "phase": "complete",
+                "captureMs": 2271.1986419999957,
+                "opacity": {
+                  "pixelsChecked": 329160,
+                  "nonOpaquePixels": 0,
+                  "fullyTransparentPixels": 0
+                },
+                "endedAt": "2026-11-25T05:44:54.695Z",
+                "elapsedMs": 2405.087053999996
+              }
+            ],
+            "errors": [],
+            "externalRequests": [],
+            "build": {
+              "version": "1bb13e31169a",
+              "coreGzipBytes": 61885
+            },
+            "browserPhases": [
+              {
+                "id": 2,
+                "name": "mobile",
+                "startedAt": "2026-11-25T05:44:21.391Z",
+                "version": "158.0.8127.0",
+                "closedAt": "2026-11-25T05:44:54.757Z"
+              }
+            ],
+            "chromium": "158.0.8127.0",
+            "graphics": {
+              "gpuCompositing": "enabled",
+              "rasterization": "enabled"
+            },
+            "screenshots": {
+              "mobile-390x844.png": {
+                "width": 390,
+                "height": 844,
+                "renderBuffer": {
+                  "width": 224,
+                  "height": 485
+                },
+                "quantizedColors": 169
+              },
+              "selected-material-390x844.png": {
+                "width": 390,
+                "height": 844,
+                "renderBuffer": {
+                  "width": 224,
+                  "height": 485
+                },
+                "quantizedColors": 185
+              }
+            },
+            "assertionsPassed": true
+          }
+        },
+        {
+          "phase": "ordinary-timing",
+          "attempt": "ordinary-timing-1d68b038-62fd-4089-b17e-42432b19bcac",
+          "receipt": {
+            "runId": "63f7e1fa-c967-4755-9228-396d5871da6e",
+            "phase": "ordinary-timing",
+            "attempt": "ordinary-timing-1d68b038-62fd-4089-b17e-42432b19bcac",
+            "fingerprint": "0070ef0de4e83d1b25176402d63a807eef4441f04e254bd8776aeb89c04384e4",
+            "source": "cf32a836e8ec89e66f7c66440dccfbc9e9577d9b",
+            "startedAt": "2026-11-25T05:44:55.529Z",
+            "status": "complete",
+            "workerExit": 0,
+            "nativeExit": 0,
+            "cleanClose": true,
+            "children": [
+              {
+                "pid": 391,
+                "parent": 8,
+                "group": 391,
+                "start": "4076098"
+              },
+              {
+                "pid": 409,
+                "parent": 391,
+                "group": 391,
+                "start": "4076135"
+              },
+              {
+                "pid": 422,
+                "parent": 391,
+                "group": 422,
+                "start": "4076147"
+              },
+              {
+                "pid": 440,
+                "parent": 424,
+                "group": 422,
+                "start": "4076149"
+              },
+              {
+                "pid": 451,
+                "parent": 422,
+                "group": 422,
+                "start": "4076150"
+              }
+            ],
+            "endedAt": "2026-11-25T05:45:49.495Z",
+            "files": {
+              "checkpoint.json": {
+                "bytes": 2017,
+                "sha256": "23ca230d0a369aeb2da69d777603b84e80ed162c54c5e957ee4b530b1678f107"
+              },
+              "native.log": {
+                "bytes": 3872,
+                "sha256": "8714f60620b075fbe90e8a7cab1b239c04c124d43c5f886969c5b597e74a1502"
+              }
+            }
+          },
+          "checkpoint": {
+            "phase": "ordinary-timing",
+            "scenes": [],
+            "devices": {},
+            "steadyState": {},
+            "exports": {},
+            "captureAttempts": [],
+            "errors": [],
+            "externalRequests": [],
+            "build": {
+              "version": "1bb13e31169a",
+              "coreGzipBytes": 61885
+            },
+            "browserPhases": [
+              {
+                "id": 3,
+                "name": "ordinary-timing",
+                "startedAt": "2026-11-25T05:44:56.007Z",
+                "version": "158.0.8127.0",
+                "closedAt": "2026-11-25T05:45:48.886Z"
+              }
+            ],
+            "chromium": "158.0.8127.0",
+            "graphics": {
+              "gpuCompositing": "enabled",
+              "rasterization": "enabled"
+            },
+            "localPromptTiming": {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "prompt": "warmer light and wetter stone",
+              "firstEdit": {
+                "submitToRevisionObservedMs": 7.165000006556511,
+                "submitToNextRafMs": 11.925000004470348,
+                "routerLatencyMs": 4.4000000059604645,
+                "backend": "local",
+                "offline": true,
+                "trace": null
+              },
+              "repeatedEdits": [
+                {
+                  "submitToRevisionObservedMs": 1.4249999970197678,
+                  "submitToNextRafMs": 6.924999997019768,
+                  "routerLatencyMs": 0.28999999910593033,
+                  "backend": "local",
+                  "offline": true,
+                  "trace": null
+                },
+                {
+                  "submitToRevisionObservedMs": 6.060000002384186,
+                  "submitToNextRafMs": 11.075000002980232,
+                  "routerLatencyMs": 0.6700000017881393,
+                  "backend": "local",
+                  "offline": true,
+                  "trace": null
+                },
+                {
+                  "submitToRevisionObservedMs": 2.189999997615814,
+                  "submitToNextRafMs": 3.7999999970197678,
+                  "routerLatencyMs": 0.35500000417232513,
+                  "backend": "local",
+                  "offline": true,
+                  "trace": null
+                },
+                {
+                  "submitToRevisionObservedMs": 1.25,
+                  "submitToNextRafMs": 2.3849999979138374,
+                  "routerLatencyMs": 0.3099999949336052,
+                  "backend": "local",
+                  "offline": true,
+                  "trace": null
+                }
+              ],
+              "nativeModelAPIPresent": true
+            },
+            "assertionsPassed": true
+          }
+        },
+        {
+          "phase": "diagnostic-timing",
+          "attempt": "diagnostic-timing-e91af520-3463-4db8-a0ba-f7e82a5f0a4b",
+          "receipt": {
+            "runId": "63f7e1fa-c967-4755-9228-396d5871da6e",
+            "phase": "diagnostic-timing",
+            "attempt": "diagnostic-timing-e91af520-3463-4db8-a0ba-f7e82a5f0a4b",
+            "fingerprint": "0070ef0de4e83d1b25176402d63a807eef4441f04e254bd8776aeb89c04384e4",
+            "source": "cf32a836e8ec89e66f7c66440dccfbc9e9577d9b",
+            "startedAt": "2026-11-25T05:45:49.503Z",
+            "status": "complete",
+            "workerExit": 0,
+            "nativeExit": 0,
+            "cleanClose": true,
+            "children": [
+              {
+                "pid": 536,
+                "parent": 8,
+                "group": 536,
+                "start": "4081496"
+              },
+              {
+                "pid": 553,
+                "parent": 536,
+                "group": 536,
+                "start": "4081538"
+              },
+              {
+                "pid": 565,
+                "parent": 536,
+                "group": 565,
+                "start": "4081551"
+              },
+              {
+                "pid": 584,
+                "parent": 567,
+                "group": 565,
+                "start": "4081553"
+              },
+              {
+                "pid": 591,
+                "parent": 565,
+                "group": 565,
+                "start": "4081554"
+              }
+            ],
+            "endedAt": "2026-11-25T05:46:10.282Z",
+            "files": {
+              "checkpoint.json": {
+                "bytes": 1469,
+                "sha256": "f9a209e49bde27f5c527c269163624e5c68b5389770aabb0c28dbf6547bc4090"
+              },
+              "native.log": {
+                "bytes": 3627,
+                "sha256": "ebfaedef21923638321b48415384c4dfda8d303feea105e9d3192468e14a92fe"
+              }
+            }
+          },
+          "checkpoint": {
+            "phase": "diagnostic-timing",
+            "scenes": [],
+            "devices": {},
+            "steadyState": {},
+            "exports": {},
+            "captureAttempts": [],
+            "errors": [],
+            "externalRequests": [],
+            "build": {
+              "version": "1bb13e31169a",
+              "coreGzipBytes": 61885
+            },
+            "browserPhases": [
+              {
+                "id": 4,
+                "name": "diagnostic-timing",
+                "startedAt": "2026-11-25T05:45:50.045Z",
+                "version": "158.0.8127.0",
+                "closedAt": "2026-11-25T05:46:09.470Z"
+              }
+            ],
+            "chromium": "158.0.8127.0",
+            "graphics": {
+              "gpuCompositing": "enabled",
+              "rasterization": "enabled"
+            },
+            "diagnostic": {
+              "nativeModelAPIPresent": true,
+              "sample": {
+                "submitToRevisionObservedMs": 6.820000000298023,
+                "submitToNextRafMs": 9.529999993741512,
+                "routerLatencyMs": 4.130000002682209,
+                "backend": "local",
+                "offline": true,
+                "trace": {
+                  "runId": 1,
+                  "elapsedMs": 4.130000002682209,
+                  "outcome": "completed",
+                  "backend": "local",
+                  "readiness": "skipped",
+                  "resident": null,
+                  "phases": [
+                    {
+                      "name": "selection",
+                      "startMs": 0.02499999850988388,
+                      "endMs": 0.9200000017881393,
+                      "outcome": "completed"
+                    },
+                    {
+                      "name": "local-compile",
+                      "startMs": 1.1700000017881393,
+                      "endMs": 4.049999997019768,
+                      "outcome": "completed"
+                    }
+                  ]
+                }
+              }
+            },
+            "assertionsPassed": true
+          }
+        },
+        {
+          "phase": "controlled-adapter",
+          "attempt": "controlled-adapter-e6cfe3cd-7d9f-43df-8c04-39a9af6d0a64",
+          "receipt": {
+            "runId": "63f7e1fa-c967-4755-9228-396d5871da6e",
+            "phase": "controlled-adapter",
+            "attempt": "controlled-adapter-e6cfe3cd-7d9f-43df-8c04-39a9af6d0a64",
+            "fingerprint": "0070ef0de4e83d1b25176402d63a807eef4441f04e254bd8776aeb89c04384e4",
+            "source": "cf32a836e8ec89e66f7c66440dccfbc9e9577d9b",
+            "startedAt": "2026-11-25T05:46:10.285Z",
+            "status": "failed",
+            "endedAt": "2026-11-25T05:46:19.485Z",
+            "failure": "Error: Worker exited 1"
+          },
+          "checkpoint": {
+            "phase": "controlled-adapter",
+            "scenes": [],
+            "devices": {},
+            "steadyState": {},
+            "exports": {},
+            "captureAttempts": [],
+            "errors": [],
+            "externalRequests": [],
+            "build": {
+              "version": "1bb13e31169a",
+              "coreGzipBytes": 61885
+            },
+            "browserPhases": [
+              {
+                "id": 5,
+                "name": "controlled-adapter",
+                "startedAt": "2026-11-25T05:46:10.938Z",
+                "version": "158.0.8127.0",
+                "closedAt": "2026-11-25T05:46:19.457Z"
+              }
+            ],
+            "chromium": "158.0.8127.0",
+            "graphics": {
+              "gpuCompositing": "enabled",
+              "rasterization": "enabled"
+            },
+            "firebaseAdapter": {
+              "fixture": true,
+              "device": "firebase-device",
+              "cloud": "firebase-cloud",
+              "cloudRequests": 1
+            },
+            "emittedWorker": {
+              "build": "1bb13e31169a",
+              "required": [
+                "/",
+                "/chunks/main-4znex0y8.js",
+                "/chunks/main-cwwpczmt.js",
+                "/chunks/main-dd60dhtn.js",
+                "/favicon.svg",
+                "/index.html",
+                "/main.css",
+                "/main.js",
+                "/manifest.webmanifest"
+              ],
+              "optional": "/firebase-runtime.html",
+              "workerSHA256": "fa7d2db5e5c750f4feecd34b69f5c2843911f6ec28dce5165f5fc7377a4baef1",
+              "checks": [
+                "One required-only addAll; optional missing; skipWaiting requested (no simulated activation yet)",
+                "Required asset 404 rejects single atomic addAll, no skipWaiting, preceding cache retained",
+                "Manually dispatched activate requested clients.claim, removed old version, retained unrelated cache",
+                "Offline asset and navigation responses use current version, never unrelated shell",
+                "Offline uncached listed subresource fails",
+                "Uncached offline frame navigation returns a network error instead of booting the application shell",
+                "Offline /?diagnostics=1 navigation returns the active version shell",
+                "Offline /index.html?diagnostics=1 navigation returns the active version shell",
+                "Optional fetched online caches lazily; cached frame served offline",
+                "nonGET bypassed worker respondWith",
+                "cross-origin bypassed worker respondWith",
+                "unlisted subresource bypassed worker respondWith",
+                "Online network result survives failOpen",
+                "Online network result survives failRead",
+                "Online network result survives failWrite",
+                "Offline navigation without current shell cannot use unrelated shell",
+                "Non-OK and query responses not written to version cache",
+                "Recomputed neutral-template fingerprint matches; worker-only change alters cache version"
+              ],
+              "findings": []
+            },
+            "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n      error: 'net::ERR_FAILED',\n+     url: 'http://127.0.0.1:45727/chunks/main-n269w9ey.js'\n+   },\n+   {\n+     error: 'net::ERR_FAILED',\n      url: 'http://127.0.0.1:45727/chunks/inference-a0r413r7.js'\n    }\n  ]\n"
+          }
+        }
+      ]
+    },
+    {
+      "root": "/workspace/tmp/v17-closure-pilot-1bb13e31169a",
+      "exitCode": 0,
+      "session": 5259,
+      "role": "Corrected controlled-only pilot; not a complete release gate.",
+      "run": {
+        "version": 1,
+        "id": "6666a59d-a3fa-4036-8556-4e0651da4df3",
+        "startedAt": "2026-11-25T05:50:51.872Z",
+        "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+        "key": {
+          "build": "1bb13e31169a",
+          "app": "b8f26174f70816821edbe3ad0f7c3c401680bad5cb9e6ca97ff95a7cd2a7062e",
+          "dist": "27a857fc68d1d0f5dba260ff6aca137b2b95bae21dd44feddf6508535dfd6002",
+          "tests": "b09e30c77f0d40910dee3ecaf8284326603f3df7eb8d446051a9cd780726502d",
+          "chromium": "d2787d49d12ab92f7746551d0427638dc80af3af6d96a57b9f1d3e260969d816",
+          "playwright": "1.65.1",
+          "bun": "1.4.5",
+          "platform": "linux",
+          "arch": "x64",
+          "launchEnvironment": "d490b7cf9fd4148290509ca111d6b6f7b6225d770fb0f59edfb57a8204733b0e",
+          "id": "8ad99fdcda94ce443e176d862cd478768635a830c8ac11272a2be2a19dc4eac5"
+        },
+        "completed": {
+          "controlled-adapter": "controlled-adapter-7451d7f3-70c4-4236-8989-59a61f126b5d"
+        },
+        "attempts": [
+          {
+            "phase": "controlled-adapter",
+            "attempt": "controlled-adapter-7451d7f3-70c4-4236-8989-59a61f126b5d"
+          }
+        ],
+        "verified": false
+      },
+      "phases": [
+        {
+          "phase": "controlled-adapter",
+          "attempt": "controlled-adapter-7451d7f3-70c4-4236-8989-59a61f126b5d",
+          "receipt": {
+            "runId": "6666a59d-a3fa-4036-8556-4e0651da4df3",
+            "phase": "controlled-adapter",
+            "attempt": "controlled-adapter-7451d7f3-70c4-4236-8989-59a61f126b5d",
+            "fingerprint": "8ad99fdcda94ce443e176d862cd478768635a830c8ac11272a2be2a19dc4eac5",
+            "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+            "startedAt": "2026-11-25T05:50:51.873Z",
+            "status": "complete",
+            "workerExit": 0,
+            "nativeExit": 0,
+            "cleanClose": true,
+            "children": [
+              {
+                "pid": 350,
+                "parent": 333,
+                "group": 350,
+                "start": "4111733"
+              },
+              {
+                "pid": 366,
+                "parent": 350,
+                "group": 350,
+                "start": "4111805"
+              },
+              {
+                "pid": 378,
+                "parent": 350,
+                "group": 378,
+                "start": "4111818"
+              },
+              {
+                "pid": 399,
+                "parent": 380,
+                "group": 378,
+                "start": "4111826"
+              },
+              {
+                "pid": 405,
+                "parent": 378,
+                "group": 378,
+                "start": "4111828"
+              }
+            ],
+            "endedAt": "2026-11-25T05:51:04.957Z",
+            "files": {
+              "checkpoint.json": {
+                "bytes": 6462,
+                "sha256": "3b344b6f96f1d8da5b2d8c3f35637a985504457dba6f9374e11471ac4f577209"
+              },
+              "native.log": {
+                "bytes": 3717,
+                "sha256": "7a3a8f398169c31670dd1367eb5f4351be7170648af2b1b6167d60523dbc667b"
+              }
+            }
+          },
+          "checkpoint": {
+            "phase": "controlled-adapter",
+            "scenes": [],
+            "devices": {},
+            "steadyState": {},
+            "exports": {},
+            "captureAttempts": [],
+            "errors": [],
+            "externalRequests": [],
+            "build": {
+              "version": "1bb13e31169a",
+              "coreGzipBytes": 61885
+            },
+            "browserPhases": [
+              {
+                "id": 5,
+                "name": "controlled-adapter",
+                "startedAt": "2026-11-25T05:50:52.712Z",
+                "version": "158.0.8127.0",
+                "closedAt": "2026-11-25T05:51:04.009Z"
+              }
+            ],
+            "chromium": "158.0.8127.0",
+            "graphics": {
+              "gpuCompositing": "enabled",
+              "rasterization": "enabled"
+            },
+            "firebaseAdapter": {
+              "fixture": true,
+              "device": "firebase-device",
+              "cloud": "firebase-cloud",
+              "cloudRequests": 1
+            },
+            "emittedWorker": {
+              "build": "1bb13e31169a",
+              "required": [
+                "/",
+                "/chunks/main-4znex0y8.js",
+                "/chunks/main-cwwpczmt.js",
+                "/chunks/main-dd60dhtn.js",
+                "/favicon.svg",
+                "/index.html",
+                "/main.css",
+                "/main.js",
+                "/manifest.webmanifest"
+              ],
+              "optional": "/firebase-runtime.html",
+              "workerSHA256": "fa7d2db5e5c750f4feecd34b69f5c2843911f6ec28dce5165f5fc7377a4baef1",
+              "checks": [
+                "One required-only addAll; optional missing; skipWaiting requested (no simulated activation yet)",
+                "Required asset 404 rejects single atomic addAll, no skipWaiting, preceding cache retained",
+                "Manually dispatched activate requested clients.claim, removed old version, retained unrelated cache",
+                "Offline asset and navigation responses use current version, never unrelated shell",
+                "Offline uncached listed subresource fails",
+                "Uncached offline frame navigation returns a network error instead of booting the application shell",
+                "Offline /?diagnostics=1 navigation returns the active version shell",
+                "Offline /index.html?diagnostics=1 navigation returns the active version shell",
+                "Optional fetched online caches lazily; cached frame served offline",
+                "nonGET bypassed worker respondWith",
+                "cross-origin bypassed worker respondWith",
+                "unlisted subresource bypassed worker respondWith",
+                "Online network result survives failOpen",
+                "Online network result survives failRead",
+                "Online network result survives failWrite",
+                "Offline navigation without current shell cannot use unrelated shell",
+                "Non-OK and query responses not written to version cache",
+                "Recomputed neutral-template fingerprint matches; worker-only change alters cache version"
+              ],
+              "findings": []
+            },
+            "offlineResidentObservation": {
+              "optionalModules": [
+                "chunks/inference-a0r413r7.js",
+                "chunks/main-n269w9ey.js"
+              ],
+              "optionalRequests": [
+                {
+                  "url": "http://127.0.0.1:39279/chunks/main-n269w9ey.js",
+                  "duringCommand": true
+                },
+                {
+                  "url": "http://127.0.0.1:39279/chunks/inference-a0r413r7.js",
+                  "duringCommand": true
+                }
+              ],
+              "modulepreloads": [
+                "http://127.0.0.1:39279/chunks/main-n269w9ey.js"
+              ],
+              "pageErrors": [],
+              "consoleErrors": [
+                {
+                  "text": "Failed to load resource: net::ERR_FAILED",
+                  "location": {
+                    "url": "http://127.0.0.1:39279/chunks/main-n269w9ey.js",
+                    "line": 0,
+                    "column": 0,
+                    "lineNumber": 0,
+                    "columnNumber": 0
+                  }
+                },
+                {
+                  "text": "Failed to load resource: net::ERR_FAILED",
+                  "location": {
+                    "url": "http://127.0.0.1:39279/chunks/inference-a0r413r7.js",
+                    "line": 0,
+                    "column": 0,
+                    "lineNumber": 0,
+                    "columnNumber": 0
+                  }
+                }
+              ],
+              "failedRequests": [
+                {
+                  "url": "http://127.0.0.1:39279/chunks/main-n269w9ey.js",
+                  "error": "net::ERR_FAILED",
+                  "duringCommand": true
+                },
+                {
+                  "url": "http://127.0.0.1:39279/chunks/inference-a0r413r7.js",
+                  "error": "net::ERR_FAILED",
+                  "duringCommand": true
+                }
+              ],
+              "adapterRequests": [
+                "http://127.0.0.1:39279/chunks/inference-a0r413r7.js"
+              ],
+              "observedOrder": [
+                "module-request",
+                "module-failed",
+                "native-create",
+                "native-prompt"
+              ]
+            },
+            "offlineResident": {
+              "fixture": true,
+              "optionalModules": [
+                "chunks/inference-a0r413r7.js",
+                "chunks/main-n269w9ey.js"
+              ],
+              "optionalRequests": [
+                {
+                  "url": "http://127.0.0.1:39279/chunks/main-n269w9ey.js",
+                  "duringCommand": true
+                },
+                {
+                  "url": "http://127.0.0.1:39279/chunks/inference-a0r413r7.js",
+                  "duringCommand": true
+                }
+              ],
+              "modulepreloads": [
+                "http://127.0.0.1:39279/chunks/main-n269w9ey.js"
+              ],
+              "pageErrors": [],
+              "consoleErrors": [
+                {
+                  "text": "Failed to load resource: net::ERR_FAILED",
+                  "location": {
+                    "url": "http://127.0.0.1:39279/chunks/main-n269w9ey.js",
+                    "line": 0,
+                    "column": 0,
+                    "lineNumber": 0,
+                    "columnNumber": 0
+                  }
+                },
+                {
+                  "text": "Failed to load resource: net::ERR_FAILED",
+                  "location": {
+                    "url": "http://127.0.0.1:39279/chunks/inference-a0r413r7.js",
+                    "line": 0,
+                    "column": 0,
+                    "lineNumber": 0,
+                    "columnNumber": 0
+                  }
+                }
+              ],
+              "failedRequests": [
+                {
+                  "url": "http://127.0.0.1:39279/chunks/main-n269w9ey.js",
+                  "error": "net::ERR_FAILED",
+                  "duringCommand": true
+                },
+                {
+                  "url": "http://127.0.0.1:39279/chunks/inference-a0r413r7.js",
+                  "error": "net::ERR_FAILED",
+                  "duringCommand": true
+                }
+              ],
+              "build": "1bb13e31169a",
+              "importer": "main.js",
+              "adapter": "chunks/inference-a0r413r7.js",
+              "observedOrder": [
+                "module-request",
+                "module-failed",
+                "native-create",
+                "native-prompt"
+              ],
+              "installed": {
+                "index": true,
+                "core": true,
+                "adapter": false,
+                "frame": false
+              },
+              "offlineReloadFromWorker": true,
+              "originServerStopped": true,
+              "moduleFailures": [
+                "net::ERR_FAILED"
+              ],
+              "command": "make the light warmer",
+              "acceptedWarmth": 0.731,
+              "revisionDelta": 1,
+              "backend": "browser",
+              "provider": "controlled resident LanguageModel fixture",
+              "native": {
+                "availability": 3,
+                "creates": 1,
+                "prompts": 1,
+                "destroys": 1,
+                "receivedCommand": true
+              },
+              "externalRequests": 0,
+              "cloudFrames": 0
+            },
+            "assertionsPassed": true
+          }
+        }
+      ]
+    }
+  ],
+  "firstRunVisualReview": {
+    "runRoot": "/workspace/tmp/v17-root-1bb13e31169a",
+    "reviewer": "Lead",
+    "images": {
+      "desktop-1920x1080.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/desktop-1920x1080.png",
+        "bytes": 2036897,
+        "sha256": "cb6e0f44d37551147f08949addbbc9d637fa38ab566ad38064b301c78d78bda9",
+        "inspected": true
+      },
+      "reactor-1920x1080.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/reactor-1920x1080.png",
+        "bytes": 1624038,
+        "sha256": "811c5ee06c3706de4a791c4ddf24be9115db511d9ab8130bc73b64487715a290",
+        "inspected": true
+      },
+      "alpine-1920x1080.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/alpine-1920x1080.png",
+        "bytes": 1930901,
+        "sha256": "784d0f49dbae519e0697f0910206c814b9ffe6c603e4a5fac16b4aa5d02c68d1",
+        "inspected": true
+      },
+      "lab-1920x1080.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/lab-1920x1080.png",
+        "bytes": 1325742,
+        "sha256": "0c2324c8878246b28fd94c6fb4f36a616eabbdfb043b68bf9c76ee1679e0e6c5",
+        "inspected": true
+      },
+      "selected-material-1920x1080.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/selected-material-1920x1080.png",
+        "bytes": 1274203,
+        "sha256": "a6ff04ff61741b1d955ade773da56c0e2ad51d3be56fe857ec24f43fb21e8718",
+        "inspected": true
+      },
+      "idle-before-inspector.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/idle-before-inspector.png",
+        "bytes": 1325718,
+        "sha256": "46dda0561c293f560b0ac6d73765b87d494f6c6bcec279e709bcf5b974290277",
+        "inspected": true
+      },
+      "idle-after-inspector.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/idle-after-inspector.png",
+        "bytes": 1325898,
+        "sha256": "eb784a61f23650543d59d726d48ca9e66abbefbc3d8c8d6fe74770bbbc2fb5da",
+        "inspected": true
+      },
+      "mobile-390x844.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/mobile-6baa6cb5-ca1e-400b-be9c-f68f4c8c9d47/mobile-390x844.png",
+        "bytes": 382332,
+        "sha256": "c66e4516d5f789795d0a68030c627d187b6fb4f07d50be8a3255f91acdb12872",
+        "inspected": true
+      },
+      "selected-material-390x844.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/mobile-6baa6cb5-ca1e-400b-be9c-f68f4c8c9d47/selected-material-390x844.png",
+        "bytes": 232591,
+        "sha256": "18c45ea619238a0060a2219393f4487542a157a451da2e8901f97bcd47924d1d",
+        "inspected": true
+      },
+      "scene.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/scene.png",
+        "bytes": 2750580,
+        "sha256": "e0305045ea5ab2a312ac3054c68e090ce194d391c959b66aab23719bb2e5c726",
+        "inspected": true
+      },
+      "standalone-viewport.png": {
+        "path": "/workspace/tmp/v17-root-1bb13e31169a/desktop-237e9926-5536-4197-a75e-8a5d66db22b3/standalone-viewport.png",
+        "bytes": 1829271,
+        "sha256": "a5b209c6b1d2d101bb0dc86621f19caefe14db5e602524299c0d2a0650a452e1",
+        "inspected": true
+      }
+    }
+  },
+  "explanation": "Bun emits a module-preload for the Firebase adapter static dependency. Both unavailable optional modules failed after command submission with the fixture origin stopped. The first gate expected only the adapter failure. Corrected QA derives the precise emitted optional static closure, excludes the required core, verifies pre-submit absence and real preload association, and retains all observed failures and console locations. No app code was changed for this correction.",
+  "limitations": "Native inference in the offline adapter test is controlled. It does not establish resident Nano availability, a Nano version or live Firebase/App Check."
+}

@@ -1,88 +1,109 @@
-# v1.6.0 verification evidence
+# v1.7.0 browser evidence
 
-Build **ae378ed76736** completed all five supervised Chromium 158.0.8127.0 phases in the fresh corrected run **40152a8b-5cf1-4114-8aaa-d824a442b470**. The verified source is local commit `8acdadc1987e9d45addfcf5397c8b537122a0a3a`, preserved as published commit `38a23333d56ee1ea1ab5418c5b0fa2b624f03f9b`. The lead inspected all seven final UI screenshots, the actual full-HD studio export and the offline HTML viewport. Every image is fully opaque; lossless PNG recompression preserves the complete decompressed scanline bytes. [The review and original image hashes](visual-review-v1.6.json) retain exact provenance.
+Build **`1bb13e31169a`** passed the complete five-phase Chromium gate. The tested local source was `b94290eee25f8693a191396368ec5fe94a67398d`; its identical published tree is attached to commit [`89409f9`](https://github.com/Jacob-Met/viewportnano-hybrid-ai/commit/89409f9917f4d4e65c67b670e969b126afcbed61). The evidence commit adds this report and images without changing the tested application, build scripts or QA code.
 
-Strict TypeScript passed with zero errors. Bun passed **35 tests / 68 expect assertions**, plus the assertions inside isolated controller and adapter fixtures. Production compilation passed. The unconfigured app pages reported **zero page, console or WebGL errors and zero external requests**. The controlled Firebase adapter phase returned device/cloud attribution and exactly one mocked cloud request; it does not represent live App Check or service verification. Native logs remain separate from the app error collectors. See [verification.json](verification.json).
+Strict TypeScript completed with zero errors. Bun passed **37 tests and 70 expect assertions**, with additional assertions inside the invoked fixture groups. The build completed successfully. The full browser command returned **exit 0** for run `5b1e7f7e-e427-42ed-9451-c4158f2b863a`. Desktop, mobile, ordinary timing, diagnostic timing and controlled-adapter phases each completed on their first attempt in that run. All five worker processes and native Chromium processes closed with status zero. No earlier receipt was reused.
 
-## What changed
+Sources: [combined verification](verification.json), [visual review and original phase receipts](visual-review-v1.7.json), [build metadata](build-meta.json), [independent size audit](build-size-audit-v1.7.json), and [preflight record](preflight-v1.7.json).
 
-Selected-specimen comparisons that cannot be resolved from an explicit value or change now reject before inference or mutation. Direct “it” and “its” material edits retain the captured specimen; independent scene instructions retain their own scope. Pinch input tracks a replacement contact without allocating an iterator on every movement. Optional router tracing is bounded, immutable and free of prompt, scene, response or error text; unknown readiness remains unknown after a failed check.
+## Static work rests between changes
 
-Firestore outbox records acquire an immutable owner UID in durable storage before their first write. Short project Web Locks protect claim and acknowledgement without holding a lock across network work. Lost acknowledgements, reload and account changes retain the owner/document pair. Pending records survive the 40-entry nonpending-history limit, while missed storage events are reconciled when replay resumes. CPU fixtures cover concurrent claims, 52 pending rows, 55-row legacy migration, quota/lock failures, real frame protocol messages and A→B→A account changes. These are controlled regression tests, not a deployed Firebase claim. Memory-only records still cannot survive page destruction.
+The Material Lab now stops submitting frames when its scene, camera and material do not need animation. Opening and closing the Inspector retained **289 → 289 → 289** viewport submissions. The newly uncovered canvas region had the same pixel hash before and after. Selecting a specimen submitted frame **290**. These captures were taken while the scene was naturally idle, without forcing a render or using the explicit pause control.
 
-A configured device request whose Firebase adapter **module import** fails can reach an already resident native browser provider. A failed SDK inference operation does not launch a second native attempt. Telemetry names the backend that supplies the accepted patch. The live configured project and an actual resident model remain separate requirements.
+The footer reports **IDLE** or **PAUSED** instead of presenting the last active FPS as a current measurement. Submitted-frame counts belong to the current graphics context. Timed phases separately count RAF intervals and actual viewport submissions; a context reset during an interval invalidates the sample. Animated scenes, auto-orbit and time-dependent or uncertain custom shaders keep rendering. An animated visible Before pane also prevents an inappropriate idle state.
 
-## Complete images and retained failures
+| Evidence | Image |
+| --- | --- |
+| Lab before opening the Inspector | [1920 × 1080](idle-before-inspector-1920x1080.png) |
+| Lab after closing the Inspector | [1920 × 1080](idle-after-inspector-1920x1080.png) |
+| Individual material controls | [Desktop](selected-material-1920x1080.png) · [Phone](selected-material-390x844.png) |
 
-A prior complete automatic run under software compositing passed its assertions but failed visual review: a large transparent rectangle covered the selected phone viewport, and smaller transparent strips affected the other UI images. Raw WebGL pixels were opaque and the DOM did not contain an occluding editor. Both CDP screenshot methods reproduced the same missing pixels. Ordinary Chromium composition restored intact phone captures. The corrected gate keeps that configuration and rejects **any alpha value below 255** in a captured opaque page, including a single partly transparent border pixel.
+Source inspection and CPU fixtures cover the demand scheduler and reusable scratch storage. They are not a runtime allocation profile.
 
-The original [rejected image](v16-rejected-selected-material-390x844.png), [full rejected run and diagnostics](verification-v1.6-visual-rejected.json), and [earlier attempts](verification-v1.6-attempts.json) remain available. The earlier history includes six incomplete attempts and five focused infrastructure diagnostics; the visual-rejection record also contains its three focused capture investigations. A [subsequent interrupted run](verification-v1.6-interrupted-opaque.json) completed desktop and mobile with intact images but lost its execution session during ordinary prompt timing. Its unfinished receipt and run lock were preserved. This release's fresh full run reuses none of those receipts. GPU exit code 9, a capture timeout and interrupted cleanup are retained without attributing an unproven cause. Final images were captured directly from the page and were not repaired, flattened or composited from separately rendered layers.
+## Measured rendering
 
-## Actual browser timing
+Chromium **158.0.8127.0** used ANGLE's Vulkan **SwiftShader** renderer with GPU compositing and rasterization reported enabled. This is software rendering in the shared container. The measurements do not establish the hardware 60 FPS target.
 
-The renderer was **ANGLE/Vulkan SwiftShader**, with ordinary Chromium GPU composition and rasterization reported as enabled. All timing here is shared-host software rendering. Each cold and settled sample uses 30 actual RAF intervals; settled sampling follows 30 consecutive frames with unchanged drawing-buffer dimensions. Adaptation costs remain in the cold sample.
-
-| Measurement | Desktop | Phone |
+| Measurement | Desktop 1920 × 1080 | Phone 390 × 844 |
 | --- | ---: | ---: |
-| Default uncovered viewport | 90.60% | 85.32% |
-| Cold software RAF FPS | 1.68 | 6.25 |
-| Cold software RAF p95 | 2916.55 ms | 833.30 ms |
-| Settled software RAF FPS | 2.55 | 6.00 |
-| Settled software RAF p95 | 816.64 ms | 366.66 ms |
-| Settled sampled JavaScript frame CPU | 0.780 ms | 0.170 ms |
-| Settled internal drawing buffer | 672 × 378 | 224 × 485 |
-| Steady shrine draws / submitted triangles | 13 / 136,518 | 13 / 107,964 |
+| Cold RAF FPS | 1.84 | 2.98 |
+| Cold RAF p95 interval | 2,316.57 ms | 1,233.28 ms |
+| Steady RAF FPS | 1.30 | 2.53 |
+| Steady RAF p95 interval | 1,316.62 ms | 949.96 ms |
+| Steady WebGL drawing buffer | 672 × 378 | 224 × 485 |
+| Uncovered viewport fraction | 90.60% | 85.32% |
+| Horizontal overflow | None | None |
 
-The 1920 × 1080 and 390 × 844 screenshots describe browser viewports, not full-resolution real-time GPU output. The phone retains a 224-pixel minimum short edge when possible. These timings do not establish a renderer speedup over other compositor configurations or releases, nor the target of 60 FPS on physical GPUs.
+Each cold and steady interval included 30 RAF samples and **30 actual viewport submissions**. Both steady intervals began after resolution settled, and neither resized during measurement. Screenshot dimensions describe the browser viewport, not the internal WebGL buffer. Software adaptation is visible in fine scene edges; these images do not demonstrate full-resolution interactive hardware rendering.
 
-The original full-run offline edit measured **66.58 ms** with backend **Local Hybrid Demo** and **$0 inference cost**. Earlier observations of 466.43 ms in an incomplete run and 482.80 ms in the rejected software-compositor run remain in their records. None is resident Nano inference.
+The scene checks recorded 13 draw calls / 136,518 triangles for the shrine, 9 / 68,552 for the reactor, 11 / 47,894 for Alpine and 14 / 58,760 for the Lab. Recorded WebGL errors were zero.
 
-## Form submission and router timing
+## Exact commands and honest latency
 
-A separate fresh phone context submitted “warmer light and wetter stone” through the actual form. Undo restored the same baseline between repetitions. The submit listener, revision MutationObserver and following RAF are distinct timestamps; that RAF does not prove the GPU presented the new image. “First” means the first form submission in that context, not a guaranteed cold capability probe. These uninstrumented results all used the deterministic local backend.
+Nonempty, supported exact scene edits compile locally before per-request model readiness in Auto and device-only mode. They retain zero-dollar local telemetry. No-op results and other wording continue through the hybrid router. Cloud retains its explicit route. The timing sequence used **“warmer light and wetter stone.”**
 
-| Submission | Complete router time | Submit to revision observed | Submit to following RAF |
+| Ordinary submission | Router latency | Submit to observed revision | Submit to next RAF |
 | --- | ---: | ---: | ---: |
-| First form submit | 13.54 | 17.86 | 27.59 |
-| Repeat 1 | 53.33 | 54.17 | 61.74 |
-| Repeat 2 | 54.20 | 56.92 | 301.68 |
-| Repeat 3 | 52.23 | 53.38 | 114.61 |
-| Repeat 4 | 52.49 | 54.92 | 186.01 |
+| First | 5.685 ms | 10.450 ms | 13.370 ms |
+| Repeat 1 | 0.295 ms | 3.810 ms | 6.310 ms |
+| Repeat 2 | 0.525 ms | 1.530 ms | 500.255 ms |
+| Repeat 3 | 0.225 ms | 1.710 ms | 6.520 ms |
+| Repeat 4 | 3.650 ms | 6.315 ms | 172.675 ms |
 
-All table times are milliseconds. A separate diagnostic context measured **61.66 ms** in the router, **65.00 ms** to revision observation and **66.42 ms** to the following RAF. Native API presence was **true**; the recorded readiness state was **started**, with observed residency **false**. API presence, model residency and successful inference are not interchangeable.
+The separate diagnostic page measured 5.530 ms in the local router and recorded readiness as skipped. The original offline workflow edit measured **7.895 ms**, with backend `local`, zero cost and no model token counts. These are deterministic local compiler timings, not Gemini Nano measurements. Observing a revision or the next RAF does not prove when the GPU presented the edited frame; the 500.255 ms and 172.675 ms RAF delays remain in the report.
 
-| Diagnostic phase | Observed interval, ms | Outcome |
-| --- | ---: | --- |
-| selection | 53.63 | completed |
-| readiness | 4.02 | completed |
-| local-compile | 3.87 | completed |
+## Offline installation and fallback
 
-The trace's complete elapsed value equals the returned telemetry latency. Phase intervals are not substituted for total wall time, and a diagnostic run is not compared as if it were the same uninstrumented submission.
+A real service worker served a fresh main-app realm after the browser's HTTP cache was disabled and the context was taken offline. The committed scene and Airplane preference survived. A subsequent edit completed locally. A query navigation to `/?diagnostics=1` also came from the worker's shell fallback.
 
-## Complete bundle accounting
+The required cache contains **nine entries totaling 180,831 decoded response bytes**. Both `/` and `/index.html` store the shell. Optional inference and Firebase-frame assets cache after successful use. Worker registration separately downloads `sw.js`. These decoded-cache counts and independently compressed asset sizes are not measured network-transfer totals.
 
-[build-meta.json](build-meta.json) counts the initial executable graph and every distribution file. [The independent audit](build-size-audit-v1.6.json) checks every raw and independently compressed gzip size, the transitive static import graph, metadata self-size and complete directory total.
+The emitted-worker fixture verifies required-only atomic installation, required-asset failure, current-version lookup, old-version cleanup, optional lazy caching, offline query navigation, bypasses and cache failures. An uncached Firebase-frame navigation fails as a resource instead of receiving application HTML. A successful network response remains usable when cache reads or writes fail.
 
-| Measure | Bytes |
-| --- | ---: |
-| Initial executable core, gzip | **58,544** |
-| Initial executable core, raw | 174,631 |
-| Complete distribution | **819,098** |
-| Assets excluding metadata | 816,949 |
-| Build metadata | 2,149 |
+A separate controlled test stopped the origin server, reloaded the shipped shell from its installed worker, and submitted **“make the light warmer.”** The non-exact wording deliberately exercised provider routing. The adapter and its optional statically imported dependency had not been cached:
 
-The core includes main.js, its transitive static shared chunks, linked CSS and the service worker. The complete distribution has **20 files**. Firebase modules execute lazily, while the current worker still precaches the full inventory in the background. Initial executable size is therefore not complete cold network transfer. The original Apache-2.0 LICENSE and SPEC.md blobs remain unchanged.
+- Chromium recorded two expected `net::ERR_FAILED` resource failures, each with its matching console entry.
+- The observed module preload matched the actual emitted adapter dependency graph. No core or unrelated request was accepted as an expected failure.
+- After the adapter failed, a controlled resident `LanguageModel` fixture created, prompted and destroyed one session.
+- The app accepted exactly one `browser` revision with warmth **0.731**.
+- Uncaught page exceptions, external requests and cloud frames were all zero.
 
-## Materials, exports and lifecycle
+This verifies fallback around a controlled provider. It does not demonstrate genuine resident Gemini Nano inference. The two optional-resource console errors are retained explicitly; the normal unconfigured application collectors reported no console/page errors or external requests.
 
-The full UI workflow edited `lab.v1/specimen/3` from roughness 0.23 to 0.00 and metalness 0.95 to 0.62, leaving its four neighbors and global controls unchanged. Reset, undo, redo, a real pronoun prompt, read-only Before selection, return to scene controls and reload all passed. The phone inspector leaves all five specimens visible above its controls.
+## Interaction, restoration and export
 
-The genuine download produced a **178,836-byte GLB** with 90 nodes, 16 meshes and a standard perspective camera; its 89 mesh nodes included all five stable specimen identities and edited factors. Camera orbit, 16:9 aspect and 0.8815017-radian vertical field of view were preserved. The **51,688-byte standalone HTML** rendered with networking disabled and retained the authored material factors and camera. Its [actual viewport](standalone-1920x1080.png) is separate from the [1920 × 1080 studio PNG](studio-1920x1080.png), downloaded at 2,750,942 bytes and recompressed losslessly here to 1,578,897 bytes.
+The full gate exercised relative and Shift-fine rails, independent undo groups, keyboard fine steps, mesh selection, wireframe, Before-pane read-only materials, and scene-change selection clearing. Editing a selected Lab specimen preserved its four neighbors and global parameters. Exact zero factors survived reset, undo, redo, reload and export checks. Unsupported picked-material comparisons were rejected before inference, including comparative wording without an explicit pronoun.
 
-Actual reloads restored route and Airplane preferences, retained authored loop GLSL and recovered rejected saved shaders to the last valid material. Malformed saved state recovered safely. A synthetic persisted pagehide/pageshow cycle retained context, camera, scene and revision, with zero draws while paused and resumed draws afterward. Natural back-forward-cache admission and full main-app offline reload under its service worker remain unverified in this release; the standalone HTML offline load is verified.
+GLSL keyboard compilation, diagnostic navigation and rejected-program rollback passed. Saved authored shaders and committed scenes restored; malformed stored content recovered safely. Cancelled speculative preview did not become a committed edit.
 
-## Deferred renderer experiments and remaining limits
+Synthetic persisted lifecycle events retained the same canvas, context, revision, camera and scene, with zero draws while suspended. CPU fixtures also verify that an explicit pause survives page suspension and restoration. **Genuine back/forward-cache restoration remains unverified:** actual history navigation produced a trusted `pageshow` with `persisted: false`, and this Playwright launch included its default `--disable-back-forward-cache` flag.
 
-[The specialization record](renderer-specialization-deferred-v1.6.json) preserves two unmerged source branches, exact native/browser parity scopes, cold and warm costs and both traversal orders. Full specialization had scene-dependent regressions; the narrowed reactor/alpine version missed its proposed reactor threshold in one order while unchanged control timings moved 9–44%. A uniform-black browser depth fixture is explicitly marked invalid evidence; a later corrected depth encoding yielded four distinct matching ranges. Neither experiment is adopted. Earlier [pane-culling](renderer-pane-culling-rejected-v1.5.json) and [wet-ripple](renderer-wet-ripple-rejected-v1.6.json) decisions remain recorded.
+| Export | Verified result |
+| --- | --- |
+| GLB | 178,836 bytes; 90 nodes, 16 meshes and 89 mesh nodes; orbit and camera aspect preserved |
+| PNG | Original export 2,750,580 bytes at 1920 × 1080 |
+| Standalone HTML | 53,343 bytes; offline rendering and exported camera preserved |
 
-Live Firebase/App Check, a resident Nano version, 60 FPS on physical GPUs and runtime allocation profiling remain unverified. Source reuse of frame scratch buffers and removal of pinch iterators are not an allocation-profile result; resize and adaptive-quality transitions still allocate render targets. The latest inspected pre-publication GitHub Actions run for v1.5 ([45527001309](https://github.com/Jacob-Met/viewportnano-hybrid-ai/actions/runs/45527001309)) failed before a runner was allocated and executed no steps. Its cause is not established. Local verification, remote main publication, local tags and remote tags/CI are separate checks.
+The separately rendered studio PNG is full HD. The HTML-viewer screenshot is a browser capture of the exported viewer.
+
+## Visual inspection and provenance
+
+The lead and UI peer inspected all eleven original images: four scenes, desktop and phone specimen inspectors, the phone viewport, two natural-idle captures, the studio export and the standalone viewer. Full-image alpha checks found zero nonopaque pixels in every file. The capture method was `Page.captureScreenshot` with `fromSurface: false`; ordinary captures pause and drain rendering, while the two idle checks preserve natural inactivity.
+
+| Scene or output | Image |
+| --- | --- |
+| Shrine workspace | [1920 × 1080](desktop-1920x1080.png) |
+| Reactor | [1920 × 1080](reactor-1920x1080.png) |
+| Alpine overlook | [1920 × 1080](alpine-1920x1080.png) |
+| Material Lab | [1920 × 1080](lab-1920x1080.png) |
+| Phone workspace | [390 × 844](mobile-390x844.png) |
+| Studio export | [1920 × 1080](studio-1920x1080.png) |
+| Offline HTML viewer | [1920 × 1080](standalone-1920x1080.png) |
+
+Published PNGs use lossless IDAT recompression. Every complete decompressed scanline stream matches its original SHA256; pixels were not retouched. [The review record](visual-review-v1.7.json) includes original and published hashes, opacity results, source paths and phase receipts.
+
+The initial v1.7 full run completed four phases but failed an overly narrow QA assertion that expected only one optional module failure. The shipped loader also preloads its optional static dependency. QA was corrected to derive and validate the precise noncore dependency closure. A controlled-only pilot then passed, but was never called an overall verification. The final release used a new complete run. [Both earlier attempts are retained](verification-v1.7-initial-attempts.json).
+
+The initial executable core is **61,885 bytes gzip**. The complete distribution is **824,818 bytes**, including all Firebase chunks, worker and self-counted metadata. [The independent audit](build-size-audit-v1.7.json) recomputes every file, its gzip size, the static core graph and required cache inventory.
+
+Prior v1.6 evidence remains accessible at [its published commit](https://github.com/Jacob-Met/viewportnano-hybrid-ai/tree/0a4514697be1a14a87bd470e714bc3ab2648ed5b/media). Its rejected compositor capture, interrupted attempts and unmerged renderer experiments remain separately labeled in this directory. [The observed v1.6 remote status](remote-publication-v1.6.json) records an Actions job that failed before a runner was allocated; local verification is not a claim that GitHub CI passed. Real configured Firebase services, actual Nano inference, hardware frame rate and runtime allocation profiling remain unverified in this environment.

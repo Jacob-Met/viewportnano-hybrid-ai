@@ -1,0 +1,17 @@
+{
+  "source": "b94290eee25f8693a191396368ec5fe94a67398d",
+  "publishedSource": "89409f9917f4d4e65c67b670e969b126afcbed61",
+  "build": "1bb13e31169a",
+  "typecheckErrors": 0,
+  "bunTestsPassed": 37,
+  "expectAssertions": 70,
+  "buildSucceeded": true,
+  "exitCode": 0,
+  "observedSession": 5259,
+  "coreGzipBytes": 61885,
+  "totalBytes": 824818,
+  "note": "Strict TypeScript, the complete Bun suite and build passed in the command that preceded the corrected controlled-only pilot. The later complete browser command independently returned zero; its run has no reused phase receipts.",
+  "fullBrowserRunId": "5b1e7f7e-e427-42ed-9451-c4158f2b863a",
+  "fullBrowserObservedSession": 15409,
+  "fullBrowserExitCode": 0
+}
