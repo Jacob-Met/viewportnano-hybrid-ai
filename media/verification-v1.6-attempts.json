@@ -718,6 +718,612 @@
       "retainedArtifacts": "/workspace/tmp/vn-headless/v16-isolated-desktop-crash",
       "nativeEvidence": "GPU process exit code9 before scene switching, export or screenshot; browser then exited0 and cleaned its profile.",
       "cause": "Not established. This attempt shows that restarting between independent phases alone is insufficient; it does not identify a resource or application cause."
+    },
+    {
+      "kind": "focused-idle-baseline",
+      "localSource": "b091edbda71c59724979dd1d85167c01f5ab58ca",
+      "publishedSource": "3a83f0f5079433cab5cf2a664ccf2197488faaa3",
+      "exitCode": 0,
+      "report": {
+        "snapshots": [
+          {
+            "at": "2026-11-25T03:18:02.667Z",
+            "label": "before-navigation",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "ppid": 18,
+                "comm": "chromium",
+                "rssKiB": 86000
+              },
+              {
+                "pid": 103,
+                "type": "renderer",
+                "ppid": 49,
+                "comm": "chromium",
+                "rssKiB": 74984
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 58152
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 46,
+                "comm": "chromium",
+                "rssKiB": 58980
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:18:03.531Z",
+            "label": "before-initial",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "ppid": 18,
+                "comm": "chromium",
+                "rssKiB": 98300
+              },
+              {
+                "pid": 113,
+                "type": "renderer",
+                "ppid": 49,
+                "comm": "chromium",
+                "rssKiB": 131632
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 110468
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 46,
+                "comm": "chromium",
+                "rssKiB": 66820
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:18:22.668Z",
+            "label": "initial-sample",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "ppid": 18,
+                "comm": "chromium",
+                "rssKiB": 98312
+              },
+              {
+                "pid": 113,
+                "type": "renderer",
+                "ppid": 49,
+                "comm": "chromium",
+                "rssKiB": 132796
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 144020
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 46,
+                "comm": "chromium",
+                "rssKiB": 66956
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:18:24.417Z",
+            "label": "after-initial",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "ppid": 18,
+                "comm": "chromium",
+                "rssKiB": 98324
+              },
+              {
+                "pid": 113,
+                "type": "renderer",
+                "ppid": 49,
+                "comm": "chromium",
+                "rssKiB": 133200
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 144364
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 46,
+                "comm": "chromium",
+                "rssKiB": 66956
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:18:42.668Z",
+            "label": "steady-sample",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "ppid": 18,
+                "comm": "chromium",
+                "rssKiB": 98324
+              },
+              {
+                "pid": 113,
+                "type": "renderer",
+                "ppid": 49,
+                "comm": "chromium",
+                "rssKiB": 129416
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 163828
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 46,
+                "comm": "chromium",
+                "rssKiB": 67020
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:19:02.669Z",
+            "label": "steady-sample",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "ppid": 18,
+                "comm": "chromium",
+                "rssKiB": 97384
+              },
+              {
+                "pid": 113,
+                "type": "renderer",
+                "ppid": 49,
+                "comm": "chromium",
+                "rssKiB": 129636
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 171216
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 46,
+                "comm": "chromium",
+                "rssKiB": 66824
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:19:09.683Z",
+            "label": "after-steady",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "ppid": 18,
+                "comm": "chromium",
+                "rssKiB": 97388
+              },
+              {
+                "pid": 113,
+                "type": "renderer",
+                "ppid": 49,
+                "comm": "chromium",
+                "rssKiB": 128732
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 172060
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 46,
+                "comm": "chromium",
+                "rssKiB": 66820
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:19:09.685Z",
+            "label": "before-close",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "ppid": 18,
+                "comm": "chromium",
+                "rssKiB": 97388
+              },
+              {
+                "pid": 113,
+                "type": "renderer",
+                "ppid": 49,
+                "comm": "chromium",
+                "rssKiB": 128508
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 172084
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 46,
+                "comm": "chromium",
+                "rssKiB": 66820
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:19:23.278Z",
+            "label": "after-close",
+            "processes": [
+              {
+                "pid": 46,
+                "type": "browser",
+                "unavailable": true
+              },
+              {
+                "pid": 113,
+                "type": "renderer",
+                "unavailable": true
+              },
+              {
+                "pid": 66,
+                "type": "GPU",
+                "unavailable": true
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "unavailable": true
+              }
+            ]
+          }
+        ],
+        "errors": [],
+        "stage": "complete",
+        "build": "6c2ba27bd89e",
+        "initial": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "glError": 0,
+          "samples": 30,
+          "initialBuffer": [
+            924,
+            520
+          ],
+          "bufferResized": true,
+          "rafFPS": 1.6,
+          "rafP95Ms": 2666.56,
+          "metrics": {
+            "glError": 0,
+            "fps": 0.9718803908616346,
+            "frameMs": 1028.933199396518,
+            "p95FrameMs": 2649.9000000000005,
+            "cpuMs": 0.11499999836087227,
+            "drawCalls": 13,
+            "triangles": 136518,
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "width": 672,
+            "height": 378,
+            "quality": "Adaptive"
+          },
+          "canvasCoverage": 1,
+          "visibleViewportFraction": 0.9059716289426074,
+          "horizontalOverflow": false
+        },
+        "steady": {
+          "settling": {
+            "stableFrames": 30,
+            "observedFrames": 30,
+            "elapsedMs": 22325,
+            "width": 672,
+            "height": 378
+          },
+          "settled": true,
+          "measurement": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              672,
+              378
+            ],
+            "bufferResized": false,
+            "rafFPS": 1.54,
+            "rafP95Ms": 1333.28,
+            "metrics": {
+              "glError": 0,
+              "fps": 1.505025010029919,
+              "frameMs": 664.440785592075,
+              "p95FrameMs": 2049.9199999999983,
+              "cpuMs": 0.42500000074505806,
+              "drawCalls": 13,
+              "triangles": 136518,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 672,
+              "height": 378,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.9059716289426074,
+            "horizontalOverflow": false
+          }
+        },
+        "passed": true
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-idle-baseline",
+      "scope": "One default desktop cold and settled sample with other squad host workloads paused. No screenshot, export, scene switch or mobile phase; this is not the full gate.",
+      "nativeEvidence": "Browser exited0 and all four observed process IDs disappeared in the owning namespace. Two Skia mailbox messages occurred during graceful close.",
+      "interpretation": "GPU RSS snapshots rose from 58152KiB before navigation to 172060KiB after the steady sample. These short observations establish neither a leak nor the cause of another process exit."
+    },
+    {
+      "kind": "idle-capture-gpu-exit",
+      "localSource": "b091edbda71c59724979dd1d85167c01f5ab58ca",
+      "publishedSource": "3a83f0f5079433cab5cf2a664ccf2197488faaa3",
+      "exitCode": 130,
+      "stage": "First desktop viewport capture, with other squad host workloads paused",
+      "report": {
+        "scenes": [],
+        "devices": {
+          "desktop": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              924,
+              520
+            ],
+            "bufferResized": true,
+            "rafFPS": 0.85,
+            "rafP95Ms": 3999.84,
+            "metrics": {
+              "glError": 0,
+              "fps": 0.6368693247909594,
+              "frameMs": 1570.1808221462568,
+              "p95FrameMs": 3599.855000000003,
+              "cpuMs": 0.33500000089406967,
+              "drawCalls": 13,
+              "triangles": 136518,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 672,
+              "height": 378,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.9059716289426074,
+            "horizontalOverflow": false
+          }
+        },
+        "exports": {},
+        "captureAttempts": [
+          {
+            "picture": "desktop-1920x1080.png",
+            "browserPhaseId": 1,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T03:31:15.331Z",
+            "phase": "capture"
+          }
+        ],
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "6c2ba27bd89e",
+          "coreGzipBytes": 57747
+        },
+        "browserPhases": [
+          {
+            "id": 1,
+            "name": "desktop",
+            "startedAt": "2026-11-25T03:29:17.586Z",
+            "version": "158.0.8127.0"
+          }
+        ],
+        "chromium": "158.0.8127.0",
+        "steadyState": {
+          "desktop": {
+            "settling": {
+              "stableFrames": 30,
+              "observedFrames": 30,
+              "elapsedMs": 30505,
+              "width": 672,
+              "height": 378
+            },
+            "settled": true,
+            "measurement": {
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "glError": 0,
+              "samples": 30,
+              "initialBuffer": [
+                672,
+                378
+              ],
+              "bufferResized": false,
+              "rafFPS": 1.09,
+              "rafP95Ms": 2116.58,
+              "metrics": {
+                "glError": 0,
+                "fps": 1.1585313551031555,
+                "frameMs": 863.1617915174684,
+                "p95FrameMs": 3216.535,
+                "cpuMs": 7.949999999254942,
+                "drawCalls": 13,
+                "triangles": 136518,
+                "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "width": 672,
+                "height": 378,
+                "quality": "Adaptive"
+              },
+              "canvasCoverage": 1,
+              "visibleViewportFraction": 0.9059716289426074,
+              "horizontalOverflow": false
+            }
+          }
+        }
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-idle-capture-gpu-crash",
+      "nativeEvidence": "GPU process exit code9 at 2026-11-25T03:36:48Z. Capture remained pending460s against its120s deadline; the owning session was interrupted after preserving its checkpoint.",
+      "cleanup": "Four task-profile locks were unowned and the test server refused connections after interruption. No native graceful-exit marker was recorded; disappearance of processes in another PID namespace is not asserted.",
+      "diskBytes": {
+        "launch": 286351360,
+        "nearGpuExit": 276783104,
+        "afterInterruption": 720789504
+      },
+      "cause": "Not established. Pausing other squad work did not prevent this failure; unexplained available-space variation and stalled tool responses do not identify its cause."
+    },
+    {
+      "kind": "mesa-backend-availability-probe",
+      "report": {
+        "snapshots": [
+          {
+            "at": "2026-11-25T03:41:33.776Z",
+            "label": "before-navigation",
+            "processes": [
+              {
+                "pid": 48,
+                "type": "browser",
+                "ppid": 20,
+                "comm": "chromium",
+                "rssKiB": 85824
+              },
+              {
+                "pid": 86,
+                "type": "renderer",
+                "ppid": 51,
+                "comm": "chromium",
+                "rssKiB": 77136
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 58932
+              },
+              {
+                "pid": 97,
+                "type": "GPU",
+                "ppid": 50,
+                "comm": "chromium",
+                "rssKiB": 49636
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:41:34.267Z",
+            "label": "before-close",
+            "processes": [
+              {
+                "pid": 48,
+                "type": "browser",
+                "ppid": 20,
+                "comm": "chromium",
+                "rssKiB": 93516
+              },
+              {
+                "pid": 86,
+                "type": "renderer",
+                "unavailable": true
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "ppid": 48,
+                "comm": "chromium",
+                "rssKiB": 66156
+              },
+              {
+                "pid": 97,
+                "type": "GPU",
+                "ppid": 50,
+                "comm": "chromium",
+                "rssKiB": 58156
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T03:41:34.372Z",
+            "label": "after-close",
+            "processes": [
+              {
+                "pid": 48,
+                "type": "browser",
+                "unavailable": true
+              },
+              {
+                "pid": 86,
+                "type": "renderer",
+                "unavailable": true
+              },
+              {
+                "pid": 77,
+                "type": "network.mojom.NetworkService",
+                "unavailable": true
+              },
+              {
+                "pid": 97,
+                "type": "GPU",
+                "unavailable": true
+              }
+            ]
+          }
+        ],
+        "errors": [],
+        "stage": "check-renderer",
+        "build": "6c2ba27bd89e",
+        "renderer": null,
+        "passed": false,
+        "failure": "AssertionError [ERR_ASSERTION]: Required explicit llvmpipe WebGL2 renderer"
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-mesa-baseline",
+      "scope": "Same bundled Chromium, ordinary permissions, ANGLE gl-egl and existing surfaceless Mesa. Both SwiftShader opt-in flags removed. This diagnostic does not change the official gate.",
+      "nativeEvidence": "GLDisplayEGL initialization failed twice and WebGL2 renderer was null. Rejected before frame sampling or capture; browser exited0 and all observed process IDs disappeared.",
+      "interpretation": "No Mesa frame or speed measurement exists. Native fixture success does not establish Chromium backend support."
     }
   ]
 }
