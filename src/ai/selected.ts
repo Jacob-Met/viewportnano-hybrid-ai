@@ -22,15 +22,27 @@ const sceneSubject=/\b(?:scene|environment|reactor|torii|alpine|lab|mech|cathedr
 // modifiers and edit clauses, so "near the rings by 20%" retains its amount.
 const referencePhrase=/\b(?:than|compared (?:to|with)|next to|near|beside|alongside|behind|above|below|in front of)\s+[^,;.!?\n]*?(?=[,;.!?\n]|\s+(?:and|but|then|while|without|by|to|at)\b|$)/gi;
 
-// Resolve direct pronouns only when the controller captured a pick. A named
-// scene or asset in an active clause supplies its own subject.
+function bindPronouns(text:string) {
+  return text.replace(/\b(make|turn|polish|set|adjust|reset|restore)\s+it\b/gi,'$1 this')
+    .replace(/\bits\s+(?=(?:roughness|metalness|metallicity|material|exposure|brightness|warmth|wetness|fog|bloom)\b)/gi,'selected ');
+}
+
+// A named scene can supply the pronoun's subject ("for the reactor, reduce
+// its metalness"). Independent active instructions have separate subjects.
 function resolvePronouns(text:string,selection?:EditSelection) {
   if(!selection || !/\b(?:it|its)\b/i.test(text)) return text;
   const subject=text.replace(referencePhrase,phrase=>sceneSubject.test(phrase)?' ':phrase);
   const {clauses,skipped}=requestedHolds(subject);
-  if(clauses.some((clause,i)=>!skipped.has(i) && sceneSubject.test(clause))) return text;
-  return subject.replace(/\b(make|turn|polish|set|adjust|reset|restore)\s+it\b/gi,'$1 this')
-    .replace(/\bits\s+(?=(?:roughness|metalness|metallicity|material|exposure|brightness|warmth|wetness|fog|bloom)\b)/gi,'selected ');
+  const active=clauses.filter((_,i)=>!skipped.has(i));
+  if(active.some(clause=>sceneSubject.test(clause))) {
+    const lead=active[0];
+    const namesContext=/^(?:for|in|on)\s+/i.test(lead) && sceneSubject.test(lead);
+    if(!namesContext && active.some(clause=>!sceneSubject.test(clause) && refersToSelection(bindPronouns(clause)))) {
+      throw new Error('Edit the selected specimen and the named scene or asset in separate requests.');
+    }
+    return text;
+  }
+  return bindPronouns(subject);
 }
 
 export function readMaterialEntries(value:unknown,allowReset:true):MaterialEdit[];

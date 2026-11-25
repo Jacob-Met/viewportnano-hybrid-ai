@@ -111,7 +111,7 @@ export function createAIRouter(): AIRouter & {setMode(value:RoutingMode):void} {
       const controller = new AbortController();
       pending = controller;
       const signal = controller.signal;
-      const heavy = !target && needsRefinement(prompt,threshold);
+      const heavy = requested==='prefer_on_device' && !target && needsRefinement(prompt,threshold);
       if (requested === 'only_in_cloud' && !cloudAllowed()) throw new Error('Cloud unavailable. Check Firebase and App Check configuration or Airplane Mode.');
       const effective: RoutingMode = !online() || requested === 'only_on_device' ? 'only_on_device' : heavy && configured ? 'only_in_cloud' : requested;
       const resident = effective !== 'only_in_cloud' && !!languageModel() && await browserReady(signal);
