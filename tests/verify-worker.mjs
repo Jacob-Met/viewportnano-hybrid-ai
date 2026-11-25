@@ -955,7 +955,10 @@ try {
       report.emittedWorker = JSON.parse(text);
       assert.equal(report.emittedWorker.build,report.build.version);
       assert.deepEqual(report.emittedWorker.findings,[]);
-      report.offlineResident = await verifyOfflineResident(browser,project,report.build.version);
+      report.offlineResident = await verifyOfflineResident(browser,project,report.build.version, async (observation) => {
+        report.offlineResidentObservation = observation;
+        await saveReport();
+      });
     },
   };
   await checks[phase]();

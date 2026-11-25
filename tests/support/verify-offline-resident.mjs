@@ -1,11 +1,32 @@
 import assert from 'node:assert/strict';
 import { resolve, posix } from 'node:path';
 
+// Bun may preload static dependencies alongside a dynamic import even when the
+// adapter itself never loads. Only absent assets in that precise closure qualify.
+export async function optionalStaticModules(dist, meta, adapter) {
+  const assets = new Set(meta.assets.map(({ file }) => file));
+  const required = new Set(meta.coreAssets);
+  const scanner = new Bun.Transpiler({ loader: 'js' });
+  const modules = new Set([adapter]);
+  for (const file of modules) {
+    assert.ok(assets.has(file) && !required.has(file), 'Expected emitted non-core module ' + file);
+    const source = await Bun.file(resolve(dist, file)).text();
+    for (const item of scanner.scanImports(source)) {
+      if (item.kind !== 'import-statement') continue;
+      assert.ok(item.path.startsWith('.'), 'Expected bundled relative import ' + item.path);
+      const dependency = posix.normalize(posix.join(posix.dirname(file), item.path));
+      assert.ok(assets.has(dependency), 'Unknown emitted dependency ' + dependency);
+      if (!required.has(dependency)) modules.add(dependency);
+    }
+  }
+  return [...modules].sort();
+}
+
 // For tests/support integration: await verifyOfflineResident(browser, project, buildMeta.version).
 // The server is owned by this fixture and serves the actual built files. Closing
 // its socket before reload prevents a worker from reaching an online origin
 // even on Chromium versions where offline emulation is scoped to page targets.
-export async function verifyOfflineResident(browser, project, expectedBuild) {
+export async function verifyOfflineResident(browser, project, expectedBuild, saveObservation) {
   const dist = resolve(project, 'dist');
   const meta = await Bun.file(resolve(dist, 'build-meta.json')).json();
   assert.equal(typeof expectedBuild, 'string', 'expected pinned build version');
@@ -36,6 +57,7 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
     'expected unique core bundle that dynamically imports the emitted adapter'
   );
   const [importer] = importers;
+  const optionalModules = await optionalStaticModules(dist, meta, adapter);
   paths.add('build-meta.json');
   const server = Bun.serve({
     hostname: '127.0.0.1',
@@ -77,6 +99,10 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
     pageErrors = [],
     consoleErrors = [],
     failedRequests = [];
+  const allowedURLs = new Set(optionalModules.map((file) => new URL('/' + file, origin).href));
+  const optionalRequests = [];
+  let modulepreloads = [];
+  let commandSubmitted = false;
   let subframes = 0;
   const observedOrder = [];
   try {
@@ -175,13 +201,14 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
         consoleErrors.push({ text: message.text(), location: message.location() });
     });
     page.on('request', (req) => {
+      if (allowedURLs.has(req.url())) optionalRequests.push({url: req.url(), duringCommand: commandSubmitted});
       if (isAdapter(req)) {
         adapterRequests.push(req.url());
         observedOrder.push('module-request');
       }
     });
     page.on('requestfailed', (req) => {
-      failedRequests.push({ url: req.url(), error: req.failure()?.errorText ?? 'unknown failure' });
+      failedRequests.push({ url: req.url(), error: req.failure()?.errorText ?? 'unknown failure', duringCommand: commandSubmitted });
       if (isAdapter(req)) {
         adapterFailures.push(req.failure()?.errorText ?? 'unknown failure');
         observedOrder.push('module-failed');
@@ -240,6 +267,16 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
     assert.deepEqual(start.state, stateBeforeReload);
     assert.deepEqual(await cached(), installed);
     await page.getByRole('textbox', { name: 'Scene prompt' }).fill(command);
+    assert.deepEqual(optionalRequests, [], 'No optional module request before the command');
+    assert.deepEqual(failedRequests, [], 'No failed request before the command');
+    const cachedOptional = await page.evaluate(async ({cacheName, modules}) => {
+      const cache = await caches.open(cacheName);
+      const found = [];
+      for (const file of modules) if (await cache.match('/' + file)) found.push(file);
+      return found;
+    }, {cacheName, modules: optionalModules});
+    assert.deepEqual(cachedOptional, [], 'Offline fixture requires cold optional modules');
+    commandSubmitted = true;
     await page.getByRole('button', { name: 'Apply scene prompt' }).click();
     await page.waitForFunction(
       (r) => window.__VIEWPORTNANO__.currentRevision() > r,
@@ -290,17 +327,29 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
     assert.deepEqual(runtimeRequests, []);
     assert.deepEqual(external, []);
     assert.deepEqual(await cached(), installed);
+    modulepreloads = await page.locator('link[rel="modulepreload"]').evaluateAll(links => links.map(link => link.href));
     await page.close();
     assert.deepEqual(pageErrors, [], 'Uncaught exception in controlled offline fixture');
-    assert.deepEqual(failedRequests, [{ url: adapterURL, error: adapterFailures[0] }]);
-    const allowedError = 'Failed to load resource: ' + adapterFailures[0];
+    assert.equal(new Set(failedRequests.map(failure => failure.url)).size, failedRequests.length,
+      'Expected at most one failed request per cold optional module');
+    for (const failure of failedRequests) {
+      assert.ok(failure.duringCommand && allowedURLs.has(failure.url),
+        'Unexpected failed resource ' + JSON.stringify(failure));
+      if (failure.url !== adapterURL)
+        assert.ok(modulepreloads.includes(failure.url), 'Missing emitted modulepreload for ' + failure.url);
+      assert.match(failure.error, /^net::ERR_[A-Z0-9_]+$/);
+    }
     assert.deepEqual(
-      consoleErrors.filter((error) => error.location.url !== adapterURL || error.text !== allowedError),
+      consoleErrors.filter((entry) => !failedRequests.some((failure) =>
+        failure.url === entry.location.url && entry.text === 'Failed to load resource: ' + failure.error)),
       [],
       'Unexpected console error in controlled offline fixture'
     );
     return {
       fixture: true,
+      optionalModules,
+      optionalRequests,
+      modulepreloads,
       pageErrors,
       consoleErrors,
       failedRequests,
@@ -325,7 +374,11 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
     try {
       if (!stopped) await server.stop(true);
     } finally {
-      await context?.close();
+      try {
+        await context?.close();
+      } finally {
+        await saveObservation?.({ optionalModules, optionalRequests, modulepreloads, pageErrors, consoleErrors, failedRequests, adapterRequests, observedOrder });
+      }
     }
   }
 }
