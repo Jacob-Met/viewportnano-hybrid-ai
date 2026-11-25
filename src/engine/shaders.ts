@@ -121,7 +121,7 @@ void main(){
   rgb+=base*vec3(.24,.29,.32)*max(dot(N,normalize(vec3(.83,.30,-.48))),0.)*.56;
   if(world.z< -7.4 && abs(N.z)>.7){vec2 q=vec2(world.x*.17,(world.y-3.)*.30);rgb+=vec3(.021,.023,.025)*exp(-dot(q,q));}
  }else rgb=mix(rgb,env,clamp(water*(.24+.64*fres)+metal*(.08+.4*fres),0.,.94));
- rgb+=sunColor*pow(1.-nv,4.)*.095*(.3+nl)+base*matProps.y*(1.+.022*sin(${sceneClock}*5.));
+ rgb+=sunColor*pow(1.-nv,4.)*.095*(.3+nl)+base*matProps.y*(scene==3?1.:1.+.022*sin(${sceneClock}*5.));
  if(scene==0||scene==1){vec3 lampPos=scene==0?vec3(2.85,1.57,5.6):vec3(0,3.6,0);vec3 to=lampPos-world;rgb+=vec3(1.,.39,.09)*base*(1.4+.07*sin(${sceneClock}*6.))*max(dot(N,normalize(to)),0.)/(.7+dot(to,to)*.22);}
  float dist=length(eye-world),fog=1.-exp(-pow(dist*(.0027+climate.y*.018),1.38));
  if(scene==0&&world.z< -12.)fog+=.13*exp(-max(0.,world.y)*.13)*smoothstep(12.,32.,-world.z);
