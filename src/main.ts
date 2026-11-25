@@ -28,7 +28,7 @@ let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:string|null=null, par
 let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
 let pageSuspended=false, disposed=false;
-const traceEnabled=new URLSearchParams(location.search).get('diagnostics')==='1';
+const traceEnabled=new URLSearchParams(globalThis.location?.search).get('diagnostics')==='1';
 let lastAITrace:AIRunTrace|null=null;
 const router=createAIRouter(traceEnabled?{onTrace:trace=>{if(!disposed&&(!lastAITrace||trace.runId>=lastAITrace.runId))lastAITrace=trace;}}:undefined);
 // Restore the transport gate before the router's queued revision sync can run.
