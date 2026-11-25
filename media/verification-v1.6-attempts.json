@@ -1,0 +1,723 @@
+{
+  "release": "v1.6.0",
+  "scope": "Retained incomplete attempts and a focused capture diagnostic; none substitutes for the final complete gate.",
+  "attempts": [
+    {
+      "kind": "target-crash",
+      "localSource": "76a1a6d5de59cea9d46567a7c7192d8224f3e507",
+      "publishedSource": "9619564a0375064475c0fe9dbd6a1de14e36c945",
+      "exitCode": 1,
+      "stage": "Second roughness double-click after fine keyboard adjustment",
+      "report": {
+        "scenes": [
+          {
+            "scene": "torii",
+            "drawCalls": 13,
+            "triangles": 136518,
+            "quantizedColors": 210
+          },
+          {
+            "scene": "reactor",
+            "drawCalls": 9,
+            "triangles": 68552,
+            "quantizedColors": 124
+          },
+          {
+            "scene": "alpine",
+            "drawCalls": 11,
+            "triangles": 47894,
+            "quantizedColors": 130
+          },
+          {
+            "scene": "lab",
+            "drawCalls": 9,
+            "triangles": 29380,
+            "quantizedColors": 169
+          }
+        ],
+        "devices": {
+          "desktop": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              924,
+              520
+            ],
+            "bufferResized": true,
+            "rafFPS": 1.13,
+            "rafP95Ms": 4333.16,
+            "metrics": {
+              "glError": 0,
+              "fps": 0.7708848344183137,
+              "frameMs": 1297.2106277775845,
+              "p95FrameMs": 3649.8549999999996,
+              "cpuMs": 0.8449999988079071,
+              "drawCalls": 13,
+              "triangles": 136518,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 672,
+              "height": 378,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.9059716289426074,
+            "horizontalOverflow": false,
+            "quantizedColors": 210
+          }
+        },
+        "exports": {},
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "954f3e88ebb9",
+          "coreGzipBytes": 57662
+        },
+        "chromium": "158.0.8127.0",
+        "steadyState": {
+          "desktop": {
+            "settling": {
+              "stableFrames": 30,
+              "observedFrames": 30,
+              "elapsedMs": 44998,
+              "width": 672,
+              "height": 378
+            },
+            "settled": true,
+            "measurement": {
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "glError": 0,
+              "samples": 30,
+              "initialBuffer": [
+                672,
+                378
+              ],
+              "bufferResized": false,
+              "rafFPS": 0.99,
+              "rafP95Ms": 1899.93,
+              "metrics": {
+                "glError": 0,
+                "fps": 1.015028613331451,
+                "frameMs": 985.1939017934428,
+                "p95FrameMs": 4033.1699999999983,
+                "cpuMs": 0.1850000023841858,
+                "drawCalls": 13,
+                "triangles": 136518,
+                "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "width": 672,
+                "height": 378,
+                "quality": "Adaptive"
+              },
+              "canvasCoverage": 1,
+              "visibleViewportFraction": 0.9059716289426074,
+              "horizontalOverflow": false
+            }
+          }
+        },
+        "screenshots": {
+          "desktop-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 210
+          },
+          "reactor-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 124
+          },
+          "alpine-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 130
+          },
+          "lab-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 169
+          }
+        },
+        "viewportTools": {
+          "picked": "Selected · BRDF sample 3",
+          "wireframe": true,
+          "selectionClearedOnSceneChange": true
+        },
+        "verified": false,
+        "failure": "Error: dblclick: Target crashed \nCall log:\n\u001b[2m  - waiting for getByRole('slider', { name: 'Roughness' })\u001b[22m\n\u001b[2m    - locator resolved to <div class=\"rail\" tabindex=\"0\" role=\"slider\" aria-valuemin=\"0\" aria-valuemax=\"1\" aria-valuenow=\"0.481\" aria-label=\"Roughness\" title=\"Drag to adjust · Shift for fine control · double-click to reset\">…</div>\u001b[22m\n\u001b[2m  - attempting dblclick action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n"
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-rail-crash",
+      "cause": "Not established. Low free disk was observed after failure; no native crash dump was available."
+    },
+    {
+      "kind": "intentional-interruption",
+      "localSource": "76a1a6d5de59cea9d46567a7c7192d8224f3e507",
+      "build": "954f3e88ebb9",
+      "exitCode": 130,
+      "reason": "Lead stopped early sampling to integrate readiness-attribution and observation fixes.",
+      "retainedLog": "/workspace/tmp/vn-headless/v16-interrupted-preliminary/verification.log",
+      "cleanup": "Owning session ended, server port refused and profile database locks were unowned; native graceful-close markers were absent."
+    },
+    {
+      "kind": "capture-timeout",
+      "localSource": "b0dc01c82a53ca224e4a0d58b1cf3725f1043e88",
+      "publishedSource": "7f3c2f4e6850448947032956932087fc78f28925",
+      "exitCode": 1,
+      "stage": "Alpine CDP Page.captureScreenshot fromSurface:true",
+      "report": {
+        "scenes": [
+          {
+            "scene": "torii",
+            "drawCalls": 13,
+            "triangles": 136518,
+            "quantizedColors": 209
+          },
+          {
+            "scene": "reactor",
+            "drawCalls": 9,
+            "triangles": 68552,
+            "quantizedColors": 127
+          }
+        ],
+        "devices": {
+          "desktop": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              924,
+              520
+            ],
+            "bufferResized": true,
+            "rafFPS": 1.42,
+            "rafP95Ms": 3049.88,
+            "metrics": {
+              "glError": 0,
+              "fps": 1.015332831142917,
+              "frameMs": 984.8987143204484,
+              "p95FrameMs": 2599.895,
+              "cpuMs": 0.125,
+              "drawCalls": 13,
+              "triangles": 136518,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 684,
+              "height": 385,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.9059716289426074,
+            "horizontalOverflow": false,
+            "quantizedColors": 209
+          }
+        },
+        "exports": {},
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "6c2ba27bd89e",
+          "coreGzipBytes": 57747
+        },
+        "chromium": "158.0.8127.0",
+        "steadyState": {
+          "desktop": {
+            "settling": {
+              "stableFrames": 30,
+              "observedFrames": 30,
+              "elapsedMs": 36837,
+              "width": 672,
+              "height": 378
+            },
+            "settled": true,
+            "measurement": {
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "glError": 0,
+              "samples": 30,
+              "initialBuffer": [
+                672,
+                378
+              ],
+              "bufferResized": false,
+              "rafFPS": 1.09,
+              "rafP95Ms": 1566.61,
+              "metrics": {
+                "glError": 0,
+                "fps": 1.3434004584862067,
+                "frameMs": 744.3796774692462,
+                "p95FrameMs": 2599.895,
+                "cpuMs": 0.1550000011920929,
+                "drawCalls": 13,
+                "triangles": 136518,
+                "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "width": 672,
+                "height": 378,
+                "quality": "Adaptive"
+              },
+              "canvasCoverage": 1,
+              "visibleViewportFraction": 0.9059716289426074,
+              "horizontalOverflow": false
+            }
+          }
+        },
+        "screenshots": {
+          "desktop-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 209
+          },
+          "reactor-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 127
+          }
+        },
+        "verified": false,
+        "failure": "Error: Browser screenshot exceeded 120 seconds"
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-corrected-capture-timeout",
+      "cleanup": "Native log confirms graceful Chromium exit 0 and temporary-directory cleanup.",
+      "cause": "Not established. Separate shell dispatches also stalled; this does not attribute the capture delay to a specific host resource."
+    },
+    {
+      "kind": "focused-capture-probe",
+      "report": {
+        "build": "6c2ba27bd89e",
+        "format": "png",
+        "fromSurface": false,
+        "captureMs": 25493.27844600001,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 1942471,
+        "quantizedColors": 125,
+        "metrics": {
+          "glError": 0,
+          "fps": 1.0441834257086178,
+          "frameMs": 957.6861453449776,
+          "p95FrameMs": 3466.5300000000007,
+          "cpuMs": 0.4349999986588955,
+          "drawCalls": 11,
+          "triangles": 47894,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 684,
+          "height": 385,
+          "quality": "Adaptive"
+        },
+        "errors": []
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-view-capture",
+      "scope": "One actual viewport capture using fromSurface:false, with the same launch flags, pause and two-RAF drain. No application timing sample or causal speedup claim.",
+      "cleanup": "Native log confirms graceful Chromium exit 0 and cleanup."
+    },
+    {
+      "kind": "gpu-process-exit",
+      "localSource": "3f88b984e635dcfd969820911f5a371c713cb6bd",
+      "publishedSource": "aafdf0fe56d1464f104bb838291c964c3b15d147",
+      "exitCode": 1,
+      "stage": "Mobile steady-state sample after completed desktop checks and exports",
+      "report": {
+        "scenes": [
+          {
+            "scene": "torii",
+            "drawCalls": 13,
+            "triangles": 136518,
+            "quantizedColors": 211
+          },
+          {
+            "scene": "reactor",
+            "drawCalls": 9,
+            "triangles": 68552,
+            "quantizedColors": 130
+          },
+          {
+            "scene": "alpine",
+            "drawCalls": 11,
+            "triangles": 47894,
+            "quantizedColors": 130
+          },
+          {
+            "scene": "lab",
+            "drawCalls": 9,
+            "triangles": 29380,
+            "quantizedColors": 169
+          }
+        ],
+        "devices": {
+          "desktop": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              924,
+              520
+            ],
+            "bufferResized": true,
+            "rafFPS": 1.14,
+            "rafP95Ms": 3566.52,
+            "metrics": {
+              "glError": 0,
+              "fps": 0.818659442502679,
+              "frameMs": 1221.509150304252,
+              "p95FrameMs": 2599.8949999999995,
+              "cpuMs": 0.19500000029802322,
+              "drawCalls": 13,
+              "triangles": 136518,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 672,
+              "height": 378,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.9059716289426074,
+            "horizontalOverflow": false,
+            "quantizedColors": 211
+          },
+          "mobile": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              390,
+              844
+            ],
+            "bufferResized": true,
+            "rafFPS": 1.65,
+            "rafP95Ms": 2099.92,
+            "metrics": {
+              "glError": 0,
+              "fps": 1.1715930381355875,
+              "frameMs": 853.538701110198,
+              "p95FrameMs": 2099.914999999999,
+              "cpuMs": 0.1900000013411045,
+              "drawCalls": 13,
+              "triangles": 107964,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 293,
+              "height": 633,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.8532098276673958,
+            "horizontalOverflow": false
+          }
+        },
+        "exports": {
+          "glb": {
+            "bytes": 178836,
+            "nodes": 90,
+            "meshes": 16,
+            "meshNodes": 89,
+            "camera": {
+              "aspect": 1.7777777777777777,
+              "verticalFovRadians": 0.8815016955588442,
+              "orbitPreserved": true
+            }
+          },
+          "png": {
+            "bytes": 2750904,
+            "width": 1920,
+            "height": 1080
+          },
+          "html": {
+            "camera": {
+              "scene": "lab",
+              "azimuth": -0.21,
+              "elevation": 0.35,
+              "distance": 13.777684266021861,
+              "aspect": 1.7777777777777777
+            },
+            "bytes": 51688,
+            "offline": true,
+            "quantizedColors": 169
+          }
+        },
+        "captureAttempts": [
+          {
+            "picture": "desktop-1920x1080.png",
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T02:44:34.447Z",
+            "phase": "complete",
+            "captureMs": 26366.92032199999,
+            "endedAt": "2026-11-25T02:45:16.901Z",
+            "elapsedMs": 42454.48529000001
+          },
+          {
+            "picture": "reactor-1920x1080.png",
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T02:45:42.066Z",
+            "phase": "complete",
+            "captureMs": 15877.852138000017,
+            "endedAt": "2026-11-25T02:46:09.945Z",
+            "elapsedMs": 27879.171528000006
+          },
+          {
+            "picture": "alpine-1920x1080.png",
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T02:46:16.241Z",
+            "phase": "complete",
+            "captureMs": 7065.698647000012,
+            "endedAt": "2026-11-25T02:46:28.246Z",
+            "elapsedMs": 12005.096810999996
+          },
+          {
+            "picture": "lab-1920x1080.png",
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T02:46:33.000Z",
+            "phase": "complete",
+            "captureMs": 4427.958470000012,
+            "endedAt": "2026-11-25T02:46:39.991Z",
+            "elapsedMs": 6991.157496
+          },
+          {
+            "picture": "selected-material-1920x1080.png",
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T02:47:29.871Z",
+            "phase": "complete",
+            "captureMs": 9455.643322999997,
+            "endedAt": "2026-11-25T02:47:47.451Z",
+            "elapsedMs": 17579.694648000004
+          },
+          {
+            "picture": "standalone-html-viewport",
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T02:50:00.192Z",
+            "phase": "complete",
+            "captureMs": 14941.338820000004,
+            "endedAt": "2026-11-25T02:50:29.891Z",
+            "elapsedMs": 29699.037176999962
+          }
+        ],
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "6c2ba27bd89e",
+          "coreGzipBytes": 57747
+        },
+        "chromium": "158.0.8127.0",
+        "steadyState": {
+          "desktop": {
+            "settling": {
+              "stableFrames": 30,
+              "observedFrames": 30,
+              "elapsedMs": 36040,
+              "width": 672,
+              "height": 378
+            },
+            "settled": true,
+            "measurement": {
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "glError": 0,
+              "samples": 30,
+              "initialBuffer": [
+                672,
+                378
+              ],
+              "bufferResized": false,
+              "rafFPS": 0.84,
+              "rafP95Ms": 2066.58,
+              "metrics": {
+                "glError": 0,
+                "fps": 0.8251399590511134,
+                "frameMs": 1211.915613867459,
+                "p95FrameMs": 2633.230000000003,
+                "cpuMs": 0.1600000001490116,
+                "drawCalls": 13,
+                "triangles": 136518,
+                "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "width": 672,
+                "height": 378,
+                "quality": "Adaptive"
+              },
+              "canvasCoverage": 1,
+              "visibleViewportFraction": 0.9059716289426074,
+              "horizontalOverflow": false
+            }
+          }
+        },
+        "screenshots": {
+          "desktop-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 211
+          },
+          "reactor-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 130
+          },
+          "alpine-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 130
+          },
+          "lab-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 169
+          },
+          "selected-material-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 179
+          }
+        },
+        "viewportTools": {
+          "picked": "Selected · BRDF sample 3",
+          "wireframe": true,
+          "selectionClearedOnSceneChange": true
+        },
+        "parameterRail": {
+          "pressKeptValue": true,
+          "pausedDragSingleRevision": true,
+          "separateDragsUndoIndependently": true,
+          "normalDelta": 0.20000000000000007,
+          "fineDelta": 0.020000000000000018,
+          "keyboardFineStep": 0.001
+        },
+        "specimen": {
+          "target": "lab.v1/specimen/3",
+          "defaults": {
+            "roughness": 0.23,
+            "metalness": 0.95
+          },
+          "authored": {
+            "roughness": 0,
+            "metalness": 0.62
+          },
+          "fourOtherSpecimensUnchanged": true,
+          "globalParametersUnchanged": true,
+          "resetUndoRedo": true,
+          "beforeReadOnly": true,
+          "deicticPromptEditedSpecimen": true
+        },
+        "offline": {
+          "backend": "local",
+          "label": "Local Hybrid Demo",
+          "latencyMs": 466.429999999702,
+          "inputTokens": null,
+          "outputTokens": null,
+          "costUSD": 0,
+          "offline": true,
+          "speculative": false
+        },
+        "shaderEditor": {
+          "ctrlEnterCompiled": true,
+          "metaEnterCompiled": true,
+          "diagnosticLine": 2,
+          "f8Navigated": true
+        },
+        "pageLifecycle": {
+          "simulation": "Synthetic persisted pagehide/pageshow",
+          "sameCanvas": true,
+          "sameContext": true,
+          "sameRevision": true,
+          "drawsWhileHidden": 0,
+          "drawsAfterResume": 10,
+          "scenePreserved": true,
+          "cameraPreserved": true
+        },
+        "cancelledPreview": true,
+        "routingPersistence": {
+          "airplaneRestored": true,
+          "cloudRouteRestored": true,
+          "malformedPreferenceRejected": true
+        },
+        "persistence": {
+          "committedSceneRestored": true,
+          "manualLoopShaderRestored": true,
+          "invalidSavedShaderRecovered": true,
+          "malformedSceneRejected": true
+        },
+        "verified": false,
+        "failure": "Error: evaluate: Target crashed "
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-mobile-gpu-crash",
+      "nativeEvidence": "GPU process exited with code9 and restarted; browser subsequently closed gracefully with exit0 and removed its profile.",
+      "cause": "Not established. Available disk was approximately765MB near termination. Cgroup and PSI counters were unavailable, so no OOM or resource-specific cause is claimed."
+    },
+    {
+      "kind": "fresh-process-gpu-exit",
+      "localSource": "8d2a22dc5174861d9147957c542673d744b1ee98",
+      "publishedSource": "1bb92859572230016ff58fe4b9af945f607bb1dd",
+      "exitCode": 1,
+      "stage": "First desktop RAF sample in the first newly launched process",
+      "report": {
+        "scenes": [],
+        "devices": {},
+        "exports": {},
+        "captureAttempts": [],
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "6c2ba27bd89e",
+          "coreGzipBytes": 57747
+        },
+        "browserPhases": [
+          {
+            "id": 1,
+            "name": "desktop",
+            "startedAt": "2026-11-25T03:04:07.512Z",
+            "version": "158.0.8127.0",
+            "closedAt": "2026-11-25T03:06:50.549Z"
+          }
+        ],
+        "chromium": "158.0.8127.0",
+        "verified": false,
+        "failure": "Error: evaluate: Target crashed ",
+        "failedBrowserPhase": {
+          "id": 1,
+          "name": "desktop"
+        }
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-isolated-desktop-crash",
+      "nativeEvidence": "GPU process exit code9 before scene switching, export or screenshot; browser then exited0 and cleaned its profile.",
+      "cause": "Not established. This attempt shows that restarting between independent phases alone is insufficient; it does not identify a resource or application cause."
+    }
+  ]
+}

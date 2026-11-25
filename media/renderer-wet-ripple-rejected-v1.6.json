@@ -1,0 +1,237 @@
+{
+  "refs": [
+    "da1e0f8884425640bf97438cf45f7b75bbee52e5",
+    "c9a62953ef762f8977505b02e12e829f98a382fb"
+  ],
+  "native": {
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "size": [
+      900,
+      500
+    ],
+    "wetTimesMs": [
+      1000,
+      1500,
+      2000,
+      2500,
+      3000,
+      3500
+    ],
+    "eligiblePixels": 94632,
+    "changedHDRPixels": [
+      86695,
+      88446,
+      89034,
+      88698,
+      87461,
+      84183
+    ],
+    "changedHDRPixelsOutsideMask": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dryWholeFrameSHA256Matches": 6,
+    "otherSceneWholeFrameSHA256Matches": 6,
+    "targetContentsMatched": true,
+    "shadowSHA256": [
+      [
+        "wet-0",
+        "91d2a6fa2829a0efa494cc68d935de1e6fb01ef49672c9d21cf6d06386d3c684"
+      ],
+      [
+        "reactor-0",
+        "e27c4a95e80cd8e10d8411c2a897af5ec5edd25ee2301baa281784bcdfb41c63"
+      ],
+      [
+        "alpine-0",
+        "9364631b88ac259d93d913d236ac108ed4d64caec63f44516f1d80d292660a0f"
+      ],
+      [
+        "lab-0",
+        "72cc5067ff2758038d4e8dc3fc7ff8388818287d10071f625d0f19d48c44dfb7"
+      ]
+    ],
+    "hdrMirrorSHA256": [
+      [
+        "wet-0",
+        "421c2b2ba1055cf3fe24bb9f1b6c7e1894131aaf48f5b2ae3dbb6b5aef25ccc4"
+      ]
+    ],
+    "steadyDraws": [
+      [
+        31,
+        31
+      ],
+      [
+        13,
+        13
+      ],
+      [
+        13,
+        13
+      ],
+      [
+        13,
+        13
+      ],
+      [
+        13,
+        13
+      ],
+      [
+        13,
+        13
+      ]
+    ],
+    "baselineCorrectedMotion": {
+      "firstVsLastPixels": 44194,
+      "aboveThreeLevels": 620,
+      "totalMaskedMagnitude": 52790
+    },
+    "displayDeltaAcrossSixFrames": [
+      {
+        "n": 0,
+        "max": 0,
+        "levels4": 0
+      },
+      {
+        "n": 7608,
+        "max": 38,
+        "levels4": 183
+      },
+      {
+        "n": 349042,
+        "max": 97,
+        "levels4": 23610
+      }
+    ],
+    "displayBandsTopToBottom": [
+      [
+        0,
+        311
+      ],
+      [
+        312,
+        364
+      ],
+      [
+        365,
+        499
+      ]
+    ],
+    "glError": 0
+  },
+  "chromium": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "size": [
+      481,
+      273
+    ],
+    "method": "One live context per block, exact source each time. A/B/B/A, four warm-up plus eight measured frames per block. Timer includes rendering, gl.finish, and 1x1 synchronous readPixels. This is software timing, not app RAF or hardware FPS.",
+    "blocks": [
+      {
+        "order": 0,
+        "source": "base",
+        "rawMs": [
+          940,
+          886.4,
+          865,
+          692,
+          522.7,
+          528.4,
+          709,
+          546.5
+        ],
+        "medianMs": 700.5,
+        "steadyDraws": 13,
+        "submittedTriangles": 136518
+      },
+      {
+        "order": 1,
+        "source": "candidate",
+        "rawMs": [
+          955.7,
+          1237.7,
+          708.8,
+          961.2,
+          901,
+          1181.7,
+          795.4,
+          1167
+        ],
+        "medianMs": 958.45,
+        "steadyDraws": 13,
+        "submittedTriangles": 136518
+      },
+      {
+        "order": 2,
+        "source": "candidate",
+        "rawMs": [
+          1133.1,
+          807.8,
+          1028.7,
+          593.2,
+          832.3,
+          937.4,
+          966.6,
+          852.4
+        ],
+        "medianMs": 894.9,
+        "steadyDraws": 13,
+        "submittedTriangles": 136518
+      },
+      {
+        "order": 3,
+        "source": "base",
+        "rawMs": [
+          345.2,
+          300,
+          505.6,
+          392.5,
+          293,
+          353.7,
+          487.7,
+          580.7
+        ],
+        "medianMs": 373.1,
+        "steadyDraws": 13,
+        "submittedTriangles": 136518
+      }
+    ],
+    "relativeCostChangePercent": {
+      "AB": 36.82,
+      "BA": 139.86
+    },
+    "interruptedAttempt": {
+      "stage": 3,
+      "source": "base",
+      "exit": 137,
+      "wallLimitSeconds": 65,
+      "persistedSamples": 0,
+      "retriedOnce": true
+    },
+    "uncertainty": "Baseline median varied 700.5 to 373.1 ms across blocks. The evidence does not establish a device-wide percentage slowdown; it also does not clear a material-cost regression gate."
+  },
+  "art": {
+    "hero": "hero.png",
+    "candidateCrops": "wet-six.jpg",
+    "pairedMotion": "wet-paired.webp",
+    "sourceCrop": [
+      251,
+      379,
+      372,
+      116
+    ],
+    "displayScale": 2,
+    "retainedDirectory": "/workspace/tmp/p1-engine-qa/ripple-proof",
+    "scope": "Native fixed-time crops and a six-frame comparison loop, not real-time browser FPS evidence."
+  },
+  "decision": "Do not promote c9a6295. The visual effect is localized and the static reflection cache is retained, but both synchronized cost orders are slower on this host.",
+  "publishedBaseline": "a2898116a72053783bd811662aa103a973608162",
+  "publishedCandidate": "4aef1e126a071885f4363044d6f06d687e8051fd",
+  "publishedBranch": "https://github.com/Jacob-Met/viewportnano-hybrid-ai/tree/experiment/wet-ripple-c9a6295"
+}
