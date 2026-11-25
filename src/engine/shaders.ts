@@ -92,8 +92,17 @@ void main(){
  if(scene==1 && kind<.5 && matProps.y<.1){
  float brush=noise(vec2(world.y*48.,(world.x+world.z)*1.8));base*=.91+.15*brush;
  }
- if(scene==0 && kind>1.5 && kind<2.5){float ripple=sin(world.z*12.+grain*1.5+sin(world.x*6.))*.011;
- N=normalize(N+vec3((fine-.5)*.035,0.,ripple));}
+ float rippleOffset=0.;
+ if(scene==0 && kind>1.5 && kind<2.5){
+  float phase=world.z*12.+grain*1.5+sin(world.x*6.);
+  float mask=wet*smoothstep(.13,.84,grain)*smoothstep(.6,.96,N.y);
+  float motion=mirrorPass==0?smoothstep(.025,.50,mask)*(1.-smoothstep(.65,2.35,fwidth(phase))):0.;
+  // A bounded phase shift fades continuously into dry stone and unresolved distant ripples.
+  float cycle=1.-abs(fract(${sceneClock}*.24)*2.-1.);
+  float wave=sin(phase+motion*1.85*smoothstep(0.,1.,cycle));
+  N=normalize(N+vec3((fine-.5)*.035,0.,wave*.011));
+  rippleOffset=wave*motion;
+ }
  if(scene==3 && kind>1.5 && kind<2.5){vec2 line=abs(fract(world.xz*1.0+.5)-.5)/max(fwidth(world.xz),vec2(.004));base*=1.-.23*(1.-smoothstep(.45,1.1,min(line.x,line.y)));}
  
  if(kind>.5&&kind<1.5){base*=.77+.37*grain+.16*fine;N=normalize(N+vec3(fine-.5,.0,grain-.5)*.13);}
@@ -111,7 +120,8 @@ void main(){
  vec3 R=reflect(-V,N);R.xz+=(vec2(grain,fine)-.5)*.045*water;vec3 env=scene==3?textureLod(skyAtlas,skyUV(R),clamp(r*7.5-.40,0.,7.)).rgb*4.:skySample(R);
  if(scene==0 && water>.005 && mirrorPass==0){
  vec4 reflected=reflectVP*vec4(world.x,0.,world.z,1.);vec2 coord=reflected.xy/reflected.w*.5+.5;
- coord+=vec2(fine-.5,grain-.5)*vec2(.0018,.0035);vec2 edge=min(coord,1.-coord);
+ coord+=vec2(fine-.5,grain-.5)*vec2(.0018,.0035);
+ coord+=vec2(.0004,.0015)*rippleOffset*water;vec2 edge=min(coord,1.-coord);
  vec3 mirrored=texture(reflection,clamp(coord,.002,.998)).rgb*4.;env=mix(env,mirrored,smoothstep(0.,.025,min(edge.x,edge.y)));
  }
  float fres=pow(1.-nv,3.);
