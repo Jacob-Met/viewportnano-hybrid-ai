@@ -1,3 +1,4 @@
+import type { RunTrace } from './trace';
 import type {MaterialEdit,ScenePatch} from '../contracts';
 import {materialDefaults,materialValue} from '../materials';
 import type { AITelemetry, SceneState } from '../contracts';
@@ -24,11 +25,15 @@ export function abortable<T>(work:Promise<T>,signal:AbortSignal):Promise<T> {
 }
 let probe:{api:ModelAPI; result:Promise<boolean>}|undefined;
 let unavailable:{api:ModelAPI; until:number}|undefined;
-export async function browserReady(signal?:AbortSignal) {
+export async function browserReady(signal?:AbortSignal,trace?:RunTrace) {
   signal?.throwIfAborted();
   const api=languageModel();
-  if(!api) return false;
-  if(unavailable?.api===api && performance.now()<unavailable.until) return false;
+  if(!api) {if(trace) trace.readiness='absent';return false;}
+  if(unavailable?.api===api && performance.now()<unavailable.until) {
+    if(trace) trace.readiness='cached-unavailable';
+    return false;
+  }
+  if(trace) trace.readiness=probe?.api===api ? 'joined' : 'started';
   if(probe?.api!==api) {
     const result=(async()=>{
       try {
@@ -85,16 +90,29 @@ export async function browserInfer(input: string, signal: AbortSignal): Promise<
     return {text, backend:'browser', inputTokens:null, outputTokens:null};
   } finally { session.destroy(); }
 }
-export async function generatePatch(input: string, signal: AbortSignal, infer: (text: string) => Promise<ModelOutput>,check:(patch:ScenePatch)=>ScenePatch=patch=>patch) {
+export async function generatePatch(input: string, signal: AbortSignal, infer: (text: string) => Promise<ModelOutput>,check:(patch:ScenePatch)=>ScenePatch=patch=>patch,trace?:RunTrace) {
+  trace?.begin('adapter-request');
   const first = await infer(input);
+  trace?.end();
   signal.throwIfAborted();
-  try { return {patch:check(parsePatch(first.text)), output:first}; }
+  trace?.begin('response-validation');
+  try {
+    const patch=check(parsePatch(first.text));
+    trace?.end();
+    return {patch,output:first};
+  }
   catch {
+    trace?.end('failed');
+    trace?.begin('repair-request');
     const repair = await infer(input + '\nYour previous output did not match the schema. Repair it as JSON:\n' + first.text.slice(0,10000));
+    trace?.end();
     signal.throwIfAborted();
     const sameBackend = first.backend === repair.backend;
     const sum = (a: number|null,b: number|null) => sameBackend && a !== null && b !== null ? a+b : null;
     const output: ModelOutput = {...repair,inputTokens:sum(first.inputTokens,repair.inputTokens),outputTokens:sum(first.outputTokens,repair.outputTokens)};
-    return {patch:check(parsePatch(repair.text)), output, cloudUsed:first.backend === 'firebase-cloud' || repair.backend === 'firebase-cloud'};
+    trace?.begin('repair-validation');
+    const patch=check(parsePatch(repair.text));
+    trace?.end();
+    return {patch, output, cloudUsed:first.backend === 'firebase-cloud' || repair.backend === 'firebase-cloud'};
   }
 }
