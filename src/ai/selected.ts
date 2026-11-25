@@ -71,15 +71,22 @@ export function readMaterialEntries(value:unknown,allowReset:boolean):MaterialEd
 
 // Inspect the original instruction before resolving asset references. A held
 // comparison describes a constraint and does not request a comparative edit.
-function requestsMaterialComparison(text:string) {
+const comparisonGuidance='Choose a roughness or metalness value, or specify a change such as “increase its roughness by 20%”.';
+
+function requestsMaterialComparison(text:string,implicitOnly:boolean) {
   const comparison=/\b(?:than|compared to)\b/i;
   if(!comparison.test(text)) return false;
   const {clauses,skipped}=requestedHolds(text);
+  if(implicitOnly) {
+    const lead=clauses.find((_,i)=>!skipped.has(i))??'';
+    if(/^(?:for|in|on)\s+/i.test(lead) && sceneSubject.test(lead)) return false;
+  }
+  const appliesToFactor=(value:string)=>(!implicitOnly || !sceneSubject.test(value)) &&
+    namedControls(value.toLowerCase()).some(key=>key==='roughness' || key==='metalness');
   return clauses.some((clause,i)=>{
     const marker=comparison.exec(clause);
     if(!marker || skipped.has(i)) return false;
     const subject=clause.slice(0,marker.index).trim();
-    const appliesToFactor=(value:string)=>namedControls(value.toLowerCase()).some(key=>key==='roughness' || key==='metalness');
     if(subject) return appliesToFactor(subject);
     // A comma can separate a comparison from its edit in either order.
     return [i-1,i+1].some(j=>clauses[j] && !skipped.has(j) && appliesToFactor(clauses[j]));
@@ -90,17 +97,20 @@ export function selectedEdit(prompt:string,state:SceneState,selection?:EditSelec
   const instructions=prompt.replace(/\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)/g,' submitted source ');
   // Keep “compared with” in one clause when the parser splits other uses of “with”.
   const text=selection ? instructions.replace(/\bcompared with\b/gi,'compared to') : instructions;
-  const comparative=selection && requestsMaterialComparison(text);
   const directives=resolvePronouns(text,selection);
-  if(!refersToSelection(directives)) return;
-  const original=requestedHolds(directives);
-  if(!original.clauses.some((clause,i)=>!original.skipped.has(i) && refersToSelection(clause))) return;
+  const original=refersToSelection(directives) ? requestedHolds(directives) : undefined;
+  const explicit=original?.clauses.some((clause,i)=>!original.skipped.has(i) && refersToSelection(clause));
+  const comparative=selection && requestsMaterialComparison(text,!explicit);
+  if(!explicit) {
+    if(comparative) throw new Error(comparisonGuidance);
+    return;
+  }
   const holds=requestedHolds(directives.replace(/\b(?:the\s+)?(?:selected|picked|highlighted)\s+(?=(?:roughness|metalness)\b)/gi,''));
   const active=holds.clauses.filter((_,i)=>!holds.skipped.has(i));
   if(state.scene!=='lab' || selection?.side!=='after' || !isMaterialId(selection.id)) {
     throw new Error('Select a current BRDF specimen in the Material Lab to edit its material.');
   }
-  if(comparative) throw new Error('Choose a roughness or metalness value, or specify a change such as “increase its roughness by 20%”.');
+  if(comparative) throw new Error(comparisonGuidance);
   const id=selection.id;
   const edit:MaterialEdit={id};
   const base={...state.params,roughness:materialValue(state,id,'roughness'),metalness:materialValue(state,id,'metalness')};
