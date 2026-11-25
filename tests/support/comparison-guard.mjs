@@ -20,17 +20,21 @@ const router = createAIRouter({
     traces.push(t);
   },
 });
-for (const command of [
+const unsupportedComparisons = [
+  'rougher than the gold specimen',
+  'more metallic compared with specimen 4',
+  'rougher than the gold specimen and keep selected metalness unchanged',
   'make it rougher than the metallic spheres',
   'make it rougher compared with the other spheres',
   'lower its metalness compared to the other samples',
   'make the selected specimen smoother than before',
   'set its roughness lower than 0.6',
   'make it rougher, compared with the other spheres',
-]) {
+];
+for (const command of unsupportedComparisons) {
   for (const mode of ['prefer_on_device', 'only_on_device', 'only_in_cloud']) {
     await assert.rejects(
-      router.run(command, state, mode, undefined, pick),
+      router.run(command, state, mode, () => assert.fail('unexpected preview'), pick),
       /Choose a roughness or metalness value/
     );
     const trace = traces.at(-1);
@@ -65,8 +69,17 @@ const global = await router.run(
 );
 assert.ok(global.patch.params);
 assert.equal(global.patch.materials, undefined);
+const held = await router.run(
+  'set exposure to 1.3 and keep roughness unchanged compared with specimen 4',
+  state,
+  'only_on_device',
+  undefined,
+  pick
+);
+assert.deepEqual(held.patch.params, { exposure: 1.3 });
+assert.equal(held.patch.materials, undefined);
 assert.deepEqual(state, original);
 router.dispose();
 console.log(
-  '18 scoped comparisons rejected across all routes before readiness; 4 ordinary/spatial/held edits passed, named reactor stayed global, and state was preserved.'
+  unsupportedComparisons.length + ' unresolved comparison commands rejected in all three routes before readiness; ordinary/spatial/held edits passed, named reactor stayed global, and state was preserved.'
 );

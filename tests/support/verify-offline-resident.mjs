@@ -73,7 +73,10 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
   const external = [],
     adapterRequests = [],
     adapterFailures = [],
-    runtimeRequests = [];
+    runtimeRequests = [],
+    pageErrors = [],
+    consoleErrors = [],
+    failedRequests = [];
   let subframes = 0;
   const observedOrder = [];
   try {
@@ -164,7 +167,13 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
       );
       observedOrder.push(event);
     });
-    const isAdapter = (req) => req.url() === new URL('/' + adapter, origin).href;
+    const adapterURL = new URL('/' + adapter, origin).href;
+    const isAdapter = (req) => req.url() === adapterURL;
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error')
+        consoleErrors.push({ text: message.text(), location: message.location() });
+    });
     page.on('request', (req) => {
       if (isAdapter(req)) {
         adapterRequests.push(req.url());
@@ -172,6 +181,7 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
       }
     });
     page.on('requestfailed', (req) => {
+      failedRequests.push({ url: req.url(), error: req.failure()?.errorText ?? 'unknown failure' });
       if (isAdapter(req)) {
         adapterFailures.push(req.failure()?.errorText ?? 'unknown failure');
         observedOrder.push('module-failed');
@@ -280,8 +290,20 @@ export async function verifyOfflineResident(browser, project, expectedBuild) {
     assert.deepEqual(runtimeRequests, []);
     assert.deepEqual(external, []);
     assert.deepEqual(await cached(), installed);
+    await page.close();
+    assert.deepEqual(pageErrors, [], 'Uncaught exception in controlled offline fixture');
+    assert.deepEqual(failedRequests, [{ url: adapterURL, error: adapterFailures[0] }]);
+    const allowedError = 'Failed to load resource: ' + adapterFailures[0];
+    assert.deepEqual(
+      consoleErrors.filter((error) => error.location.url !== adapterURL || error.text !== allowedError),
+      [],
+      'Unexpected console error in controlled offline fixture'
+    );
     return {
       fixture: true,
+      pageErrors,
+      consoleErrors,
+      failedRequests,
       build: meta.version,
       importer,
       adapter,
