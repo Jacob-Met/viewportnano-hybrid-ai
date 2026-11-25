@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { verifyOfflineResident } from './support/verify-offline-resident.mjs';
+import { verifyIdleUncover, verifyOfflineReload, verifyHistoryRestore, verifyDemandActivity } from './support/verify-idle-offline.mjs';
 import { validateViewportOpacity } from './support/viewport-opacity.mjs';
 import { verifyFirebaseFrame } from './support/verify-firebase-frame.mjs';
 import { verifyOrdinaryTiming, verifyDiagnosticTiming } from './support/verify-local-timing.mjs';
@@ -108,17 +110,32 @@ async function sample(page) {
     const initialBuffer = [stageCanvas.width, stageCanvas.height];
     let bufferResized = false;
     let previous = await step();
-    for (let i = 0; i < 30; i++) {
-      const t = await step();
-      intervals.push(t - previous);
-      bufferResized ||=
-        stageCanvas.width !== initialBuffer[0] || stageCanvas.height !== initialBuffer[1];
-      previous = t;
+    const gl = stageCanvas.getContext('webgl2');
+    const events = new AbortController();
+    let contextChanged = false;
+    const changed = () => { contextChanged = true; };
+    stageCanvas.addEventListener('webglcontextlost', changed, { signal: events.signal });
+    stageCanvas.addEventListener('webglcontextrestored', changed, { signal: events.signal });
+    let viewportSubmissions;
+    try {
+      if (gl.isContextLost()) throw Error('Lost WebGL context before frame sample');
+      const beforeSubmissions = window.__VIEWPORTNANO__.getMetrics().submittedFrames;
+      for (let i = 0; i < 30; i++) {
+        const t = await step();
+        intervals.push(t - previous);
+        bufferResized ||=
+          stageCanvas.width !== initialBuffer[0] || stageCanvas.height !== initialBuffer[1];
+        previous = t;
+      }
+      viewportSubmissions = window.__VIEWPORTNANO__.getMetrics().submittedFrames - beforeSubmissions;
+      if (contextChanged || gl.isContextLost() || viewportSubmissions < 0)
+        throw Error('Discarded frame sample across a WebGL context discontinuity');
+    } finally {
+      events.abort();
     }
     const seconds = intervals.reduce((a, b) => a + b, 0) / 1000;
     intervals.sort((a, b) => a - b);
-    const canvas = document.querySelector('canvas'),
-      gl = canvas.getContext('webgl2');
+    const canvas = stageCanvas;
     const extension = gl.getExtension('WEBGL_debug_renderer_info');
     const renderer = extension
       ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL)
@@ -135,6 +152,8 @@ async function sample(page) {
       renderer,
       glError: gl.getError(),
       samples: intervals.length,
+      viewportSubmissions,
+      viewportSubmissionsPerSecond: viewportSubmissions / seconds,
       initialBuffer,
       bufferResized,
       rafFPS: +(intervals.length / seconds).toFixed(2),
@@ -338,6 +357,7 @@ function validateMeasurement(m) {
   assert.ok(m.visibleViewportFraction >= 0.85, 'Opaque controls cover more than 15% of the stage');
   assert.equal(m.horizontalOverflow, false);
   assert.ok(m.rafFPS > 0);
+  assert.ok(Number.isInteger(m.viewportSubmissions) && m.viewportSubmissions > 0,'Animated shrine did not submit drawing frames');
   assert.ok(m.metrics.drawCalls > 0);
   assert.ok(m.metrics.triangles > 0);
 }
@@ -404,10 +424,13 @@ async function desktopChecks() {
       quantizedColors: colors,
     });
   }
+  report.idleUncover = await verifyIdleUncover(page,boundary);
   // The central silver sphere is sample 3 in the lab's default camera.
   const stage = page.locator('canvas.stage');
   const box = await stage.boundingBox();
   await stage.click({ position: { x: box.width * 0.495, y: box.height * 0.382 } });
+  await page.waitForFunction(n=>window.__VIEWPORTNANO__.getMetrics().submittedFrames>n,report.idleUncover.final);
+  report.idleUncover.submissionsAfterSelection=await page.evaluate(()=>window.__VIEWPORTNANO__.getMetrics().submittedFrames);
   const selected = await page.locator('.selection').textContent();
   assert.match(
     selected,
@@ -527,7 +550,9 @@ async function desktopChecks() {
   assert.ok(after.params.wetness > before.params.wetness);
   const telemetry = await page.evaluate(() => window.__VIEWPORTNANO__.getAI());
   assert.equal(telemetry?.offline, true);
-  assert.ok(['browser', 'local', 'firebase-device'].includes(telemetry.backend));
+  assert.equal(telemetry.backend,'local');
+  assert.equal(telemetry.speculative,false);
+  assert.equal(telemetry.costUSD,0);
   report.offline = telemetry;
   await page.getByRole('button', { name: 'Undo edit' }).click();
   assert.deepEqual(await getState(page), before);
@@ -863,6 +888,9 @@ async function desktopChecks() {
     invalidSavedShaderRecovered: true,
     malformedSceneRejected: true,
   };
+  report.offlineReload = await verifyOfflineReload(page,desktop,report.build.version);
+  report.historyNavigation = await verifyHistoryRestore(page);
+  report.demandActivity = await verifyDemandActivity(page);
   await desktop.close();
 }
 async function mobileChecks() {
@@ -917,7 +945,18 @@ try {
     mobile: mobileChecks,
     'ordinary-timing': async () => { report.localPromptTiming = await verifyOrdinaryTiming(browser, base, boot); },
     'diagnostic-timing': async () => { report.diagnostic = await verifyDiagnosticTiming(browser, base, boot); },
-    'controlled-adapter': async () => { report.firebaseAdapter = await verifyFirebaseFrame(browser, base, project); },
+    'controlled-adapter': async () => {
+      report.firebaseAdapter = await verifyFirebaseFrame(browser,base,project);
+      const fixture = Bun.spawn([process.execPath,join(import.meta.dir,'support/sw-cache-behavior.mjs')], {
+        cwd:project, env:{...process.env,VIEWPORT_DIST:join(project,'dist')},stdout:'pipe',stderr:'pipe',
+      });
+      const [code,text,error]=await Promise.all([fixture.exited,new Response(fixture.stdout).text(),new Response(fixture.stderr).text()]);
+      assert.equal(code,0,error||text);
+      report.emittedWorker = JSON.parse(text);
+      assert.equal(report.emittedWorker.build,report.build.version);
+      assert.deepEqual(report.emittedWorker.findings,[]);
+      report.offlineResident = await verifyOfflineResident(browser,project,report.build.version);
+    },
   };
   await checks[phase]();
   assert.deepEqual(errors, [], 'Unexpected console, WebGL or page errors');

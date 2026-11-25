@@ -41,7 +41,7 @@ const r = createAIRouter({
 });
 r.setOffline(true);
 const result = await r.run(
-  'warmer light',
+  'make the light warmer',
   { scene: 'lab', params: DEFAULT_PARAMS, shader: null },
   'only_on_device'
 );

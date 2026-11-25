@@ -99,6 +99,7 @@ async function timedPage(browser, base, boot, diagnostics) {
         current.params.lightWarmth > baseline.params.lightWarmth &&
           current.params.wetness > baseline.params.wetness
       );
+      assert.equal(sample.backend,'local');
       if (diagnostics) {
         assert.ok(sample.trace);
         assert.equal(sample.trace.elapsedMs, sample.routerLatencyMs);
@@ -112,7 +113,9 @@ async function timedPage(browser, base, boot, diagnostics) {
           return JSON.stringify(qa.getAITrace()) === original && copy.runId === -1;
         });
         assert.equal(detached, true, 'Diagnostic callers could modify stored trace history');
-        if (!nativeModelAPIPresent) assert.equal(sample.trace.readiness, 'absent');
+        assert.equal(sample.trace.readiness,'skipped');
+        assert.equal(sample.trace.resident,null);
+        assert.deepEqual(sample.trace.phases.map(phase=>phase.name),['selection','local-compile']);
       } else assert.equal(sample.trace, null);
       samples.push(sample);
       await page.getByRole('button', { name: 'Undo edit' }).click();
