@@ -1,9 +1,10 @@
+import { isExactSceneControl } from './scene-controls';
 import { RunTrace, type TraceObserver } from './trace';
 export type { AIRunTrace } from './trace';
 import {enforceSelection,selectedEdit,selectedPatch} from './selected';
 import { requestedHolds, respectHolds } from './holds';
 import { needsRefinement } from './complexity';
-import type { AIRouter, AIResult, AITelemetry, EditSelection, RoutingMode, SceneState } from '../contracts';
+import type { AIRouter, AIResult, AITelemetry, EditSelection, ParamKey, RoutingMode, SceneState } from '../contracts';
 import type { CloudSession } from '../firebase/channel';
 import { compileLocal } from './patch';
 import { browserReady, languageModel, browserInfer, modelPrompt, generatePatch } from './model';
@@ -118,6 +119,15 @@ export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter
       const patch=selectedPatch(target);
       trace?.end();
       return local(patch,start);
+    }
+    if(requested!=='only_in_cloud' && isExactSceneControl(prompt,state)) {
+      trace?.begin('local-compile');
+      const patch=compileLocal(prompt,state);
+      trace?.end();
+      const onlyParams=Object.keys(patch).every(key=>key==='summary' || key==='params');
+      if(onlyParams && patch.params && Object.entries(patch.params).some(([key,value])=>value!==state.params[key as ParamKey])) {
+        return local(patch,start);
+      }
     }
     const controller = new AbortController();
     pending = controller;
