@@ -28,6 +28,7 @@ function instanceView(gl:GL,v:WebGLBuffer,fill:WebGLBuffer,original:Float32Array
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,fill);
  return {vao,attrs,mask:new Uint8Array(count).fill(1),instances:count,wired:false};
 }
+function cullCache(){return {vp:new Float32Array(16),left:-1,right:1};}
 export function sceneResource(gl:GL,parts:Part[],reflective:boolean){
  const grouped=new Map<Shape,Part[]>();for(const p of parts){if(!grouped.has(p.shape))grouped.set(p.shape,[]);grouped.get(p.shape)!.push(p);}
  gl.bindVertexArray(null);const groups=[];
@@ -47,7 +48,7 @@ export function sceneResource(gl:GL,parts:Part[],reflective:boolean){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return {parts,groups,f,t,dirty:true,env:target(gl,384,384,false),warmth:NaN,
  reflection:{target:null as Target|null,vp:new Float32Array(16),program:null as WebGLProgram|null,materialTime:NaN,az:NaN,el:NaN,dist:NaN,wire:false,
- roughness:NaN,metalness:NaN,wetness:NaN,warmth:NaN,fog:NaN},cullVP:new Float32Array(16),mirrorCullVP:new Float32Array(16),planes:new Float32Array(24)};}
+ roughness:NaN,metalness:NaN,wetness:NaN,warmth:NaN,fog:NaN},cull:cullCache(),mirrorCull:cullCache(),planes:new Float32Array(24)};}
 export type Res=ReturnType<typeof sceneResource>;
 export function updateSpecimenMaterials(gl:GL,resource:Res,state:SceneState){
  const group=resource.groups.find(group=>group.shape==='sphere');

@@ -14,14 +14,19 @@ export function boundsForInstances(vertices:Float32Array,parts:Part[]){
  return bounds;
 }
 
-export function updateVisible(gl:WebGL2RenderingContext,res:Res,vp:Float32Array,reflect:boolean){
- const old=reflect?res.mirrorCullVP:res.cullVP;
- let changed=false;for(let i=0;i<16;i++)if(old[i]!==vp[i]){changed=true;break;}
+export function updateVisible(gl:WebGL2RenderingContext,res:Res,vp:Float32Array,reflect:boolean,left:number,right:number,width:number){
+ const cache=reflect?res.mirrorCull:res.cull;
+ // One raster pixel on the scissor edge also covers wireframe and fragment helper lanes.
+ const minX=left===0?-1:2*Math.max(0,left-1)/width-1;
+ const maxX=right===width?1:2*Math.min(width,right+1)/width-1;
+ let changed=cache.left!==minX||cache.right!==maxX;
+ if(!changed){for(let i=0;i<16;i++)if(cache.vp[i]!==vp[i]){changed=true;break;}}
  if(!changed)return;
- old.set(vp);const planes=res.planes;
+ cache.vp.set(vp);cache.left=minX;cache.right=maxX;const planes=res.planes;
  for(let axis=0;axis<3;axis++)for(let sign=0;sign<2;sign++){
   const offset=(axis*2+sign)*4,k=sign===0?1:-1;
-  for(let col=0;col<4;col++)planes[offset+col]=vp[col*4+3]+k*vp[col*4+axis];
+  const w=axis===0?(sign===0?-minX:maxX):1;
+  for(let col=0;col<4;col++)planes[offset+col]=w*vp[col*4+3]+k*vp[col*4+axis];
  }
  for(let g=0;g<res.groups.length;g++){
   const group=res.groups[g],view=reflect?group.mirror:group.color,bounds=group.bounds;let count=0,membershipChanged=false;
