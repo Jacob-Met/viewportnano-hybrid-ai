@@ -119,6 +119,7 @@ const updateTelemetry=()=>{if(engine)view.updateTelemetry(engine.getMetrics(),la
 let telemetryTimer:ReturnType<typeof setInterval>|undefined=setInterval(updateTelemetry,250);
 const qa={
  get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),
+ setContinuousRendering:(enabled:boolean)=>engine?.setContinuousRendering?.(enabled),
  getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),getSelection:()=>({id:selectedMaterial,side:selectionSide}),
  runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},
  exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,
