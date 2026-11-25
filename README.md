@@ -65,7 +65,7 @@ bun run build
 bun run verify
 ```
 
-`CHROMIUM_PATH` overrides `/usr/bin/chromium`. The runner captures all four scenes, mobile layout, and selected-specimen inspectors at both sizes. It measures actual RAF timing, checks WebGL errors, exercises offline edits/undo/rollback, and validates material identity and factors through exports and reload. Evidence goes under `media/`. In `dist/build-meta.json`, core gzip includes the service worker, and the complete distribution count includes all lazy SDK chunks and the metadata file itself.
+`CHROMIUM_PATH` overrides `/usr/bin/chromium`. The runner captures all four scenes, mobile layout, and selected-specimen inspectors at both sizes. It measures actual RAF timing, checks WebGL errors, exercises offline edits/undo/rollback, and validates material identity and factors through exports and reload. Evidence goes under `media/`. Build metadata counts the complete distribution, including SDK chunks, service worker and metadata itself. The release audit also counts the main entry's static shared imports; it distinguishes initial executable size from entry-file size and background offline precaching.
 
 Software-renderer timing does not establish the real-GPU 60 FPS target. Local Hybrid Demo is a deterministic compiler, not Nano. Live Firebase and resident-model inference require their configured environments; adapter fixtures do not establish those claims.
 

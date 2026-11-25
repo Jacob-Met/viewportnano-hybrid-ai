@@ -1,38 +1,35 @@
 {
-  "version": "9a6823f21925",
-  "coreBytes": 145525,
-  "coreGzipBytes": 48037,
-  "totalBytes": 808775,
+  "version": "4f2e025a5f02",
+  "coreBytes": 146738,
+  "coreGzipBytes": 48651,
+  "assetBytes": 810942,
+  "metadataBytes": 1891,
+  "totalBytes": 812833,
   "assets": [
     {
-      "file": "main.css",
-      "bytes": 11132,
-      "gzipBytes": 3179
+      "file": "chunks/frame-fzxpvtgk.js",
+      "bytes": 1903,
+      "gzipBytes": 937
     },
     {
-      "file": "favicon.svg",
-      "bytes": 173,
-      "gzipBytes": 161
+      "file": "chunks/index.esm-6jrh4krq.js",
+      "bytes": 426044,
+      "gzipBytes": 130380
     },
     {
-      "file": "main.js",
-      "bytes": 131856,
-      "gzipBytes": 43696
+      "file": "chunks/index.esm-6yywp56n.js",
+      "bytes": 35351,
+      "gzipBytes": 10904
     },
     {
-      "file": "index.html",
-      "bytes": 946,
-      "gzipBytes": 579
+      "file": "chunks/index.esm-zg6whwpj.js",
+      "bytes": 89997,
+      "gzipBytes": 26531
     },
     {
-      "file": "firebase-runtime.html",
-      "bytes": 166,
-      "gzipBytes": 139
-    },
-    {
-      "file": "runtime.js",
-      "bytes": 2537,
-      "gzipBytes": 1162
+      "file": "chunks/inference-e5qsw91p.js",
+      "bytes": 37945,
+      "gzipBytes": 11906
     },
     {
       "file": "chunks/main-17f4d3vc.js",
@@ -40,54 +37,64 @@
       "gzipBytes": 101
     },
     {
-      "file": "chunks/services-rq1r4wrj.js",
-      "bytes": 16108,
-      "gzipBytes": 6031
-    },
-    {
-      "file": "chunks/index.esm-zxc09jh3.js",
-      "bytes": 35351,
-      "gzipBytes": 10903
-    },
-    {
-      "file": "chunks/index.esm-yq3m6bxx.js",
-      "bytes": 426044,
-      "gzipBytes": 130374
-    },
-    {
-      "file": "chunks/main-npr3pnt1.js",
-      "bytes": 23899,
-      "gzipBytes": 9513
-    },
-    {
-      "file": "chunks/frame-fzxpvtgk.js",
-      "bytes": 1903,
-      "gzipBytes": 937
-    },
-    {
       "file": "chunks/main-a4k4hmh0.js",
       "bytes": 544,
       "gzipBytes": 410
     },
     {
-      "file": "chunks/index.esm-61k97063.js",
-      "bytes": 89997,
-      "gzipBytes": 26537
+      "file": "chunks/main-de16m68v.js",
+      "bytes": 24853,
+      "gzipBytes": 9834
     },
     {
-      "file": "chunks/main-7vn8cxtc.js",
+      "file": "chunks/main-z8x7rwd9.js",
       "bytes": 29829,
-      "gzipBytes": 10025
+      "gzipBytes": 10026
     },
     {
-      "file": "chunks/inference-zdcbdtkd.js",
-      "bytes": 37945,
-      "gzipBytes": 11904
+      "file": "chunks/services-ewg71g0v.js",
+      "bytes": 16108,
+      "gzipBytes": 6030
+    },
+    {
+      "file": "favicon.svg",
+      "bytes": 173,
+      "gzipBytes": 161
+    },
+    {
+      "file": "firebase-runtime.html",
+      "bytes": 166,
+      "gzipBytes": 139
+    },
+    {
+      "file": "index.html",
+      "bytes": 946,
+      "gzipBytes": 579
+    },
+    {
+      "file": "main.css",
+      "bytes": 11132,
+      "gzipBytes": 3179
+    },
+    {
+      "file": "main.js",
+      "bytes": 131881,
+      "gzipBytes": 43707
     },
     {
       "file": "manifest.webmanifest",
       "bytes": 213,
       "gzipBytes": 162
+    },
+    {
+      "file": "runtime.js",
+      "bytes": 2537,
+      "gzipBytes": 1162
+    },
+    {
+      "file": "sw.js",
+      "bytes": 1188,
+      "gzipBytes": 603
     }
   ]
 }

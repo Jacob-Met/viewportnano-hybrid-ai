@@ -1,0 +1,45 @@
+{
+  "build": "4f2e025a5f02",
+  "completeDirectoryBytes": 812833,
+  "metadataBytes": 1891,
+  "assetBytes": 810942,
+  "entryJavaScriptCssAndWorkerGzipBytes": 48651,
+  "entryMetricDefinition": "All root-level JavaScript and CSS plus sw.js, including runtime.js; excludes shared chunks. This is the build metadata coreGzipBytes definition through v1.5.",
+  "initialExecutableCoreBytes": 169598,
+  "initialExecutableCoreGzipBytes": 57733,
+  "initialCoreDefinition": "main.js and transitive static imports, linked CSS, and sw.js. Excludes cloud iframe runtime, dynamic imports, HTML, and metadata. Gzip counts sum independently compressed assets.",
+  "initialCoreAssets": [
+    {
+      "file": "chunks/main-a4k4hmh0.js",
+      "bytes": 544,
+      "gzipBytes": 410
+    },
+    {
+      "file": "chunks/main-de16m68v.js",
+      "bytes": 24853,
+      "gzipBytes": 9834
+    },
+    {
+      "file": "main.css",
+      "bytes": 11132,
+      "gzipBytes": 3179
+    },
+    {
+      "file": "main.js",
+      "bytes": 131881,
+      "gzipBytes": 43707
+    },
+    {
+      "file": "sw.js",
+      "bytes": 1188,
+      "gzipBytes": 603
+    }
+  ],
+  "directDynamicImports": [
+    "chunks/frame-fzxpvtgk.js",
+    "chunks/inference-e5qsw91p.js"
+  ],
+  "fileCount": 19,
+  "verification": "Every file is accounted for and its stat byte count matches build metadata; complete directory and metadata self-size match exactly. Static imports were parsed by Bun.Transpiler.scanImports.",
+  "backgroundPrecache": "The generated service worker precaches the complete asset inventory, including lazy Firebase chunks. Initial executable core is not the complete cold network-transfer total."
+}

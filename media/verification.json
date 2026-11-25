@@ -4,13 +4,13 @@
       "scene": "torii",
       "drawCalls": 13,
       "triangles": 136518,
-      "quantizedColors": 211
+      "quantizedColors": 210
     },
     {
       "scene": "reactor",
       "drawCalls": 9,
       "triangles": 68552,
-      "quantizedColors": 131
+      "quantizedColors": 127
     },
     {
       "scene": "alpine",
@@ -22,7 +22,7 @@
       "scene": "lab",
       "drawCalls": 9,
       "triangles": 29380,
-      "quantizedColors": 169
+      "quantizedColors": 173
     }
   ],
   "devices": {
@@ -35,14 +35,14 @@
         520
       ],
       "bufferResized": true,
-      "rafFPS": 0.98,
-      "rafP95Ms": 3449.86,
+      "rafFPS": 0.85,
+      "rafP95Ms": 4033.17,
       "metrics": {
         "glError": 0,
-        "fps": 0.6689495285430633,
-        "frameMs": 1494.881089426802,
-        "p95FrameMs": 3333.2,
-        "cpuMs": 0.33500000089406967,
+        "fps": 0.6468371958805105,
+        "frameMs": 1545.984068895025,
+        "p95FrameMs": 3316.529999999999,
+        "cpuMs": 0.30000000074505806,
         "drawCalls": 13,
         "triangles": 136518,
         "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -53,7 +53,7 @@
       "canvasCoverage": 1,
       "visibleViewportFraction": 0.9059716289426074,
       "horizontalOverflow": false,
-      "quantizedColors": 211
+      "quantizedColors": 210
     },
     "mobile": {
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -64,25 +64,25 @@
         844
       ],
       "bufferResized": true,
-      "rafFPS": 1.32,
-      "rafP95Ms": 2799.89,
+      "rafFPS": 1.46,
+      "rafP95Ms": 2833.22,
       "metrics": {
         "glError": 0,
-        "fps": 0.8614727295606389,
-        "frameMs": 1160.802850381592,
-        "p95FrameMs": 2566.5649999999987,
-        "cpuMs": 28.03999999910593,
-        "drawCalls": 22,
-        "triangles": 215868,
+        "fps": 1.03904411771195,
+        "frameMs": 962.4230414797707,
+        "p95FrameMs": 2433.2350000000006,
+        "cpuMs": 0.14999999850988388,
+        "drawCalls": 13,
+        "triangles": 107964,
         "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-        "width": 244,
-        "height": 528,
+        "width": 293,
+        "height": 633,
         "quality": "Adaptive"
       },
       "canvasCoverage": 1,
       "visibleViewportFraction": 0.8532098276673958,
       "horizontalOverflow": false,
-      "quantizedColors": 170
+      "quantizedColors": 169
     }
   },
   "exports": {
@@ -98,7 +98,7 @@
       }
     },
     "png": {
-      "bytes": 2750634,
+      "bytes": 2750693,
       "width": 1920,
       "height": 1080
     },
@@ -112,14 +112,14 @@
       },
       "bytes": 51665,
       "offline": true,
-      "quantizedColors": 166
+      "quantizedColors": 167
     }
   },
   "errors": [],
   "externalRequests": [],
   "build": {
-    "version": "9a6823f21925",
-    "coreGzipBytes": 48037
+    "version": "4f2e025a5f02",
+    "coreGzipBytes": 48651
   },
   "chromium": "158.0.8127.0",
   "steadyState": {
@@ -127,7 +127,7 @@
       "settling": {
         "stableFrames": 30,
         "observedFrames": 30,
-        "elapsedMs": 32751,
+        "elapsedMs": 59936,
         "width": 672,
         "height": 378
       },
@@ -141,14 +141,14 @@
           378
         ],
         "bufferResized": false,
-        "rafFPS": 0.83,
-        "rafP95Ms": 2599.89,
+        "rafFPS": 1.22,
+        "rafP95Ms": 1599.93,
         "metrics": {
           "glError": 0,
-          "fps": 0.8827773687738962,
-          "frameMs": 1132.7884417663722,
-          "p95FrameMs": 3033.209999999999,
-          "cpuMs": 0.1849999986588955,
+          "fps": 1.1001315696372338,
+          "frameMs": 908.9821868576574,
+          "p95FrameMs": 3966.510000000002,
+          "cpuMs": 0.6999999992549419,
           "drawCalls": 13,
           "triangles": 136518,
           "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -165,7 +165,7 @@
       "settling": {
         "stableFrames": 30,
         "observedFrames": 35,
-        "elapsedMs": 24351,
+        "elapsedMs": 26083,
         "width": 224,
         "height": 485
       },
@@ -179,14 +179,14 @@
           485
         ],
         "bufferResized": false,
-        "rafFPS": 2.3,
-        "rafP95Ms": 816.63,
+        "rafFPS": 1.66,
+        "rafP95Ms": 1066.63,
         "metrics": {
           "glError": 0,
-          "fps": 2.220620775766613,
-          "frameMs": 450.32452677777695,
-          "p95FrameMs": 2066.58,
-          "cpuMs": 0.06500000134110451,
+          "fps": 1.4324786065942132,
+          "frameMs": 698.0907047383752,
+          "p95FrameMs": 2433.2350000000006,
+          "cpuMs": 0.1550000011920929,
           "drawCalls": 13,
           "triangles": 107964,
           "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -208,7 +208,7 @@
         "width": 672,
         "height": 378
       },
-      "quantizedColors": 211
+      "quantizedColors": 210
     },
     "reactor-1920x1080.png": {
       "width": 1920,
@@ -217,7 +217,7 @@
         "width": 672,
         "height": 378
       },
-      "quantizedColors": 131
+      "quantizedColors": 127
     },
     "alpine-1920x1080.png": {
       "width": 1920,
@@ -235,7 +235,7 @@
         "width": 672,
         "height": 378
       },
-      "quantizedColors": 169
+      "quantizedColors": 173
     },
     "selected-material-1920x1080.png": {
       "width": 1920,
@@ -244,7 +244,7 @@
         "width": 672,
         "height": 378
       },
-      "quantizedColors": 182
+      "quantizedColors": 179
     },
     "mobile-390x844.png": {
       "width": 390,
@@ -253,7 +253,7 @@
         "width": 224,
         "height": 485
       },
-      "quantizedColors": 170
+      "quantizedColors": 169
     },
     "selected-material-390x844.png": {
       "width": 390,
@@ -297,7 +297,7 @@
   "offline": {
     "backend": "local",
     "label": "Local Hybrid Demo",
-    "latencyMs": 474.51999999955297,
+    "latencyMs": 22.229999996721745,
     "inputTokens": null,
     "outputTokens": null,
     "costUSD": 0,
