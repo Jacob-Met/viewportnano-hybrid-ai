@@ -14,10 +14,11 @@ export const phases = [
 export const desktopShots = ['desktop', 'reactor', 'alpine', 'lab', 'selected-material'].map(
   (n) => n + '-1920x1080.png',
 );
+export const idleShots = ['idle-before-inspector.png', 'idle-after-inspector.png'];
 export const mobileShots = ['mobile-390x844.png', 'selected-material-390x844.png'];
 export function phaseFiles(phase) {
   if (phase === 'desktop')
-    return [...desktopShots, 'standalone-viewport.png', 'scene.png', 'scene.glb', 'scene.html'];
+    return [...desktopShots, ...idleShots, 'standalone-viewport.png', 'scene.png', 'scene.glb', 'scene.html'];
   if (phase === 'mobile') return mobileShots;
   return [];
 }
@@ -183,6 +184,12 @@ export async function validateReceipt(dir, phase, key, runId) {
     assert.deepEqual(part.offlineResident.observedOrder,['module-request','module-failed','native-create','native-prompt']);
   }
   if (phase === 'desktop') {
+    assert.deepEqual(part.idleUncover.captures.map((capture) => capture.file), idleShots);
+    for (const capture of part.idleUncover.captures) {
+      assert.deepEqual(capture.opacity, {
+        pixelsChecked: 1920 * 1080, nonOpaquePixels: 0, fullyTransparentPixels: 0,
+      });
+    }
     assert.equal(part.idleUncover.initial,part.idleUncover.final);
     assert.equal(part.idleUncover.initialHash,part.idleUncover.finalHash);
     assert.equal(part.offlineReload.fromServiceWorker,true);

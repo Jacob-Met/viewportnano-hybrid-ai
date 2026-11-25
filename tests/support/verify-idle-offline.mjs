@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { idleShots } from './phase-receipts.mjs';
 import { createHash } from 'node:crypto';
 import { PNG } from 'playwright-core/lib/utilsBundle';
 import { validateViewportOpacity } from './viewport-opacity.mjs';
@@ -20,12 +23,13 @@ function regionDigest(bytes, rect) {
     hash.update(image.data.subarray(4 * (y * image.width + left), 4 * (y * image.width + right)));
   return hash.digest('hex');
 }
-export async function verifyIdleUncover(page, boundary) {
+export async function verifyIdleUncover(page, boundary, attemptDirectory) {
   // Observe natural presentation, without an engine pause, forced frame or GPU readback.
   const inspector = page.locator('.panel'),
     toggle = page.locator('[data-act="inspector"]');
   assert.equal(await inspector.isVisible(), false);
   const initial = await idle(page);
+  const captures = [];
   async function capture(name) {
     boundary({ step: 'capture-start', name });
     let cdp;
@@ -38,14 +42,15 @@ export async function verifyIdleUncover(page, boundary) {
         optimizeForSpeed: true,
       });
       const bytes = Buffer.from(data, 'base64');
-      validateViewportOpacity(bytes, name);
+      await writeFile(join(attemptDirectory, name), bytes);
+      captures.push({ file: name, opacity: validateViewportOpacity(bytes, name) });
       return bytes;
     } finally {
       if (cdp) await cdp.detach();
       boundary({ step: 'capture-end', name });
     }
   }
-  const before = await capture('idle-before-inspector');
+  const before = await capture(idleShots[0]);
   await toggle.click();
   assert.equal(await inspector.isVisible(), true);
   const bounds = await inspector.boundingBox();
@@ -59,13 +64,13 @@ export async function verifyIdleUncover(page, boundary) {
   await page.evaluate(async () => {
     for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
   });
-  const restored = await capture('idle-after-inspector');
+  const restored = await capture(idleShots[1]);
   const final = await idle(page);
   assert.equal(final, initial, 'DOM interaction submitted a WebGL frame');
   const initialHash = regionDigest(before, bounds),
     finalHash = regionDigest(restored, bounds);
   assert.equal(finalHash, initialHash, 'Newly uncovered Lab pixels changed while idle');
-  return { activity: 'idle', initial, opened, final, region: bounds, initialHash, finalHash };
+  return { activity: 'idle', initial, opened, final, captures, region: bounds, initialHash, finalHash };
 }
 export async function verifyOfflineReload(page, context, version) {
   await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');

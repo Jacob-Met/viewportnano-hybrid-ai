@@ -424,7 +424,7 @@ async function desktopChecks() {
       quantizedColors: colors,
     });
   }
-  report.idleUncover = await verifyIdleUncover(page,boundary);
+  report.idleUncover = await verifyIdleUncover(page,boundary,media);
   // The central silver sphere is sample 3 in the lab's default camera.
   const stage = page.locator('canvas.stage');
   const box = await stage.boundingBox();
