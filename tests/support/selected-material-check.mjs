@@ -189,6 +189,7 @@ for (const [prompt, factor] of [
   ['make it rougher than the metallic spheres', { roughness: 0.43 }],
   ['reduce its metalness near the polished rings by 20%', { metalness: 0.76 }],
   ['make it smoother beside the mech and keep its metalness', { roughness: 0.03 }],
+  ['make it rougher and preserve the reactor', { roughness: 0.43 }],
 ]) {
   p = await cold.run(prompt, initial, 'prefer_on_device', undefined, third);
   assert.deepEqual(p.patch.materials, [{ id: third.id, ...factor }], prompt);
@@ -205,6 +206,16 @@ for (const selection of [
 p = await cold.run('make it rougher', initial, 'prefer_on_device');
 assert.deepEqual(p.patch.params, { roughness: 0.68 });
 assert.equal(p.patch.materials, undefined);
+for (const mixed of [
+  'make it rougher and warm the reactor',
+  'reduce its metalness by 20% and increase scene exposure',
+]) {
+  await assert.rejects(cold.run(mixed, initial, 'prefer_on_device', undefined, third));
+  const global = await cold.run(mixed, initial, 'prefer_on_device');
+  assert.ok(global.patch.params);
+  assert.equal(global.patch.materials, undefined);
+}
+assert.deepEqual(initial, original);
 p = await cold.run(
   'for the reactor, reduce its metalness by 20%',
   initial,
