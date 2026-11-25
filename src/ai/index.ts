@@ -124,7 +124,7 @@ export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter
       else trace.readiness='absent';
     }
     const resident=canProbe && await browserReady(signal,trace);
-    if(canProbe && trace) {trace.resident=resident;trace.end();}
+    if(canProbe && trace) trace.end(trace.resident===null && trace.readiness!=='absent' ? 'failed' : 'completed');
     signal.throwIfAborted();
     let cloudAttempted = false;
     try {

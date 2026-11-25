@@ -23,14 +23,14 @@ export function abortable<T>(work:Promise<T>,signal:AbortSignal):Promise<T> {
     void work.then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));
   });
 }
-let probe:{api:ModelAPI; result:Promise<boolean>}|undefined;
+let probe:{api:ModelAPI; result:Promise<boolean|null>}|undefined;
 let unavailable:{api:ModelAPI; until:number}|undefined;
 export async function browserReady(signal?:AbortSignal,trace?:RunTrace) {
   signal?.throwIfAborted();
   const api=languageModel();
   if(!api) {if(trace) trace.readiness='absent';return false;}
   if(unavailable?.api===api && performance.now()<unavailable.until) {
-    if(trace) trace.readiness='cached-unavailable';
+    if(trace) {trace.readiness='cached-unavailable';trace.resident=false;}
     return false;
   }
   if(trace) trace.readiness=probe?.api===api ? 'joined' : 'started';
@@ -41,13 +41,17 @@ export async function browserReady(signal?:AbortSignal,trace?:RunTrace) {
         // Only cache an explicit negative report. Download progress, timeouts
         // and errors must remain eligible for a fresh check on the next edit.
         if(status==='unavailable') unavailable={api,until:performance.now()+1000};
-        return status==='available';
-      } catch {return false;}
+        if(status==='available') return true;
+        if(status==='unavailable' || status==='downloadable' || status==='downloading') return false;
+        return null;
+      } catch {return null;}
     })();
     probe={api,result};
     void result.finally(()=>{if(probe?.result===result) probe=undefined;});
   }
-  return signal ? abortable(probe.result,signal) : probe.result;
+  const observed=await (signal ? abortable(probe.result,signal) : probe.result);
+  if(trace) trace.resident=observed;
+  return observed===true;
 }
 export function modelPrompt(command: string, state: SceneState,target?:MaterialEdit) {
   if(target) {
