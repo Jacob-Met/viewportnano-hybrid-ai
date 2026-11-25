@@ -10,7 +10,7 @@ Browser verification and measured limitations are recorded in [media/README.md](
 
 | Tool | What it does |
 | --- | --- |
-| Four procedural studies | Orbit the rain-slicked shrine, reactor bay, alpine overlook and material studio; select the actual mesh under the pointer. |
+| Four procedural studies | Orbit the rain-slicked shrine, reactor bay, alpine overlook and material studio; select the actual mesh under the pointer. Static material studies stop drawing until a change needs a new frame. |
 | Precision rails | Scrub relative to the starting value, hold Shift for fine control, and undo each drag as one edit. |
 | Individual materials | Select one of the Lab's five specimens to edit its own roughness and metalness while retaining its neighbors and the scene settings. |
 | Revision comparison | Inspect Before and After through a movable split, then undo or redo. Before-pane specimens are read-only. |
@@ -20,6 +20,8 @@ Browser verification and measured limitations are recorded in [media/README.md](
 For an individual surface, select a Lab specimen and try **“make it rougher”** or **“reduce its metalness by 20%”**. Supported Auto and device-only commands compile locally before any model probe. A request such as “rougher than the gold specimen” asks for an explicit value or percentage instead of pretending to resolve the comparison. Reset restores the specimen's authored default; undo, reload and exports preserve independent factors, including exact zero. [See a full-resolution studio export](media/studio-1920x1080.png).
 
 Auto, On-device and Cloud controls expose the inference route, and telemetry names the backend that produced the returned patch. Airplane Mode and routing preferences survive reloads. A deterministic local compiler keeps the unconfigured demo usable, while an available resident browser model can handle device inference. Configuring Firebase enables its real AI Logic, App Check, Auth, Firestore and Remote Config integrations. See the evidence report for tested behavior and remaining model and performance limits.
+
+Exact scene commands such as **“warmer light and wetter stone”**, **“set exposure to 1.3”** and **“reduce bloom by 20%”** compile locally before per-request model readiness in Auto and device-only mode. Complete numeric directions and explicit preservation clauses keep edits predictable. Other wording continues through the hybrid router; Cloud retains its selected inference route.
 
 ## Run
 
@@ -65,7 +67,7 @@ bun run build
 bun run verify
 ```
 
-`CHROMIUM_PATH` overrides `/usr/bin/chromium`. The runner captures all four scenes, mobile layout, and selected-specimen inspectors at both sizes. It measures actual RAF timing, checks WebGL errors, exercises offline edits/undo/rollback, and validates material identity and factors through exports and reload. Separate first and repeated form submissions report router time, revision observation and the next RAF without treating that RAF as proof of GPU presentation. An optional `?diagnostics=1` page exposes bounded router phase records without retaining prompt content. Evidence goes under `media/`. Build metadata counts the complete distribution, including SDK chunks, service worker and metadata itself. Its initial executable core includes the main entry's transitive static imports, linked CSS and service worker; background offline precaching also downloads lazy Firebase chunks.
+`CHROMIUM_PATH` overrides `/usr/bin/chromium`. The runner captures all four scenes, mobile layout, and selected-specimen inspectors at both sizes. It measures actual RAF timing, checks WebGL errors, exercises offline edits/undo/rollback, and validates material identity and factors through exports and reload. Separate first and repeated form submissions report router time, revision observation and the next RAF without treating that RAF as proof of GPU presentation. An optional `?diagnostics=1` page exposes bounded router phase records without retaining prompt content. Evidence goes under `media/`. Build metadata counts the complete distribution, including SDK chunks, service worker and metadata itself. Its initial executable core includes the main entry's transitive static imports, linked CSS and service worker. Offline installation caches the required shell and static application graph; optional inference and Firebase-frame assets are cached after successful use.
 
 The headless configuration uses ANGLE SwiftShader with ordinary Chromium compositing and records both modes. Captured pages have opaque backgrounds; full-resolution alpha validation rejects missing or partially transparent screenshot pixels while retaining the original file. Five supervised phases preserve their own native logs, screenshots, exports and completion receipts. To keep a named run and explicitly resume it after an interrupted phase:
 

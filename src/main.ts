@@ -27,7 +27,7 @@ try {
 let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:string|null=null, paramTime=0, paramGesture:number|undefined;
 let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
-let pageSuspended=false, disposed=false;
+let pageSuspended=false, disposed=false, explicitRenderPause=false;
 const traceEnabled=new URLSearchParams(globalThis.location?.search).get('diagnostics')==='1';
 let lastAITrace:AIRunTrace|null=null;
 const router=createAIRouter(traceEnabled?{onTrace:trace=>{if(!disposed&&(!lastAITrace||trace.runId>=lastAITrace.runId))lastAITrace=trace;}}:undefined);
@@ -118,7 +118,7 @@ void router.capabilities().then(c=>{if(!disposed)view.setCapabilities(c);}).catc
 const updateTelemetry=()=>{if(engine)view.updateTelemetry(engine.getMetrics(),lastTelemetry);};
 let telemetryTimer:ReturnType<typeof setInterval>|undefined=setInterval(updateTelemetry,250);
 const qa={
- get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),
+ get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>{explicitRenderPause=paused;engine?.setPaused?.(pageSuspended||explicitRenderPause);},
  setContinuousRendering:(enabled:boolean)=>engine?.setContinuousRendering?.(enabled),
  getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),getSelection:()=>({id:selectedMaterial,side:selectionSide}),
  runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},
@@ -135,7 +135,7 @@ window.addEventListener('pagehide',event=>{
 });
 window.addEventListener('pageshow',event=>{
  if(!event.persisted||!pageSuspended||disposed)return;
- pageSuspended=false;router.setOffline(offline);router.setMode(mode);engine?.setPaused?.(false);
+ pageSuspended=false;router.setOffline(offline);router.setMode(mode);engine?.setPaused?.(explicitRenderPause);
  telemetryTimer=setInterval(updateTelemetry,250);view.setRouting?.(mode,offline);view.setStatus('Workspace restored');
 });
 if('serviceWorker' in navigator&&location.protocol!=='file:'){void navigator.serviceWorker.register('/sw.js').catch(()=>{});}
