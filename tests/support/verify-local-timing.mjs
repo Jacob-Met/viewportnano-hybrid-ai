@@ -3,50 +3,64 @@ import assert from 'node:assert/strict';
 const prompt = 'warmer light and wetter stone';
 const viewport = { width: 390, height: 844 };
 
+// Playwright serializes this function into the page. Keep its dependencies browser-native.
+export function observeRevision(timeoutMs) {
+  const qa = window.__VIEWPORTNANO__;
+  const form = document.querySelector('.command form');
+  let resolve, start, before, frame;
+  const result = new Promise((done) => {
+    resolve = done;
+  });
+  function finish(sample) {
+    clearTimeout(deadline);
+    form.removeEventListener('submit', submitted, true);
+    observer.disconnect();
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    resolve(sample);
+  }
+  function submitted() {
+    start = performance.now();
+    before = qa.currentRevision();
+    observer.observe(document.querySelector('.revision'), {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  }
+  const observer = new MutationObserver(() => {
+    if (qa.currentRevision() === before) return;
+    observer.disconnect();
+    const revisionObserved = performance.now();
+    const { latencyMs, backend, offline } = qa.getAI();
+    const trace = qa.getAITrace();
+    frame = requestAnimationFrame(() =>
+      finish({
+        submitToRevisionObservedMs: revisionObserved - start,
+        submitToNextRafMs: performance.now() - start,
+        routerLatencyMs: latencyMs,
+        backend,
+        offline,
+        trace,
+      })
+    );
+  });
+  const deadline = setTimeout(
+    () =>
+      finish({
+        error:
+          start === undefined
+            ? 'Timed out waiting for form submission'
+            : 'Timed out waiting for revision observation and the following RAF',
+      }),
+    timeoutMs
+  );
+  form.addEventListener('submit', submitted, { capture: true, once: true });
+  return { result, cancel: () => finish({ error: 'Observation cancelled' }) };
+}
+
 async function observeSubmit(page) {
   await page.getByRole('textbox', { name: 'Scene prompt' }).fill(prompt);
-  // Register before Playwright clicks. The application receives the genuine submit event.
-  const observation = await page.evaluateHandle(() => {
-    const qa = window.__VIEWPORTNANO__;
-    return {
-      result: new Promise((resolve) => {
-        document.querySelector('.command form').addEventListener(
-          'submit',
-          () => {
-            const start = performance.now(),
-              before = qa.currentRevision();
-            const observer = new MutationObserver(() => {
-              if (qa.currentRevision() === before) return;
-              observer.disconnect();
-              const revisionObserved = performance.now();
-              const { latencyMs, backend, offline } = qa.getAI();
-              requestAnimationFrame(() => {
-                clearTimeout(deadline);
-                resolve({
-                  submitToRevisionObservedMs: revisionObserved - start,
-                  submitToNextRafMs: performance.now() - start,
-                  routerLatencyMs: latencyMs,
-                  backend,
-                  offline,
-                  trace: qa.getAITrace(),
-                });
-              });
-            });
-            observer.observe(document.querySelector('.revision'), {
-              childList: true,
-              subtree: true,
-              characterData: true,
-            });
-            const deadline = setTimeout(() => {
-              observer.disconnect();
-              resolve({ error: 'Timed out waiting for the submitted revision and following RAF' });
-            }, 120000);
-          },
-          { capture: true, once: true }
-        );
-      }),
-    };
-  });
+  const observation = await page.evaluateHandle(observeRevision, 120000);
   try {
     await page.getByRole('button', { name: 'Apply scene prompt' }).click();
     const sample = await observation.evaluate((observed) => observed.result);
@@ -55,6 +69,7 @@ async function observeSubmit(page) {
     assert.ok(sample.routerLatencyMs >= 0 && sample.offline);
     return sample;
   } finally {
+    await observation.evaluate((observed) => observed.cancel()).catch(() => {});
     await observation.dispose();
   }
 }
@@ -88,6 +103,15 @@ async function timedPage(browser, base, boot, diagnostics) {
         assert.ok(sample.trace);
         assert.equal(sample.trace.elapsedMs, sample.routerLatencyMs);
         assert.equal(sample.trace.backend, sample.backend);
+        const detached = await page.evaluate(() => {
+          const qa = window.__VIEWPORTNANO__;
+          const original = JSON.stringify(qa.getAITrace()),
+            copy = qa.getAITrace();
+          copy.runId = -1;
+          if (copy.phases.length) copy.phases[0].name = 'changed by caller';
+          return JSON.stringify(qa.getAITrace()) === original && copy.runId === -1;
+        });
+        assert.equal(detached, true, 'Diagnostic callers could modify stored trace history');
         if (!nativeModelAPIPresent) assert.equal(sample.trace.readiness, 'absent');
       } else assert.equal(sample.trace, null);
       samples.push(sample);
