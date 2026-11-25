@@ -2,6 +2,7 @@ import { mkdir, rm, readdir, stat } from 'node:fs/promises';
 import { join, relative, posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { serviceWorkerTemplate, workerBuildToken } from './service-worker';
 
 const root = new URL('..', import.meta.url).pathname;
 const outdir = join(root, 'dist');
@@ -64,9 +65,12 @@ let coreGzip=0, coreBytes=0, totalBytes=0;
 const assets: {file:string;bytes:number;gzipBytes:number}[]=[];
 const fingerprint=createHash('sha256');
 for(const file of files){const bytes=new Uint8Array(await Bun.file(join(outdir,file)).arrayBuffer());fingerprint.update(file).update('\0').update(bytes);const gz=gzipSync(bytes).byteLength;assets.push({file,bytes:bytes.byteLength,gzipBytes:gz});totalBytes+=bytes.byteLength;if(core.includes(file)){coreBytes+=bytes.byteLength;coreGzip+=gz;}}
+const precache=[...new Set(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', ...core.map(file=>'/'+file)])].sort();
+const workerTemplate=serviceWorkerTemplate(precache,files.map(file=>'/'+file).concat('/'));
+// Include worker behavior without a circular reference to its own cache version.
+fingerprint.update('sw.js').update('\0').update(workerTemplate);
 const version=fingerprint.digest('hex').slice(0,12);
-const precache=files.map(f=>'/'+f).concat('/');
-await Bun.write(join(outdir,'sw.js'),`const CACHE='viewportnano-${version}';const ASSETS=${JSON.stringify(precache)};self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('viewportnano-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>e.request.mode==='navigate'?caches.match('/index.html'):Response.error())));});`);
+await Bun.write(join(outdir,'sw.js'),workerTemplate.replace(workerBuildToken,version));
 const workerBytes=new Uint8Array(await Bun.file(join(outdir,'sw.js')).arrayBuffer()),workerGzip=gzipSync(workerBytes).byteLength;
 assets.push({file:'sw.js',bytes:workerBytes.byteLength,gzipBytes:workerGzip});
 totalBytes+=workerBytes.byteLength;coreBytes+=workerBytes.byteLength;coreGzip+=workerGzip;core.push('sw.js');core.sort();
