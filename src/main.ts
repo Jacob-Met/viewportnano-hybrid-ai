@@ -123,7 +123,7 @@ const qa={
  runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},
  exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,
  restoreSaved:()=>{if(savedState){cancelPending();commit(savedState);savedState=null;}},
- getAI:()=>lastTelemetry,getAITrace:()=>lastAITrace,mode:()=>mode,offline:()=>offline
+ getAI:()=>lastTelemetry,getAITrace:()=>lastAITrace?structuredClone(lastAITrace):null,mode:()=>mode,offline:()=>offline
 };
 globalThis.__VIEWPORTNANO__=qa;
 window.addEventListener('pagehide',event=>{
