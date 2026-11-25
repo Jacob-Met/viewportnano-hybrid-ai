@@ -1,5 +1,5 @@
 import { mkdir, rm, readdir, stat } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join, relative, posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 
@@ -42,7 +42,24 @@ const files: string[] = [];
 async function walk(dir:string): Promise<void> {for (const entry of await readdir(dir,{withFileTypes:true})) {const p=join(dir,entry.name); if(entry.isDirectory()) await walk(p); else files.push(relative(outdir,p));}}
 await walk(outdir);
 files.sort();
-const core=files.filter(f=>!f.startsWith('chunks/')&&/\.(js|css)$/.test(f));
+// Shared chunks can be part of the initial application even when Firebase is lazy.
+// Parse emitted static imports instead of treating every chunk as deferred code.
+const corePaths=new Set<string>(cssFiles.map(file=>file.slice(1)));
+const scanner=new Bun.Transpiler({loader:'js'});
+async function includeStatic(file:string):Promise<void>{
+ if(corePaths.has(file))return;
+ if(!files.includes(file))throw new Error('Missing initial asset: '+file);
+ corePaths.add(file);
+ for(const dependency of scanner.scanImports(await Bun.file(join(outdir,file)).text())){
+  if(dependency.kind!=='import-statement')continue;
+  if(!dependency.path.startsWith('.'))throw new Error('External initial import: '+dependency.path);
+  const path=posix.normalize(posix.join(posix.dirname(file),dependency.path));
+  if(path.startsWith('../'))throw new Error('Initial import leaves distribution: '+path);
+  await includeStatic(path);
+ }
+}
+await includeStatic('main.js');
+const core=[...corePaths].sort();
 let coreGzip=0, coreBytes=0, totalBytes=0;
 const assets: {file:string;bytes:number;gzipBytes:number}[]=[];
 const fingerprint=createHash('sha256');
@@ -52,11 +69,11 @@ const precache=files.map(f=>'/'+f).concat('/');
 await Bun.write(join(outdir,'sw.js'),`const CACHE='viewportnano-${version}';const ASSETS=${JSON.stringify(precache)};self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('viewportnano-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>e.request.mode==='navigate'?caches.match('/index.html'):Response.error())));});`);
 const workerBytes=new Uint8Array(await Bun.file(join(outdir,'sw.js')).arrayBuffer()),workerGzip=gzipSync(workerBytes).byteLength;
 assets.push({file:'sw.js',bytes:workerBytes.byteLength,gzipBytes:workerGzip});
-totalBytes+=workerBytes.byteLength;coreBytes+=workerBytes.byteLength;coreGzip+=workerGzip;
+totalBytes+=workerBytes.byteLength;coreBytes+=workerBytes.byteLength;coreGzip+=workerGzip;core.push('sw.js');core.sort();
 assets.sort((a,b)=>a.file<b.file?-1:a.file>b.file?1:0);
 // Include the generated worker and the metadata file itself in complete dist size.
 // Metadata is excluded from its own asset list; only its integer byte count recurs.
-const metadata={version,coreBytes,coreGzipBytes:coreGzip,assetBytes:totalBytes,metadataBytes:0,totalBytes,assets};
+const metadata={version,coreAssets:core,coreBytes,coreGzipBytes:coreGzip,assetBytes:totalBytes,metadataBytes:0,totalBytes,assets};
 let metadataText='';
 for(let pass=0;pass<8;pass++){
  const text=JSON.stringify(metadata,null,2)+'\n',bytes=Buffer.byteLength(text);
