@@ -51,7 +51,8 @@ export function sceneResource(gl:GL,parts:Part[],reflective:boolean){
 export type Res=ReturnType<typeof sceneResource>;
 export function updateSpecimenMaterials(gl:GL,resource:Res,state:SceneState){
  const group=resource.groups.find(group=>group.shape==='sphere');
- if(!group)return;
+ if(!group)return false;
+ let uploaded=false;
  // The Lab has a single color instance view; its depth pass uses the same transforms.
  const view=group.color;
  for(const specimen of group.specimens){
@@ -62,7 +63,8 @@ export function updateSpecimenMaterials(gl:GL,resource:Res,state:SceneState){
   if(!view.mask[index])continue;
   let slot=0;for(let i=0;i<index;i++)slot+=view.mask[i];
   gl.bindBuffer(gl.ARRAY_BUFFER,view.attrs);
-  gl.bufferSubData(gl.ARRAY_BUFFER,(slot*24+22)*4,group.original,source,2);
+  gl.bufferSubData(gl.ARRAY_BUFFER,(slot*24+22)*4,group.original,source,2);uploaded=true;
  }
+ return uploaded;
 }
 export function releaseScene(gl:GL,r:Res){for(const g of r.groups){gl.deleteVertexArray(g.color.vao);gl.deleteBuffer(g.color.attrs);if(g.mirror!==g.color){gl.deleteVertexArray(g.mirror.vao);gl.deleteBuffer(g.mirror.attrs);}gl.deleteBuffer(g.v);gl.deleteBuffer(g.wire);gl.deleteBuffer(g.fill);}release(gl,r.env);if(r.reflection.target)release(gl,r.reflection.target);gl.deleteTexture(r.t);gl.deleteFramebuffer(r.f);}

@@ -33,6 +33,8 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  const ext=gl.getExtension('WEBGL_debug_renderer_info');const renderer=String(gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
  const software=/swiftshader|llvmpipe/i.test(renderer);
  const stats:EngineMetrics & {glError:number;submittedFrames:number}={glError:0,submittedFrames:0,activity:'active',fps:0,frameMs:0,p95FrameMs:0,cpuMs:0,drawCalls:0,triangles:0,renderer,width:0,height:0,quality:'Studio'};
+ // Poll the sticky first error on demand after GL work, once per batch of mutations.
+ let glErrorPending=true;
  let cam=cameras[state.scene],az=cam[0],el=cam[1],dist=cam[2],rotate=false,wire=false,split=.5;
  let pendingOrbit=validOrbit(restored,state.scene)?restored:undefined;
  function captureOrbit():OrbitSnapshot {
@@ -45,6 +47,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  let cssWidth=-1,cssHeight=-1,deviceRatio=0;
  let base:Target|null=null,half:Target|null=null,quarter:Target|null=null,up:Target|null=null;
  function resize(w:number,h:number){w=Math.max(1,w);h=Math.max(1,h);if(base?.w===w&&base.h===h)return;
+ glErrorPending=true;
  if(base&&half&&quarter&&up){release(gl,base);release(gl,half);release(gl,quarter);release(gl,up);}
  if(pendingOrbit){
   const aspect=w/h;az=pendingOrbit.azimuth-portraitYaw(state.scene,aspect);el=pendingOrbit.elevation;dist=pendingOrbit.distance/portraitDistance(aspect);pendingOrbit=undefined;
@@ -93,6 +96,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
   cache.roughness=q.roughness;cache.metalness=q.metalness;cache.wetness=q.wetness;cache.warmth=q.lightWarmth;cache.fog=q.fog;
  }
  function render(compare=true){
+  glErrorPending=true;
   showOutline=compare&&selection!==null;stats.drawCalls=0;stats.triangles=0;
   const b=base!,w=b.w,h=b.h,cut=compare&&previous&&before?Math.round(w*split):0;
   // Warm both reflection caches at the same scene time, even for a collapsed comparison pane.
@@ -159,16 +163,16 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(dt>24){slow++;fast=0;}else if(dt<17.5){fast++;slow=0;}if(slow>=(software?4:18)&&quality>minimumScale){quality=Math.max(minimumScale,quality-.125);slow=0;}if(fast>=240&&quality<1){quality=Math.min(1,quality+.0625);fast=0;}}
  s=now/1000;if(rotate)az+=Math.min(dt,65)*.00008;const dpr=(software?1:Math.min(2,deviceRatio))*quality;
  resize(Math.round(width*dpr),Math.round(height*dpr));render();stats.submittedFrames++;stats.cpuMs=performance.now()-start;stats.quality=quality>.95?'Studio':'Adaptive';schedule();}
- function compileShader(next:string):ShaderResult{if(next===source)return {ok:true,log:''};try{const nextProgram=materialProgram(next);gl.deleteProgram(shader.id);shader=nextProgram;source=next;state=withActiveShader(state,source);invalidate();return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
+ function compileShader(next:string):ShaderResult{if(next===source)return {ok:true,log:''};glErrorPending=true;try{const nextProgram=materialProgram(next);gl.deleteProgram(shader.id);shader=nextProgram;source=next;state=withActiveShader(state,source);invalidate();return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
  if(initial.shader!==null){compileShader(initial.shader);state=withActiveShader(initial,source);}document.addEventListener('visibilitychange',visibility);
  const stopSizeWatch=observeViewportSize(canvas,sizeChanged);schedule();
  return {
- setState(next){const changed=next.scene!==state.scene;if(changed||(next.structures!==state.structures&&JSON.stringify(next.structures)!==JSON.stringify(state.structures))){const nr=sceneResource(gl,makeScene(next),next.scene==='torii');if(selection?.resource===res)selection=null;releaseScene(gl,res);res=nr;}
- else if(next.scene==='lab'&&next.materialOverrides!==state.materialOverrides)updateSpecimenMaterials(gl,res,next);
+ setState(next){const changed=next.scene!==state.scene;if(changed||(next.structures!==state.structures&&JSON.stringify(next.structures)!==JSON.stringify(state.structures))){glErrorPending=true;const nr=sceneResource(gl,makeScene(next),next.scene==='torii');if(selection?.resource===res)selection=null;releaseScene(gl,res);res=nr;}
+ else if(next.scene==='lab'&&next.materialOverrides!==state.materialOverrides&&updateSpecimenMaterials(gl,res,next))glErrorPending=true;
  if(changed){pendingOrbit=undefined;cam=cameras[next.scene];az=cam[0];el=cam[1];dist=cam[2];}compileShader(next.shader??defaultShader);state=withActiveShader(next,source);invalidate();},
  setComparison(prev,amount){const nextSplit=Math.max(0,Math.min(1,amount));
  if(prev===previous){const moved=split!==nextSplit;split=nextSplit;if(prev&&moved)invalidate();return;}
- split=nextSplit;if(before){if(selection?.resource===before)selection=null;releaseScene(gl,before);before=null;}if(beforeProgram){gl.deleteProgram(beforeProgram.id);beforeProgram=null;}previous=prev;
+ split=nextSplit;glErrorPending=true;if(before){if(selection?.resource===before)selection=null;releaseScene(gl,before);before=null;}if(beforeProgram){gl.deleteProgram(beforeProgram.id);beforeProgram=null;}previous=prev;
  if(prev){before=sceneResource(gl,makeScene(prev),prev.scene==='torii');try{beforeProgram=materialProgram(prev.shader||defaultShader);}catch{beforeProgram=null;}}invalidate();},
  orbit(dx,dy){if(dx||dy){az-=dx*.005;el=Math.max(-.10,Math.min(1.24,el+dy*.004));invalidate();}},
  zoom(delta){const next=Math.max(5.8,Math.min(68,dist*Math.exp(Math.max(-600,Math.min(600,delta))*.001)));if(next!==dist){dist=next;invalidate();}},
@@ -185,10 +189,10 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  },
  getSelectedMaterial:()=>selection?.resource===res?selection.part.materialId??null:null,
  clearSelection(){if(selection){selection=null;invalidate();}},
- setPaused(value){if(paused===value)return;paused=value;if(paused){suspend();if(!gl.isContextLost())gl.flush();}else invalidate();},
+ setPaused(value){if(paused===value)return;paused=value;if(paused){suspend();if(!gl.isContextLost()){glErrorPending=true;gl.flush();}}else invalidate();},
  setContinuousRendering(enabled){if(forceContinuous!==enabled){forceContinuous=enabled;invalidate();}},
  setWireframe(v){if(wire!==v){wire=v;invalidate();}},setAutoRotate(v){if(rotate!==v){rotate=v;invalidate();}},compileShader,getShader:()=>source,
- getMetrics(){if(!stats.glError)stats.glError=gl.getError();if(samplesDirty){sorted.set(freq);sorted.fill(Infinity,used);sorted.sort();stats.p95FrameMs=sorted[Math.ceil(used*.95)-1];samplesDirty=false;}return stats;},
+ getMetrics(){if(glErrorPending){glErrorPending=false;if(!stats.glError)stats.glError=gl.getError();}if(samplesDirty){sorted.set(freq);sorted.fill(Infinity,used);sorted.sort();stats.p95FrameMs=sorted[Math.ceil(used*.95)-1];samplesDirty=false;}return stats;},
  captureOrbit,exportGLB:()=>exportGLB(state,res.parts,captureOrbit()),exportHTML:()=>exportHTML({...state,shader:source},captureOrbit()),
  exportPNG(){
   const w=canvas.width,h=canvas.height,lastDraws=stats.drawCalls,lastTriangles=stats.triangles;
