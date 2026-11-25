@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 const fixtures: Record<string, string | [string, string]> = {
+  'Missed storage events replay durable revisions exactly once and preserve volatile work':
+    'missed-storage-event.mjs',
   'Project history binds pending ownership under concurrent claims and storage failures':
     'owner-queue.mjs',
   'Lost acknowledgments replay only for the owner after account changes and reload':
