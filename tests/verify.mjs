@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { verifyFirebaseFrame } from './support/verify-firebase-frame.mjs';
+import { verifyLocalTiming } from './support/verify-local-timing.mjs';
 import {
   verifySpecimenEditor,
   captureMobileSpecimen,
@@ -44,9 +45,9 @@ function observe(page) {
   });
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function boot(page) {
+async function boot(page, url = base) {
   observe(page);
-  await page.goto(base, { waitUntil: 'load' });
+  await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__VIEWPORTNANO__?.ready, undefined, { timeout: 30000 });
   await page.waitForFunction(() => window.__VIEWPORTNANO__.getMetrics()?.drawCalls > 0);
 }
@@ -834,6 +835,8 @@ try {
   await captureMobileSpecimen(phone, picture);
   console.log('Mobile sampled', JSON.stringify(small));
   await mobile.close();
+  console.log('Measuring first and repeated Airplane submissions on fresh pages');
+  report.localPromptTiming = await verifyLocalTiming(browser, base, boot);
   assert.deepEqual(errors, [], 'Unexpected console, WebGL or page errors');
   assert.deepEqual(network, [], 'Cold local build requested external network resources');
   report.firebaseAdapter = await verifyFirebaseFrame(browser, base, project);
