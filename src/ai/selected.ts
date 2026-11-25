@@ -18,13 +18,18 @@ function refersToSelection(text:string) {
 
 const sceneSubject=/\b(?:scene|environment|reactor|torii|alpine|lab|mech|cathedral|arch(?:es)?|pillars?|columns?|rings?|torus|towers?|spires?|orbs?|spheres?)\b/i;
 
+// A comparison or spatial reference describes another asset. Keep subsequent
+// modifiers and edit clauses, so "near the rings by 20%" retains its amount.
+const referencePhrase=/\b(?:than|compared (?:to|with)|next to|near|beside|alongside|behind|above|below|in front of)\s+[^,;.!?\n]*?(?=[,;.!?\n]|\s+(?:and|but|then|while|without|by|to|at)\b|$)/gi;
+
 // Resolve direct pronouns only when the controller captured a pick. A named
 // scene or asset in an active clause supplies its own subject.
 function resolvePronouns(text:string,selection?:EditSelection) {
   if(!selection || !/\b(?:it|its)\b/i.test(text)) return text;
-  const {clauses,skipped}=requestedHolds(text);
+  const subject=text.replace(referencePhrase,phrase=>sceneSubject.test(phrase)?' ':phrase);
+  const {clauses,skipped}=requestedHolds(subject);
   if(clauses.some((clause,i)=>!skipped.has(i) && sceneSubject.test(clause))) return text;
-  return text.replace(/\b(make|turn|polish|set|adjust|reset|restore)\s+it\b/gi,'$1 this')
+  return subject.replace(/\b(make|turn|polish|set|adjust|reset|restore)\s+it\b/gi,'$1 this')
     .replace(/\bits\s+(?=(?:roughness|metalness|metallicity|material|exposure|brightness|warmth|wetness|fog|bloom)\b)/gi,'selected ');
 }
 
