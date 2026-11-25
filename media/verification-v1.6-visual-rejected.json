@@ -21,7 +21,7 @@
     },
     "rawPixelObservation": "QA inspected center(195,200) and(195,356) as RGBA(0,0,0,0), with the neighboring x9 pixel opaque. The displayed black rectangle contains transparent missing pixels."
   },
-  "disposition": "Publication withheld. The five automatic receipts are retained as successful assertion evidence, not approval of the captured images. A bounded focused diagnostic must identify the capture failure before a corrected release gate. No pixels are repaired or flattened.",
+  "disposition": "Publication withheld for this run. The five automatic receipts are retained as successful assertion evidence, not approval of the captured images. Focused diagnostics reproduced the missing alpha under software compositing with both screenshot methods, while ordinary composition produced intact opaque mobile images. A fresh complete gate with mandatory alpha validation is required. No pixels are repaired or flattened.",
   "alphaStudy": [
     {
       "file": "alpine-1920x1080.png",
@@ -896,6 +896,468 @@
       ]
     },
     "finding": "The same-state screenshot reproduces transparent holes immediately and after six ordinary pointer-free RAFs. The corresponding actual WebGL canvas pixels are opaque and contain the expected material, alpha:false context reports GL0, html/body backgrounds are opaque, and hit-testing finds the stage rather than a hidden editor. This localizes the missing pixels to the page/compositor capture path; waiting alone did not fix it. A capture-method differential is separate work."
+  },
+  "captureMethodDifferential": {
+    "retainedArtifacts": "/workspace/tmp/vn-headless/v16-paused-capture-differential",
+    "pair": {
+      "build": {
+        "version": "ae378ed76736",
+        "coreGzipBytes": 58544
+      },
+      "fromViewMs": 38.77537899999879,
+      "fromSurfaceMs": 29.84660399999848,
+      "stamp": {
+        "state": {
+          "scene": "lab",
+          "params": {
+            "exposure": 1.12,
+            "roughness": 0.48,
+            "metalness": 0.32,
+            "wetness": 0.72,
+            "lightWarmth": 0.64,
+            "fog": 0.24,
+            "bloom": 0.35
+          },
+          "shader": null
+        },
+        "revision": 2,
+        "metrics": {
+          "glError": 0,
+          "fps": 10.86792009328446,
+          "frameMs": 92.01392643822649,
+          "p95FrameMs": 216.65500000000065,
+          "cpuMs": 0.13499999791383743,
+          "drawCalls": 10,
+          "triangles": 30040,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 224,
+          "height": 485,
+          "quality": "Adaptive"
+        }
+      },
+      "after": {
+        "state": {
+          "scene": "lab",
+          "params": {
+            "exposure": 1.12,
+            "roughness": 0.48,
+            "metalness": 0.32,
+            "wetness": 0.72,
+            "lightWarmth": 0.64,
+            "fog": 0.24,
+            "bloom": 0.35
+          },
+          "shader": null
+        },
+        "revision": 2,
+        "metrics": {
+          "glError": 0,
+          "fps": 10.86792009328446,
+          "frameMs": 92.01392643822649,
+          "p95FrameMs": 216.65500000000065,
+          "cpuMs": 0.13499999791383743,
+          "drawCalls": 10,
+          "triangles": 30040,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 224,
+          "height": 485,
+          "quality": "Adaptive"
+        }
+      }
+    },
+    "comparison": {
+      "nonopaqueA": 90320,
+      "nonopaqueB": 90320,
+      "shared": 238840,
+      "same": 238840,
+      "large": 0,
+      "max": 0,
+      "meanAbsolute": 0,
+      "coords": [
+        {
+          "x": 195,
+          "y": 200,
+          "a": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            17,
+            17,
+            18,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 356,
+          "a": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            98,
+            114,
+            118,
+            255
+          ]
+        },
+        {
+          "x": 9,
+          "y": 200,
+          "a": [
+            15,
+            15,
+            15,
+            255
+          ],
+          "b": [
+            15,
+            15,
+            15,
+            255
+          ],
+          "raw": [
+            14,
+            14,
+            14,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 125,
+          "a": [
+            14,
+            15,
+            14,
+            255
+          ],
+          "b": [
+            14,
+            15,
+            14,
+            255
+          ],
+          "raw": [
+            13,
+            14,
+            13,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 358,
+          "a": [
+            96,
+            111,
+            115,
+            255
+          ],
+          "b": [
+            96,
+            111,
+            115,
+            255
+          ],
+          "raw": [
+            97,
+            112,
+            116,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 94,
+          "a": [
+            237,
+            234,
+            228,
+            255
+          ],
+          "b": [
+            237,
+            234,
+            228,
+            255
+          ],
+          "raw": [
+            13,
+            13,
+            13,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 400,
+          "a": [
+            139,
+            65,
+            50,
+            255
+          ],
+          "b": [
+            139,
+            65,
+            50,
+            255
+          ],
+          "raw": [
+            42,
+            50,
+            53,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 515,
+          "a": [
+            17,
+            19,
+            23,
+            255
+          ],
+          "b": [
+            17,
+            19,
+            23,
+            255
+          ],
+          "raw": [
+            52,
+            52,
+            49,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 815,
+          "a": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            57,
+            59,
+            57,
+            255
+          ]
+        }
+      ]
+    },
+    "supervision": {
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 21,
+          "parent": 2,
+          "group": 21,
+          "start": "3738282"
+        },
+        {
+          "pid": 39,
+          "parent": 21,
+          "group": 21,
+          "start": "3738347"
+        },
+        {
+          "pid": 52,
+          "parent": 21,
+          "group": 52,
+          "start": "3738359"
+        },
+        {
+          "pid": 71,
+          "parent": 54,
+          "group": 52,
+          "start": "3738363"
+        },
+        {
+          "pid": 73,
+          "parent": 52,
+          "group": 52,
+          "start": "3738364"
+        }
+      ]
+    },
+    "finding": "Same paused frame, fromSurface:false and true produced byte-identical invalid images, each with90320 nonopaque pixels including89297 fully transparent. All238840 shared opaque pixels matched. The screenshot method did not resolve the software-compositor failure."
+  },
+  "ordinaryCompositorDiagnostic": {
+    "retainedArtifacts": "/workspace/tmp/vn-headless/v16-ordinary-compositor-mobile",
+    "state": {
+      "stamp": {
+        "state": {
+          "scene": "lab",
+          "params": {
+            "exposure": 1.12,
+            "roughness": 0.48,
+            "metalness": 0.32,
+            "wetness": 0.72,
+            "lightWarmth": 0.64,
+            "fog": 0.24,
+            "bloom": 0.35
+          },
+          "shader": null
+        },
+        "revision": 2,
+        "metrics": {
+          "glError": 0,
+          "fps": 6.9365781273541005,
+          "frameMs": 144.16330093025877,
+          "p95FrameMs": 799.9649999999965,
+          "cpuMs": 1.1799999997019768,
+          "drawCalls": 10,
+          "triangles": 30040,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 224,
+          "height": 485,
+          "quality": "Adaptive"
+        }
+      },
+      "build": {
+        "version": "ae378ed76736",
+        "coreGzipBytes": 58544
+      },
+      "graphics": {
+        "gpuCompositing": "enabled",
+        "rasterization": "enabled"
+      },
+      "captureMs": 67.04499500000384
+    },
+    "opacity": {
+      "selected-material-390x844.png": {
+        "width": 390,
+        "height": 844,
+        "nonopaque": 0,
+        "center": [
+          17,
+          18,
+          18,
+          255
+        ],
+        "lower": [
+          98,
+          114,
+          118,
+          255
+        ],
+        "bottom": [
+          57,
+          59,
+          57,
+          255
+        ]
+      },
+      "mobile-390x844.png": {
+        "width": 390,
+        "height": 844,
+        "nonopaque": 0,
+        "center": [
+          129,
+          118,
+          113,
+          255
+        ],
+        "lower": [
+          113,
+          38,
+          31,
+          255
+        ],
+        "bottom": [
+          65,
+          69,
+          64,
+          255
+        ]
+      },
+      "raw-canvas.png": {
+        "width": 224,
+        "height": 485,
+        "nonopaque": 0,
+        "center": [
+          17,
+          17,
+          18,
+          255
+        ],
+        "lower": [
+          98,
+          114,
+          118,
+          255
+        ],
+        "bottom": [
+          57,
+          59,
+          57,
+          255
+        ]
+      }
+    },
+    "supervision": {
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 22,
+          "parent": 2,
+          "group": 22,
+          "start": "3756791"
+        },
+        {
+          "pid": 37,
+          "parent": 22,
+          "group": 22,
+          "start": "3756843"
+        },
+        {
+          "pid": 50,
+          "parent": 22,
+          "group": 50,
+          "start": "3756857"
+        },
+        {
+          "pid": 77,
+          "parent": 52,
+          "group": 50,
+          "start": "3756872"
+        }
+      ]
+    },
+    "finding": "Removing only --disable-gpu-compositing retained ANGLE/Vulkan SwiftShader and reported gpu_compositing enabled. Both phone viewport images were fully opaque; the selected specimen halo and inspector were independently inspected by lead and QA. Worker/native exit0. This focused result supports the capture configuration, not a performance improvement or explanation of prior GPU process exits."
   },
   "run": {
     "version": 1,

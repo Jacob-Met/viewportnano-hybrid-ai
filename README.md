@@ -67,7 +67,7 @@ bun run verify
 
 `CHROMIUM_PATH` overrides `/usr/bin/chromium`. The runner captures all four scenes, mobile layout, and selected-specimen inspectors at both sizes. It measures actual RAF timing, checks WebGL errors, exercises offline edits/undo/rollback, and validates material identity and factors through exports and reload. Separate first and repeated form submissions report router time, revision observation and the next RAF without treating that RAF as proof of GPU presentation. An optional `?diagnostics=1` page exposes bounded router phase records without retaining prompt content. Evidence goes under `media/`. Build metadata counts the complete distribution, including SDK chunks, service worker and metadata itself. Its initial executable core includes the main entry's transitive static imports, linked CSS and service worker; background offline precaching also downloads lazy Firebase chunks.
 
-The headless configuration uses ANGLE SwiftShader with software compositing and records both the renderer and compositor modes. Five supervised phases preserve their own native logs, screenshots, exports and completion receipts. To keep a named run and explicitly resume it after an interrupted phase:
+The headless configuration uses ANGLE SwiftShader with ordinary Chromium compositing and records both modes. Captured pages have opaque backgrounds; full-resolution alpha validation rejects missing or partially transparent screenshot pixels while retaining the original file. Five supervised phases preserve their own native logs, screenshots, exports and completion receipts. To keep a named run and explicitly resume it after an interrupted phase:
 
 ```sh
 bun run verify --run ./tmp/verification-01
