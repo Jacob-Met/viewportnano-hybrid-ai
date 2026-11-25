@@ -31,6 +31,7 @@ export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter
   let syncing = false;
   let flushRequested = false;
   let networkEpoch = 0;
+  let identityVersion=0;
   const online = () => !disposed && !offline && networkAvailable();
   const cloudAllowed = () => configured && online() && mode !== 'only_on_device';
   const cancel = () => { pending?.abort(); pending = undefined; };
@@ -53,7 +54,7 @@ export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter
         if (!cloudAllowed() || epoch !== networkEpoch) throw new Error('Cloud connection cancelled.');
         const frame = sdk.createCloudFrame(config,n=>{threshold=n;},()=>{
           if(services===frame) services=undefined;
-        });
+        },()=>{if(services===frame) {++identityVersion;onOnline();}});
         services=frame;
         return frame;
       })();
@@ -63,14 +64,24 @@ export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter
     return opening;
   }
   async function flush() {
+    if (!cloudAllowed() || !revisions.canClaim()) return;
+    await revisions.ready;
     if (!cloudAllowed() || !revisions.next()) return;
     if (syncing) {flushRequested=true;return;}
     syncing = true;
     try {
       const cloud = await connect();
-      for (let revision = revisions.next(); revision && cloudAllowed() && services === cloud; revision = revisions.next()) {
+      const active=()=>cloudAllowed() && services===cloud;
+      while(active() && revisions.next()) {
+        const version=identityVersion;
+        const sameOwner=()=>active() && identityVersion===version;
+        const uid=await cloud.currentUid();
+        if(!sameOwner()) continue;
+        const revision=await revisions.claimNext(uid,sameOwner);
+        if(!sameOwner()) continue;
+        if(!revision) break;
         await cloud.sync(revision);
-        revisions.synced(revision.id);
+        if(!await revisions.synced(revision.id,uid)) break;
       }
     } catch { /* Keep the local queue for the next write or reconnect. */ }
     finally {

@@ -31,7 +31,7 @@ function boot() {
     try {
       const sdk=await import('./services');
       if(disposed) return;
-      services=sdk.openCloud(config,value=>send({type:'threshold',value}));
+      services=sdk.openCloud(config,value=>send({type:'threshold',value}),()=>send({type:'auth-changed'}));
       port.onmessage=async(e:MessageEvent<CloudCommand>)=>{
         const cmd=e.data;
         if(disposed || !services || !cmd) return;
@@ -39,7 +39,10 @@ function boot() {
         const controller=new AbortController();
         jobs.set(cmd.id,controller);
         try {
-          if(cmd.type==='sync') {
+          if(cmd.type==='identity') {
+            const uid=await services.currentUid();
+            send({type:'identity',id:cmd.id,uid});
+          } else if(cmd.type==='sync') {
             await services.sync(cmd.entry);
             send({type:'result',id:cmd.id});
           } else if(cmd.type==='infer') {
