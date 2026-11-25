@@ -7,9 +7,13 @@ import {makeScene,cameras} from './scenes';
 import {defaultShader,geoVert,maskVert,maskFrag,shadowVert,shadowFrag,fullVert,atmosphereFrag,skyFrag,surfaceFrag,mayReadMaterialTime,blurFrag,toneFrag} from './shaders';
 import {exportGLB,exportHTML} from './exports';
 import {program,target,release,sceneResource,releaseScene,updateSpecimenMaterials,type Res,type Target,type Program} from './gpu';
-type MaterialProgram=Program & {readsTime:boolean;defaultScene:SceneState['scene']|null};
+type DefaultKey='generic'|'reactor'|'alpine';
+type MaterialProgram=Program & {readsTime:boolean;defaultKey:DefaultKey|null};
 type PausableEngine=Engine & {setPaused(value:boolean):void};
-const sceneIndex={torii:0,reactor:1,alpine:2,lab:3};
+const sceneIndex={torii:0,reactor:1,alpine:2,lab:3} as const;
+function defaultKey(scene:SceneState['scene']):DefaultKey{
+ return scene==='reactor'||scene==='alpine'?scene:'generic';
+}
 function withActiveShader(state:SceneState,active:string):SceneState{
  return (state.shader??defaultShader)===active?state:{...state,shader:active===defaultShader?null:active};
 }
@@ -17,20 +21,21 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  let state=initial,res=sceneResource(gl,makeScene(state),state.scene==='torii'),previous:SceneState|null=null,before:Res|null=null,beforeProgram:MaterialProgram|null=null;
  let selection:{part:Part;resource:Res;group:Res['groups'][number]}|null=null,showOutline=false;
  const mask=program(gl,maskVert,maskFrag);
- const defaults=new Map<SceneState['scene'],MaterialProgram>();
+ // Torii and Lab share the original generic default. Only reactor and alpine add variants.
+ const defaults=new Map<DefaultKey,MaterialProgram>();
  let beforeFallback:MaterialProgram|null=null;
  function materialProgram(src:string,scene:SceneState['scene']){
-  const canonical=src===defaultShader;
-  if(canonical){const existing=defaults.get(scene);if(existing)return existing;}
+  const key=src===defaultShader?defaultKey(scene):null;
+  if(key!==null){const existing=defaults.get(key);if(existing)return existing;}
   // Keep private scene animation separate from the public authored clock, including legacy GLSL names.
   let clock='viewportNanoSceneTime';while(src.includes(clock))clock+='_';
-  const p=program(gl,geoVert,surfaceFrag(src,clock,canonical?sceneIndex[scene]:undefined));
+  const p=program(gl,geoVert,surfaceFrag(src,clock,key!==null&&key!=='generic'?sceneIndex[key]:undefined));
   p.u.sceneClock=p.u[clock];
-  const material={...p,readsTime:mayReadMaterialTime(src),defaultScene:canonical?scene:null};
-  if(canonical)defaults.set(scene,material);
+  const material={...p,readsTime:mayReadMaterialTime(src),defaultKey:key};
+  if(key!==null)defaults.set(key,material);
   return material;
  }
- function releaseAuthored(p:MaterialProgram|null){if(p&&p.defaultScene===null)gl.deleteProgram(p.id);}
+ function releaseAuthored(p:MaterialProgram|null){if(p&&p.defaultKey===null)gl.deleteProgram(p.id);}
  let source=defaultShader,shader=materialProgram(source,initial.scene);
  const sun=program(gl,shadowVert,shadowFrag),sky=program(gl,fullVert,skyFrag),blur=program(gl,fullVert,blurFrag),tone=program(gl,fullVert,toneFrag);
  gl.useProgram(blur.id);gl.uniform1i(blur.u.source,0);gl.useProgram(tone.id);gl.uniform1i(tone.u.source,0);gl.uniform1i(tone.u.glow,1);
@@ -138,14 +143,14 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(dt>24){slow++;fast=0;}else if(dt<17.5){fast++;slow=0;}if(slow>=(software?4:18)&&quality>minimumScale){quality=Math.max(minimumScale,quality-.125);slow=0;}if(fast>=240&&quality<1){quality=Math.min(1,quality+.0625);fast=0;}}
  s=now/1000;if(rotate)az+=Math.min(dt,65)*.00008;const dpr=(software?1:Math.min(2,window.devicePixelRatio||1))*quality;
  resize(Math.round(width*dpr),Math.round(height*dpr));render();stats.cpuMs=performance.now()-start;stats.quality=quality>.95?'Studio':'Adaptive';schedule();}
- function compileShader(next:string,scene=state.scene):ShaderResult{if(next===source&&(shader.defaultScene===null||shader.defaultScene===scene))return {ok:true,log:''};try{const nextProgram=materialProgram(next,scene);releaseAuthored(shader);shader=nextProgram;source=next;state=withActiveShader(state,source);return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
+ function compileShader(next:string,scene=state.scene):ShaderResult{if(next===source&&(shader.defaultKey===null||shader.defaultKey===defaultKey(scene)))return {ok:true,log:''};try{const nextProgram=materialProgram(next,scene);releaseAuthored(shader);shader=nextProgram;source=next;state=withActiveShader(state,source);return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
  if(initial.shader!==null){compileShader(initial.shader);state=withActiveShader(initial,source);}document.addEventListener('visibilitychange',visibility);schedule();
  return {
  setState(next){const changed=next.scene!==state.scene;if(changed||(next.structures!==state.structures&&JSON.stringify(next.structures)!==JSON.stringify(state.structures))){const nr=sceneResource(gl,makeScene(next),next.scene==='torii');if(selection?.resource===res)selection=null;releaseScene(gl,res);res=nr;}
  else if(next.scene==='lab'&&next.materialOverrides!==state.materialOverrides)updateSpecimenMaterials(gl,res,next);
  if(changed){pendingOrbit=undefined;cam=cameras[next.scene];az=cam[0];el=cam[1];dist=cam[2];}
  const result=compileShader(next.shader??defaultShader,next.scene);
- if(!result.ok&&shader.defaultScene!==null&&shader.defaultScene!==next.scene)compileShader(source,next.scene);
+ if(!result.ok&&shader.defaultKey!==null&&shader.defaultKey!==defaultKey(next.scene))compileShader(source,next.scene);
  state=withActiveShader(next,source);},
  setComparison(prev,amount){split=Math.max(0,Math.min(1,amount));if(prev===previous)return;if(before){if(selection?.resource===before)selection=null;releaseScene(gl,before);before=null;}releaseAuthored(beforeProgram);beforeProgram=null;beforeFallback=null;previous=prev;
  if(prev){before=sceneResource(gl,makeScene(prev),prev.scene==='torii');try{beforeProgram=materialProgram(prev.shader||defaultShader,prev.scene);}catch{beforeFallback=materialProgram(defaultShader,prev.scene);}}},

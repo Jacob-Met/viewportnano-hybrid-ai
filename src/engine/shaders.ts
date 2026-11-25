@@ -68,8 +68,8 @@ export function mayReadMaterialTime(source:string):boolean{
  const remaining=code.slice(0,signature.index)+' '+code.slice(signature.index+signature[0].length);
  return /\btime\b/.test(remaining)||new RegExp('\\b'+signature[1]+'\\b').test(remaining);
 }
-export function surfaceFrag(user:string,sceneClock='viewportNanoSceneTime',defaultScene?:number){
- const sceneDeclaration=user===defaultShader&&defaultScene!==undefined?'const int scene='+defaultScene+';':'uniform int scene;';
+export function surfaceFrag(user:string,sceneClock='viewportNanoSceneTime',defaultScene?:1|2){
+ const sceneDeclaration=user===defaultShader&&(defaultScene===1||defaultScene===2)?'const int scene='+defaultScene+';':'uniform int scene;';
  return `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 world,norm;in vec4 lightPos;flat in vec4 paint,matProps;
