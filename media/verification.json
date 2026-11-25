@@ -10,7 +10,7 @@
       "scene": "reactor",
       "drawCalls": 9,
       "triangles": 68552,
-      "quantizedColors": 127
+      "quantizedColors": 128
     },
     {
       "scene": "alpine",
@@ -22,7 +22,7 @@
       "scene": "lab",
       "drawCalls": 9,
       "triangles": 29380,
-      "quantizedColors": 173
+      "quantizedColors": 169
     }
   ],
   "devices": {
@@ -35,14 +35,14 @@
         520
       ],
       "bufferResized": true,
-      "rafFPS": 0.85,
-      "rafP95Ms": 4033.17,
+      "rafFPS": 1.68,
+      "rafP95Ms": 2916.55,
       "metrics": {
         "glError": 0,
-        "fps": 0.6468371958805105,
-        "frameMs": 1545.984068895025,
-        "p95FrameMs": 3316.529999999999,
-        "cpuMs": 0.30000000074505806,
+        "fps": 1.1338938207880451,
+        "frameMs": 881.9167912080248,
+        "p95FrameMs": 2183.25,
+        "cpuMs": 0.2199999988079071,
         "drawCalls": 13,
         "triangles": 136518,
         "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -64,14 +64,14 @@
         844
       ],
       "bufferResized": true,
-      "rafFPS": 1.46,
-      "rafP95Ms": 2833.22,
+      "rafFPS": 6.25,
+      "rafP95Ms": 833.3,
       "metrics": {
         "glError": 0,
-        "fps": 1.03904411771195,
-        "frameMs": 962.4230414797707,
-        "p95FrameMs": 2433.2350000000006,
-        "cpuMs": 0.14999999850988388,
+        "fps": 4.30961358079238,
+        "frameMs": 232.03936530572577,
+        "p95FrameMs": 833.3049999999998,
+        "cpuMs": 0.255000002682209,
         "drawCalls": 13,
         "triangles": 107964,
         "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -82,52 +82,15 @@
       "canvasCoverage": 1,
       "visibleViewportFraction": 0.8532098276673958,
       "horizontalOverflow": false,
-      "quantizedColors": 169
+      "quantizedColors": 168
     }
   },
-  "exports": {
-    "glb": {
-      "bytes": 178836,
-      "nodes": 90,
-      "meshes": 16,
-      "meshNodes": 89,
-      "camera": {
-        "aspect": 1.7777777777777777,
-        "verticalFovRadians": 0.8815016955588442,
-        "orbitPreserved": true
-      }
-    },
-    "png": {
-      "bytes": 2750693,
-      "width": 1920,
-      "height": 1080
-    },
-    "html": {
-      "camera": {
-        "scene": "lab",
-        "azimuth": -0.21,
-        "elevation": 0.35,
-        "distance": 13.777684266021861,
-        "aspect": 1.7777777777777777
-      },
-      "bytes": 51665,
-      "offline": true,
-      "quantizedColors": 167
-    }
-  },
-  "errors": [],
-  "externalRequests": [],
-  "build": {
-    "version": "4f2e025a5f02",
-    "coreGzipBytes": 48651
-  },
-  "chromium": "158.0.8127.0",
   "steadyState": {
     "desktop": {
       "settling": {
         "stableFrames": 30,
         "observedFrames": 30,
-        "elapsedMs": 59936,
+        "elapsedMs": 14139,
         "width": 672,
         "height": 378
       },
@@ -141,14 +104,14 @@
           378
         ],
         "bufferResized": false,
-        "rafFPS": 1.22,
-        "rafP95Ms": 1599.93,
+        "rafFPS": 2.55,
+        "rafP95Ms": 816.64,
         "metrics": {
           "glError": 0,
-          "fps": 1.1001315696372338,
-          "frameMs": 908.9821868576574,
-          "p95FrameMs": 3966.510000000002,
-          "cpuMs": 0.6999999992549419,
+          "fps": 2.651073828593584,
+          "frameMs": 377.2056399238447,
+          "p95FrameMs": 2016.5900000000001,
+          "cpuMs": 0.7800000011920929,
           "drawCalls": 13,
           "triangles": 136518,
           "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -164,8 +127,8 @@
     "mobile": {
       "settling": {
         "stableFrames": 30,
-        "observedFrames": 35,
-        "elapsedMs": 26083,
+        "observedFrames": 40,
+        "elapsedMs": 7506,
         "width": 224,
         "height": 485
       },
@@ -179,14 +142,14 @@
           485
         ],
         "bufferResized": false,
-        "rafFPS": 1.66,
-        "rafP95Ms": 1066.63,
+        "rafFPS": 6,
+        "rafP95Ms": 366.66,
         "metrics": {
           "glError": 0,
-          "fps": 1.4324786065942132,
-          "frameMs": 698.0907047383752,
-          "p95FrameMs": 2433.2350000000006,
-          "cpuMs": 0.1550000011920929,
+          "fps": 6.265457747955298,
+          "frameMs": 159.60525794405766,
+          "p95FrameMs": 483.3100000000013,
+          "cpuMs": 0.17000000178813934,
           "drawCalls": 13,
           "triangles": 107964,
           "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -199,6 +162,234 @@
         "horizontalOverflow": false
       }
     }
+  },
+  "exports": {
+    "glb": {
+      "bytes": 178836,
+      "nodes": 90,
+      "meshes": 16,
+      "meshNodes": 89,
+      "camera": {
+        "aspect": 1.7777777777777777,
+        "verticalFovRadians": 0.8815016955588442,
+        "orbitPreserved": true
+      }
+    },
+    "png": {
+      "bytes": 2750942,
+      "width": 1920,
+      "height": 1080
+    },
+    "html": {
+      "camera": {
+        "scene": "lab",
+        "azimuth": -0.21,
+        "elevation": 0.35,
+        "distance": 13.777684266021861,
+        "aspect": 1.7777777777777777
+      },
+      "bytes": 51688,
+      "offline": true,
+      "quantizedColors": 167
+    }
+  },
+  "captureAttempts": [
+    {
+      "picture": "desktop-1920x1080.png",
+      "browserPhaseId": 1,
+      "method": "Page.captureScreenshot",
+      "fromSurface": false,
+      "startedAt": "2026-11-25T05:17:37.766Z",
+      "phase": "complete",
+      "captureMs": 10790.956429999998,
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "endedAt": "2026-11-25T05:18:02.012Z",
+      "elapsedMs": 24245.446984999995
+    },
+    {
+      "picture": "reactor-1920x1080.png",
+      "browserPhaseId": 1,
+      "method": "Page.captureScreenshot",
+      "fromSurface": false,
+      "startedAt": "2026-11-25T05:18:07.325Z",
+      "phase": "complete",
+      "captureMs": 11254.574370000002,
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "endedAt": "2026-11-25T05:18:23.248Z",
+      "elapsedMs": 15922.581614999988
+    },
+    {
+      "picture": "alpine-1920x1080.png",
+      "browserPhaseId": 1,
+      "method": "Page.captureScreenshot",
+      "fromSurface": false,
+      "startedAt": "2026-11-25T05:18:29.385Z",
+      "phase": "complete",
+      "captureMs": 9011.294697999998,
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "endedAt": "2026-11-25T05:18:50.267Z",
+      "elapsedMs": 20881.630462
+    },
+    {
+      "picture": "lab-1920x1080.png",
+      "browserPhaseId": 1,
+      "method": "Page.captureScreenshot",
+      "fromSurface": false,
+      "startedAt": "2026-11-25T05:18:55.522Z",
+      "phase": "complete",
+      "captureMs": 4812.541029999993,
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "endedAt": "2026-11-25T05:19:06.252Z",
+      "elapsedMs": 10729.461287999991
+    },
+    {
+      "picture": "selected-material-1920x1080.png",
+      "browserPhaseId": 1,
+      "method": "Page.captureScreenshot",
+      "fromSurface": false,
+      "startedAt": "2026-11-25T05:19:19.798Z",
+      "phase": "complete",
+      "captureMs": 4623.900708000001,
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "endedAt": "2026-11-25T05:19:28.805Z",
+      "elapsedMs": 9008.058723000024
+    },
+    {
+      "picture": "standalone-html-viewport",
+      "browserPhaseId": 1,
+      "method": "Page.captureScreenshot",
+      "fromSurface": false,
+      "startedAt": "2026-11-25T05:19:51.310Z",
+      "phase": "complete",
+      "captureMs": 1024.7726870000188,
+      "opacity": {
+        "pixelsChecked": 2073600,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "endedAt": "2026-11-25T05:20:01.654Z",
+      "elapsedMs": 10343.590693000006
+    },
+    {
+      "picture": "mobile-390x844.png",
+      "browserPhaseId": 2,
+      "method": "Page.captureScreenshot",
+      "fromSurface": false,
+      "startedAt": "2026-11-25T05:20:34.176Z",
+      "phase": "complete",
+      "captureMs": 3369.2591570000004,
+      "opacity": {
+        "pixelsChecked": 329160,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "endedAt": "2026-11-25T05:20:38.800Z",
+      "elapsedMs": 4623.595327999999
+    },
+    {
+      "picture": "selected-material-390x844.png",
+      "browserPhaseId": 2,
+      "method": "Page.captureScreenshot",
+      "fromSurface": false,
+      "startedAt": "2026-11-25T05:20:39.810Z",
+      "phase": "complete",
+      "captureMs": 2760.974064000002,
+      "opacity": {
+        "pixelsChecked": 329160,
+        "nonOpaquePixels": 0,
+        "fullyTransparentPixels": 0
+      },
+      "endedAt": "2026-11-25T05:20:43.304Z",
+      "elapsedMs": 3494.2275459999983
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "build": {
+    "version": "ae378ed76736",
+    "coreGzipBytes": 58544
+  },
+  "browserPhases": [
+    {
+      "id": 1,
+      "name": "desktop",
+      "startedAt": "2026-11-25T05:16:46.153Z",
+      "version": "158.0.8127.0",
+      "closedAt": "2026-11-25T05:20:12.542Z",
+      "graphics": {
+        "gpuCompositing": "enabled",
+        "rasterization": "enabled"
+      }
+    },
+    {
+      "id": 2,
+      "name": "mobile",
+      "startedAt": "2026-11-25T05:20:14.038Z",
+      "version": "158.0.8127.0",
+      "closedAt": "2026-11-25T05:20:43.818Z",
+      "graphics": {
+        "gpuCompositing": "enabled",
+        "rasterization": "enabled"
+      }
+    },
+    {
+      "id": 3,
+      "name": "ordinary-timing",
+      "startedAt": "2026-11-25T05:20:45.016Z",
+      "version": "158.0.8127.0",
+      "closedAt": "2026-11-25T05:21:24.469Z",
+      "graphics": {
+        "gpuCompositing": "enabled",
+        "rasterization": "enabled"
+      }
+    },
+    {
+      "id": 4,
+      "name": "diagnostic-timing",
+      "startedAt": "2026-11-25T05:21:25.801Z",
+      "version": "158.0.8127.0",
+      "closedAt": "2026-11-25T05:21:46.308Z",
+      "graphics": {
+        "gpuCompositing": "enabled",
+        "rasterization": "enabled"
+      }
+    },
+    {
+      "id": 5,
+      "name": "controlled-adapter",
+      "startedAt": "2026-11-25T05:21:47.530Z",
+      "version": "158.0.8127.0",
+      "closedAt": "2026-11-25T05:21:47.976Z",
+      "graphics": {
+        "gpuCompositing": "enabled",
+        "rasterization": "enabled"
+      }
+    }
+  ],
+  "chromium": "158.0.8127.0",
+  "graphics": {
+    "gpuCompositing": "enabled",
+    "rasterization": "enabled"
   },
   "screenshots": {
     "desktop-1920x1080.png": {
@@ -217,7 +408,7 @@
         "width": 672,
         "height": 378
       },
-      "quantizedColors": 127
+      "quantizedColors": 128
     },
     "alpine-1920x1080.png": {
       "width": 1920,
@@ -235,7 +426,7 @@
         "width": 672,
         "height": 378
       },
-      "quantizedColors": 173
+      "quantizedColors": 169
     },
     "selected-material-1920x1080.png": {
       "width": 1920,
@@ -244,7 +435,7 @@
         "width": 672,
         "height": 378
       },
-      "quantizedColors": 179
+      "quantizedColors": 181
     },
     "mobile-390x844.png": {
       "width": 390,
@@ -253,7 +444,7 @@
         "width": 224,
         "height": 485
       },
-      "quantizedColors": 169
+      "quantizedColors": 168
     },
     "selected-material-390x844.png": {
       "width": 390,
@@ -297,7 +488,7 @@
   "offline": {
     "backend": "local",
     "label": "Local Hybrid Demo",
-    "latencyMs": 22.229999996721745,
+    "latencyMs": 66.57500000298023,
     "inputTokens": null,
     "outputTokens": null,
     "costUSD": 0,
@@ -332,11 +523,247 @@
     "invalidSavedShaderRecovered": true,
     "malformedSceneRejected": true
   },
+  "localPromptTiming": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "prompt": "warmer light and wetter stone",
+    "firstEdit": {
+      "submitToRevisionObservedMs": 17.859999999403954,
+      "submitToNextRafMs": 27.58500000089407,
+      "routerLatencyMs": 13.540000006556511,
+      "backend": "local",
+      "offline": true,
+      "trace": null
+    },
+    "repeatedEdits": [
+      {
+        "submitToRevisionObservedMs": 54.17000000178814,
+        "submitToNextRafMs": 61.74000000208616,
+        "routerLatencyMs": 53.32999999821186,
+        "backend": "local",
+        "offline": true,
+        "trace": null
+      },
+      {
+        "submitToRevisionObservedMs": 56.92499999701977,
+        "submitToNextRafMs": 301.679999999702,
+        "routerLatencyMs": 54.19500000029802,
+        "backend": "local",
+        "offline": true,
+        "trace": null
+      },
+      {
+        "submitToRevisionObservedMs": 53.38499999791384,
+        "submitToNextRafMs": 114.61499999463558,
+        "routerLatencyMs": 52.229999996721745,
+        "backend": "local",
+        "offline": true,
+        "trace": null
+      },
+      {
+        "submitToRevisionObservedMs": 54.92499999701977,
+        "submitToNextRafMs": 186.0050000026822,
+        "routerLatencyMs": 52.49000000208616,
+        "backend": "local",
+        "offline": true,
+        "trace": null
+      }
+    ],
+    "nativeModelAPIPresent": true,
+    "diagnostic": {
+      "nativeModelAPIPresent": true,
+      "sample": {
+        "submitToRevisionObservedMs": 65,
+        "submitToNextRafMs": 66.42499999701977,
+        "routerLatencyMs": 61.66499999910593,
+        "backend": "local",
+        "offline": true,
+        "trace": {
+          "runId": 1,
+          "elapsedMs": 61.66499999910593,
+          "outcome": "completed",
+          "backend": "local",
+          "readiness": "started",
+          "resident": false,
+          "phases": [
+            {
+              "name": "selection",
+              "startMs": 0.034999996423721313,
+              "endMs": 53.65999999642372,
+              "outcome": "completed"
+            },
+            {
+              "name": "readiness",
+              "startMs": 53.70999999344349,
+              "endMs": 57.729999996721745,
+              "outcome": "completed"
+            },
+            {
+              "name": "local-compile",
+              "startMs": 57.73999999463558,
+              "endMs": 61.60999999940395,
+              "outcome": "completed"
+            }
+          ]
+        }
+      }
+    }
+  },
   "firebaseAdapter": {
     "fixture": true,
     "device": "firebase-device",
     "cloud": "firebase-cloud",
     "cloudRequests": 1
   },
-  "verified": true
+  "verified": true,
+  "provenance": {
+    "runId": "40152a8b-5cf1-4114-8aaa-d824a442b470",
+    "fingerprint": {
+      "build": "ae378ed76736",
+      "app": "47e943636d04d58e6141ea9b744ef766f41053b11e75229ec800fb71e6fa776f",
+      "dist": "d463d753e994e84eab956fcf14530deeb74f26212e5a6b2a3e6f3f0cc6510c84",
+      "tests": "4b43c5d5a1a72d22c97c0e022c7a7f86a0f2e71315f6f82ad01ad2f286eb6fc2",
+      "chromium": "d2787d49d12ab92f7746551d0427638dc80af3af6d96a57b9f1d3e260969d816",
+      "playwright": "1.65.1",
+      "bun": "1.4.5",
+      "platform": "linux",
+      "arch": "x64",
+      "launchEnvironment": "d490b7cf9fd4148290509ca111d6b6f7b6225d770fb0f59edfb57a8204733b0e",
+      "id": "94a4b839f044d7b4b00587e7f0a0035e326ccf90d5d49d274defb5e95e49c04a"
+    },
+    "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+    "attempts": [
+      {
+        "phase": "desktop",
+        "attempt": "desktop-481ebd10-5833-45a2-8cc4-8bac270cf65d",
+        "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+        "startedAt": "2026-11-25T05:16:45.187Z",
+        "endedAt": "2026-11-25T05:20:13.452Z",
+        "files": {
+          "desktop-1920x1080.png": {
+            "bytes": 2036812,
+            "sha256": "bc8aaf75443e87ffa50d15ea5252b67435732eedf874fcb8a76e26fd7b7055e1"
+          },
+          "reactor-1920x1080.png": {
+            "bytes": 1628539,
+            "sha256": "8110f3e0e38e954b5227c151edc117233dc58725ddcb0574851b7538cdcfea03"
+          },
+          "alpine-1920x1080.png": {
+            "bytes": 1930684,
+            "sha256": "77cc3939ed8334398cebe75cfc112ab987a3aca780fd3c639fa842d4a7759060"
+          },
+          "lab-1920x1080.png": {
+            "bytes": 1325761,
+            "sha256": "207f6e0ec71c19f7730fe67ac942944aa681983b2976c7583789517afa8d328e"
+          },
+          "selected-material-1920x1080.png": {
+            "bytes": 1275549,
+            "sha256": "36036441d69d85e6126675c5c7de02d052c0793a704a2b791f231ba5f5d8cf85"
+          },
+          "standalone-viewport.png": {
+            "bytes": 1671654,
+            "sha256": "0c9009b90453c49ab1146f7741a3e333b67318218930bd7baedfa337d1ea8dcd"
+          },
+          "scene.png": {
+            "bytes": 2750942,
+            "sha256": "4c7b15e0b70b08053ba42870b456fbccf4f2e880cc4e0b5aa7d62733d9c4247c"
+          },
+          "scene.glb": {
+            "bytes": 178836,
+            "sha256": "7ff872e799f906e8399b52018e7bd134f80d60c7633e7b5f56ff575f8c9076da"
+          },
+          "scene.html": {
+            "bytes": 51688,
+            "sha256": "8677c2650f5f9dcc6f4d7b49cc6f02ea467ef1eca596e114e9e9c20e901a2691"
+          },
+          "checkpoint.json": {
+            "bytes": 9247,
+            "sha256": "d05068edb123c61d4a2cc5c141dfe84a7f240f136ac8bd8b87aa38ced214babf"
+          },
+          "native.log": {
+            "bytes": 9436,
+            "sha256": "b4112dc237e75a7d5c549b64c4943511e08ea0795022e3885f7a140cfe035eec"
+          }
+        }
+      },
+      {
+        "phase": "mobile",
+        "attempt": "mobile-586ceb30-70fe-4e3f-bfd9-835ad5f4de96",
+        "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+        "startedAt": "2026-11-25T05:20:13.482Z",
+        "endedAt": "2026-11-25T05:20:44.517Z",
+        "files": {
+          "mobile-390x844.png": {
+            "bytes": 382287,
+            "sha256": "4d0ee9888bdacb226c9c8484d006437bfdadc6cab673d4ef95c901d5eff27546"
+          },
+          "selected-material-390x844.png": {
+            "bytes": 232704,
+            "sha256": "ea1ba2f365c3a555b32d6164c29d6fee1ad51f5c445cd3004b219fe251f5877e"
+          },
+          "checkpoint.json": {
+            "bytes": 3978,
+            "sha256": "1aef9f9f51d3913656647335e3cc5bcbddc18c707e7203bca173730371a4f681"
+          },
+          "native.log": {
+            "bytes": 5711,
+            "sha256": "52d7aecac78cd3273bf036ba5954fb8dc0ab5aeb9654e4e8e50a5ea1d8bc4ee9"
+          }
+        }
+      },
+      {
+        "phase": "ordinary-timing",
+        "attempt": "ordinary-timing-5b03f489-3141-4002-9f31-d4e3be703f14",
+        "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+        "startedAt": "2026-11-25T05:20:44.523Z",
+        "endedAt": "2026-11-25T05:21:25.045Z",
+        "files": {
+          "checkpoint.json": {
+            "bytes": 2021,
+            "sha256": "7e42d8494d671a63631fa0f499f5c279504b98770ad0ae071e3674dbe6a2d9c8"
+          },
+          "native.log": {
+            "bytes": 3628,
+            "sha256": "61becd6422e5d3893dae6dd0ce4e4c548c6bb868d8909e4555eac3faa0f6a16b"
+          }
+        }
+      },
+      {
+        "phase": "diagnostic-timing",
+        "attempt": "diagnostic-timing-8a725bf7-b809-4bba-bca3-4a38a68305d2",
+        "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+        "startedAt": "2026-11-25T05:21:25.047Z",
+        "endedAt": "2026-11-25T05:21:46.922Z",
+        "files": {
+          "checkpoint.json": {
+            "bytes": 1630,
+            "sha256": "8ed94dd8ce06a0799b2e7c72187b06a3db2dc85d1ff5f8f111269d0026fee9ca"
+          },
+          "native.log": {
+            "bytes": 3383,
+            "sha256": "714e3fdee4428d943f4dc081e97451703fa5e92b00b135acab66a2ac357d78d9"
+          }
+        }
+      },
+      {
+        "phase": "controlled-adapter",
+        "attempt": "controlled-adapter-8b16455b-78ab-4165-9539-f50038c6e8b2",
+        "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+        "startedAt": "2026-11-25T05:21:46.926Z",
+        "endedAt": "2026-11-25T05:21:48.965Z",
+        "files": {
+          "checkpoint.json": {
+            "bytes": 743,
+            "sha256": "88f4f450b13854ffdf4c331a91ba665b5e6efae580f9d340b52cdc47322e857a"
+          },
+          "native.log": {
+            "bytes": 3715,
+            "sha256": "18919a39d8b969a3a49acbcca8be64d1000fd2e72c47030827ce4dca0cd87adb"
+          }
+        }
+      }
+    ]
+  }
 }

@@ -1,60 +1,73 @@
 {
-  "version": "4f2e025a5f02",
-  "coreBytes": 146738,
-  "coreGzipBytes": 48651,
-  "assetBytes": 810942,
-  "metadataBytes": 1891,
-  "totalBytes": 812833,
+  "version": "ae378ed76736",
+  "coreAssets": [
+    "chunks/main-dd60dhtn.js",
+    "chunks/main-hsa9c43q.js",
+    "chunks/main-qte73213.js",
+    "main.css",
+    "main.js",
+    "sw.js"
+  ],
+  "coreBytes": 174631,
+  "coreGzipBytes": 58544,
+  "assetBytes": 816949,
+  "metadataBytes": 2149,
+  "totalBytes": 819098,
   "assets": [
     {
-      "file": "chunks/frame-fzxpvtgk.js",
-      "bytes": 1903,
-      "gzipBytes": 937
+      "file": "chunks/frame-abjdk2tn.js",
+      "bytes": 2178,
+      "gzipBytes": 1040
     },
     {
-      "file": "chunks/index.esm-6jrh4krq.js",
+      "file": "chunks/index.esm-8404hs2h.js",
+      "bytes": 35349,
+      "gzipBytes": 10907
+    },
+    {
+      "file": "chunks/index.esm-jhbrtz8j.js",
       "bytes": 426044,
-      "gzipBytes": 130380
+      "gzipBytes": 130389
     },
     {
-      "file": "chunks/index.esm-6yywp56n.js",
-      "bytes": 35351,
-      "gzipBytes": 10904
+      "file": "chunks/index.esm-v7kb9e0n.js",
+      "bytes": 90081,
+      "gzipBytes": 26539
     },
     {
-      "file": "chunks/index.esm-zg6whwpj.js",
-      "bytes": 89997,
-      "gzipBytes": 26531
-    },
-    {
-      "file": "chunks/inference-e5qsw91p.js",
+      "file": "chunks/inference-yr650dc1.js",
       "bytes": 37945,
-      "gzipBytes": 11906
+      "gzipBytes": 11909
     },
     {
-      "file": "chunks/main-17f4d3vc.js",
-      "bytes": 132,
-      "gzipBytes": 101
+      "file": "chunks/main-dd60dhtn.js",
+      "bytes": 139,
+      "gzipBytes": 135
     },
     {
-      "file": "chunks/main-a4k4hmh0.js",
+      "file": "chunks/main-hsa9c43q.js",
+      "bytes": 25833,
+      "gzipBytes": 10204
+    },
+    {
+      "file": "chunks/main-qk8agbjc.js",
+      "bytes": 29829,
+      "gzipBytes": 10027
+    },
+    {
+      "file": "chunks/main-qte73213.js",
       "bytes": 544,
       "gzipBytes": 410
     },
     {
-      "file": "chunks/main-de16m68v.js",
-      "bytes": 24853,
-      "gzipBytes": 9834
+      "file": "chunks/main-xckhy9dp.js",
+      "bytes": 132,
+      "gzipBytes": 103
     },
     {
-      "file": "chunks/main-z8x7rwd9.js",
-      "bytes": 29829,
-      "gzipBytes": 10026
-    },
-    {
-      "file": "chunks/services-ewg71g0v.js",
-      "bytes": 16108,
-      "gzipBytes": 6030
+      "file": "chunks/services-gp1h9g8y.js",
+      "bytes": 16561,
+      "gzipBytes": 6182
     },
     {
       "file": "favicon.svg",
@@ -78,8 +91,8 @@
     },
     {
       "file": "main.js",
-      "bytes": 131881,
-      "gzipBytes": 43707
+      "bytes": 135768,
+      "gzipBytes": 44005
     },
     {
       "file": "manifest.webmanifest",
@@ -88,13 +101,13 @@
     },
     {
       "file": "runtime.js",
-      "bytes": 2537,
-      "gzipBytes": 1162
+      "bytes": 2701,
+      "gzipBytes": 1227
     },
     {
       "file": "sw.js",
-      "bytes": 1188,
-      "gzipBytes": 603
+      "bytes": 1215,
+      "gzipBytes": 611
     }
   ]
 }

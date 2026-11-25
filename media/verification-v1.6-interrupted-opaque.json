@@ -1,0 +1,868 @@
+{
+  "release": "v1.6.0",
+  "automatedGatePassed": false,
+  "completedImageReviewPassed": true,
+  "releaseApproved": false,
+  "reason": "The existing execution session became unavailable during ordinary prompt timing. No terminal result, native close or external-watchdog completion was retained for that phase. Its receipt remains running and active.json is preserved; it is not declared successful or silently repaired.",
+  "scope": "Desktop and mobile have clean complete receipts and all nine raw images were independently inspected. A new full run uses a new directory and reuses none of these receipts. Released image evidence must come from its own completed run.",
+  "retainedRun": "/workspace/tmp/v16-opaque-ae378ed76736",
+  "run": {
+    "version": 1,
+    "id": "13c7fa5a-b163-4220-86a3-9d39715dfeea",
+    "startedAt": "2026-11-25T04:57:25.280Z",
+    "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+    "key": {
+      "build": "ae378ed76736",
+      "app": "47e943636d04d58e6141ea9b744ef766f41053b11e75229ec800fb71e6fa776f",
+      "dist": "d463d753e994e84eab956fcf14530deeb74f26212e5a6b2a3e6f3f0cc6510c84",
+      "tests": "4b43c5d5a1a72d22c97c0e022c7a7f86a0f2e71315f6f82ad01ad2f286eb6fc2",
+      "chromium": "d2787d49d12ab92f7746551d0427638dc80af3af6d96a57b9f1d3e260969d816",
+      "playwright": "1.65.1",
+      "bun": "1.4.5",
+      "platform": "linux",
+      "arch": "x64",
+      "launchEnvironment": "d490b7cf9fd4148290509ca111d6b6f7b6225d770fb0f59edfb57a8204733b0e",
+      "id": "94a4b839f044d7b4b00587e7f0a0035e326ccf90d5d49d274defb5e95e49c04a"
+    },
+    "completed": {
+      "desktop": "desktop-19c4d114-6a81-4971-91f5-f287282d99c2",
+      "mobile": "mobile-707a8496-373c-4336-8180-3d76b92fcbee"
+    },
+    "attempts": [
+      {
+        "phase": "desktop",
+        "attempt": "desktop-19c4d114-6a81-4971-91f5-f287282d99c2"
+      },
+      {
+        "phase": "mobile",
+        "attempt": "mobile-707a8496-373c-4336-8180-3d76b92fcbee"
+      },
+      {
+        "phase": "ordinary-timing",
+        "attempt": "ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13"
+      }
+    ],
+    "verified": false
+  },
+  "observation": {
+    "at": "2026-11-25T05:16:21.604Z",
+    "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+    "run": "/workspace/tmp/v16-opaque-ae378ed76736",
+    "attempt": "/workspace/tmp/v16-opaque-ae378ed76736/ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13",
+    "session": 26041,
+    "ownerServiceResponse": "Unknown process id 26041",
+    "savedSupervisor": {
+      "pid": 9,
+      "parent": 8,
+      "group": 1,
+      "start": "3791019"
+    },
+    "sizes": [
+      {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13/tmp/playwright_chromiumdev_profile-USlA2b",
+        "bytes": 79714
+      },
+      {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13/tmp/playwright-artifacts-mL7Bb2",
+        "bytes": 0
+      },
+      {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13/tmp/viewportnano-qa-yugVNz",
+        "bytes": 0
+      }
+    ],
+    "totalBytes": 79714,
+    "profileLockCheck": {
+      "code": 0,
+      "stdout": "/workspace/tmp/v16-opaque-ae378ed76736/ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13/tmp/playwright_chromiumdev_profile-USlA2b/Default/PersistentOriginTrials/LOCK: unlocked\n/workspace/tmp/v16-opaque-ae378ed76736/ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13/tmp/playwright_chromiumdev_profile-USlA2b/Default/shared_proto_db/metadata/LOCK: unlocked\n/workspace/tmp/v16-opaque-ae378ed76736/ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13/tmp/playwright_chromiumdev_profile-USlA2b/Default/shared_proto_db/LOCK: unlocked\n/workspace/tmp/v16-opaque-ae378ed76736/ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13/tmp/playwright_chromiumdev_profile-USlA2b/Default/Local Storage/leveldb/LOCK: unlocked",
+      "stderr": ""
+    },
+    "oldTestServer": {
+      "code": 7,
+      "stdout": "",
+      "stderr": "curl: (7) Failed to connect to 127.0.0.1 port 44441 after 0 ms: Could not connect to server"
+    },
+    "disk": "Filesystem       1B-blocks        Used Available Use% Mounted on\n/dev/vdb       20957446144 19760603136 106323968 100% /workspace",
+    "completion": "No terminal worker, browser exit, or watchdog cleanup record in this attempt. Cross-namespace PID liveness unverified."
+  },
+  "vision": {
+    "runRoot": "/workspace/tmp/v16-opaque-ae378ed76736",
+    "reviewer": "Lead",
+    "images": {
+      "desktop-1920x1080.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/desktop-19c4d114-6a81-4971-91f5-f287282d99c2/desktop-1920x1080.png",
+        "bytes": 2036982,
+        "sha256": "42d6027f1e2a4d35b24a893212b7d5880f62d09bf7dd6b0e9d2436527c2ccd81",
+        "inspected": true
+      },
+      "reactor-1920x1080.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/desktop-19c4d114-6a81-4971-91f5-f287282d99c2/reactor-1920x1080.png",
+        "bytes": 1622918,
+        "sha256": "cce608fe05f069d40bf51d43e5a49e7ee9568eda14d7b63af7166d8732df5620",
+        "inspected": true
+      },
+      "alpine-1920x1080.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/desktop-19c4d114-6a81-4971-91f5-f287282d99c2/alpine-1920x1080.png",
+        "bytes": 1930894,
+        "sha256": "d57b4f762ea8a1588f5bcaec5dbb0d3986909d3d759c897f32feaec12957e705",
+        "inspected": true
+      },
+      "lab-1920x1080.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/desktop-19c4d114-6a81-4971-91f5-f287282d99c2/lab-1920x1080.png",
+        "bytes": 1325788,
+        "sha256": "e32d6627c9f7829176cf87b6d56c3848ae8c60f3406a7e4c2c1b11f5274ebcb5",
+        "inspected": true
+      },
+      "selected-material-1920x1080.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/desktop-19c4d114-6a81-4971-91f5-f287282d99c2/selected-material-1920x1080.png",
+        "bytes": 1274822,
+        "sha256": "9fd83592199e94d2ebf8a7eda7b8f99b617be574a330c914debb163427f0f323",
+        "inspected": true
+      },
+      "scene.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/desktop-19c4d114-6a81-4971-91f5-f287282d99c2/scene.png",
+        "bytes": 2750509,
+        "sha256": "cb48d0727e46ff28a840348edc32e996a7a4301798f3e44af22da16f55e973f1",
+        "inspected": true
+      },
+      "standalone-viewport.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/desktop-19c4d114-6a81-4971-91f5-f287282d99c2/standalone-viewport.png",
+        "bytes": 1829602,
+        "sha256": "e3a9448c5c90b4fe4e49420de3db4cf22806c978914cba87b5c6646502925a76",
+        "inspected": true
+      },
+      "mobile-390x844.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/mobile-707a8496-373c-4336-8180-3d76b92fcbee/mobile-390x844.png",
+        "bytes": 382504,
+        "sha256": "fda13433400c2e8b9c5524789789acf5880a61ac149993f55dd20dd0ec080570",
+        "inspected": true
+      },
+      "selected-material-390x844.png": {
+        "path": "/workspace/tmp/v16-opaque-ae378ed76736/mobile-707a8496-373c-4336-8180-3d76b92fcbee/selected-material-390x844.png",
+        "bytes": 232707,
+        "sha256": "fa2535506b88ebb1fb40a6a92ed7794db19a9687b9451fb76e3785f780ae68a5",
+        "inspected": true
+      }
+    }
+  },
+  "complete": [
+    {
+      "phase": "desktop",
+      "receipt": {
+        "runId": "13c7fa5a-b163-4220-86a3-9d39715dfeea",
+        "phase": "desktop",
+        "attempt": "desktop-19c4d114-6a81-4971-91f5-f287282d99c2",
+        "fingerprint": "94a4b839f044d7b4b00587e7f0a0035e326ccf90d5d49d274defb5e95e49c04a",
+        "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+        "startedAt": "2026-11-25T04:57:25.282Z",
+        "status": "complete",
+        "workerExit": 0,
+        "nativeExit": 0,
+        "cleanClose": true,
+        "children": [
+          {
+            "pid": 26,
+            "parent": 9,
+            "group": 26,
+            "start": "3791074"
+          },
+          {
+            "pid": 44,
+            "parent": 26,
+            "group": 26,
+            "start": "3791148"
+          },
+          {
+            "pid": 57,
+            "parent": 26,
+            "group": 57,
+            "start": "3791174"
+          },
+          {
+            "pid": 77,
+            "parent": 59,
+            "group": 57,
+            "start": "3791179"
+          },
+          {
+            "pid": 79,
+            "parent": 57,
+            "group": 57,
+            "start": "3791180"
+          }
+        ],
+        "endedAt": "2026-11-25T05:01:58.758Z",
+        "files": {
+          "desktop-1920x1080.png": {
+            "bytes": 2036982,
+            "sha256": "42d6027f1e2a4d35b24a893212b7d5880f62d09bf7dd6b0e9d2436527c2ccd81"
+          },
+          "reactor-1920x1080.png": {
+            "bytes": 1622918,
+            "sha256": "cce608fe05f069d40bf51d43e5a49e7ee9568eda14d7b63af7166d8732df5620"
+          },
+          "alpine-1920x1080.png": {
+            "bytes": 1930894,
+            "sha256": "d57b4f762ea8a1588f5bcaec5dbb0d3986909d3d759c897f32feaec12957e705"
+          },
+          "lab-1920x1080.png": {
+            "bytes": 1325788,
+            "sha256": "e32d6627c9f7829176cf87b6d56c3848ae8c60f3406a7e4c2c1b11f5274ebcb5"
+          },
+          "selected-material-1920x1080.png": {
+            "bytes": 1274822,
+            "sha256": "9fd83592199e94d2ebf8a7eda7b8f99b617be574a330c914debb163427f0f323"
+          },
+          "standalone-viewport.png": {
+            "bytes": 1829602,
+            "sha256": "e3a9448c5c90b4fe4e49420de3db4cf22806c978914cba87b5c6646502925a76"
+          },
+          "scene.png": {
+            "bytes": 2750509,
+            "sha256": "cb48d0727e46ff28a840348edc32e996a7a4301798f3e44af22da16f55e973f1"
+          },
+          "scene.glb": {
+            "bytes": 178836,
+            "sha256": "7ff872e799f906e8399b52018e7bd134f80d60c7633e7b5f56ff575f8c9076da"
+          },
+          "scene.html": {
+            "bytes": 51688,
+            "sha256": "8677c2650f5f9dcc6f4d7b49cc6f02ea467ef1eca596e114e9e9c20e901a2691"
+          },
+          "checkpoint.json": {
+            "bytes": 9232,
+            "sha256": "0a4f0022ac17255681b6b18def6980c7a2a8ff5f70b5289872044e1ccb3bd6e2"
+          },
+          "native.log": {
+            "bytes": 9418,
+            "sha256": "b9d2007b792431482fa4b8fe115081ccd7e2e98d84329b5825770ca362891329"
+          }
+        }
+      },
+      "checkpoint": {
+        "phase": "desktop",
+        "scenes": [
+          {
+            "scene": "torii",
+            "drawCalls": 13,
+            "triangles": 136518,
+            "quantizedColors": 211
+          },
+          {
+            "scene": "reactor",
+            "drawCalls": 9,
+            "triangles": 68552,
+            "quantizedColors": 125
+          },
+          {
+            "scene": "alpine",
+            "drawCalls": 11,
+            "triangles": 47894,
+            "quantizedColors": 130
+          },
+          {
+            "scene": "lab",
+            "drawCalls": 9,
+            "triangles": 29380,
+            "quantizedColors": 173
+          }
+        ],
+        "devices": {
+          "desktop": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              924,
+              520
+            ],
+            "bufferResized": true,
+            "rafFPS": 2.37,
+            "rafP95Ms": 1299.95,
+            "metrics": {
+              "glError": 0,
+              "fps": 1.7902416211660177,
+              "frameMs": 558.5838180595317,
+              "p95FrameMs": 1116.625,
+              "cpuMs": 0.16499999910593033,
+              "drawCalls": 13,
+              "triangles": 136518,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 672,
+              "height": 378,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.9059716289426074,
+            "horizontalOverflow": false,
+            "quantizedColors": 211
+          }
+        },
+        "steadyState": {
+          "desktop": {
+            "settling": {
+              "stableFrames": 30,
+              "observedFrames": 30,
+              "elapsedMs": 14968,
+              "width": 672,
+              "height": 378
+            },
+            "settled": true,
+            "measurement": {
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "glError": 0,
+              "samples": 30,
+              "initialBuffer": [
+                672,
+                378
+              ],
+              "bufferResized": false,
+              "rafFPS": 1.99,
+              "rafP95Ms": 1066.63,
+              "metrics": {
+                "glError": 0,
+                "fps": 2.3790864088614065,
+                "frameMs": 420.329415642614,
+                "p95FrameMs": 1116.625,
+                "cpuMs": 0.11999999731779099,
+                "drawCalls": 13,
+                "triangles": 136518,
+                "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "width": 672,
+                "height": 378,
+                "quality": "Adaptive"
+              },
+              "canvasCoverage": 1,
+              "visibleViewportFraction": 0.9059716289426074,
+              "horizontalOverflow": false
+            }
+          }
+        },
+        "exports": {
+          "glb": {
+            "bytes": 178836,
+            "nodes": 90,
+            "meshes": 16,
+            "meshNodes": 89,
+            "camera": {
+              "aspect": 1.7777777777777777,
+              "verticalFovRadians": 0.8815016955588442,
+              "orbitPreserved": true
+            }
+          },
+          "png": {
+            "bytes": 2750509,
+            "width": 1920,
+            "height": 1080
+          },
+          "html": {
+            "camera": {
+              "scene": "lab",
+              "azimuth": -0.21,
+              "elevation": 0.35,
+              "distance": 13.777684266021861,
+              "aspect": 1.7777777777777777
+            },
+            "bytes": 51688,
+            "offline": true,
+            "quantizedColors": 166
+          }
+        },
+        "captureAttempts": [
+          {
+            "picture": "desktop-1920x1080.png",
+            "browserPhaseId": 1,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T04:58:16.875Z",
+            "phase": "complete",
+            "captureMs": 10470.682953000003,
+            "opacity": {
+              "pixelsChecked": 2073600,
+              "nonOpaquePixels": 0,
+              "fullyTransparentPixels": 0
+            },
+            "endedAt": "2026-11-25T04:58:36.101Z",
+            "elapsedMs": 19226.904898
+          },
+          {
+            "picture": "reactor-1920x1080.png",
+            "browserPhaseId": 1,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T04:58:42.550Z",
+            "phase": "complete",
+            "captureMs": 6151.755170999997,
+            "opacity": {
+              "pixelsChecked": 2073600,
+              "nonOpaquePixels": 0,
+              "fullyTransparentPixels": 0
+            },
+            "endedAt": "2026-11-25T04:58:53.194Z",
+            "elapsedMs": 10644.25545099999
+          },
+          {
+            "picture": "alpine-1920x1080.png",
+            "browserPhaseId": 1,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T04:58:58.027Z",
+            "phase": "complete",
+            "captureMs": 6819.167562999995,
+            "opacity": {
+              "pixelsChecked": 2073600,
+              "nonOpaquePixels": 0,
+              "fullyTransparentPixels": 0
+            },
+            "endedAt": "2026-11-25T04:59:12.505Z",
+            "elapsedMs": 14477.210298000005
+          },
+          {
+            "picture": "lab-1920x1080.png",
+            "browserPhaseId": 1,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T04:59:18.648Z",
+            "phase": "complete",
+            "captureMs": 4222.217632,
+            "opacity": {
+              "pixelsChecked": 2073600,
+              "nonOpaquePixels": 0,
+              "fullyTransparentPixels": 0
+            },
+            "endedAt": "2026-11-25T04:59:26.122Z",
+            "elapsedMs": 7473.8304720000015
+          },
+          {
+            "picture": "selected-material-1920x1080.png",
+            "browserPhaseId": 1,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T05:00:05.271Z",
+            "phase": "complete",
+            "captureMs": 8056.393656999979,
+            "opacity": {
+              "pixelsChecked": 2073600,
+              "nonOpaquePixels": 0,
+              "fullyTransparentPixels": 0
+            },
+            "endedAt": "2026-11-25T05:00:18.267Z",
+            "elapsedMs": 12995.997994999983
+          },
+          {
+            "picture": "standalone-html-viewport",
+            "browserPhaseId": 1,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T05:01:06.594Z",
+            "phase": "complete",
+            "captureMs": 6872.031451999996,
+            "opacity": {
+              "pixelsChecked": 2073600,
+              "nonOpaquePixels": 0,
+              "fullyTransparentPixels": 0
+            },
+            "endedAt": "2026-11-25T05:01:28.265Z",
+            "elapsedMs": 21671.09879799999
+          }
+        ],
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "ae378ed76736",
+          "coreGzipBytes": 58544
+        },
+        "browserPhases": [
+          {
+            "id": 1,
+            "name": "desktop",
+            "startedAt": "2026-11-25T04:57:26.202Z",
+            "version": "158.0.8127.0",
+            "closedAt": "2026-11-25T05:01:57.794Z"
+          }
+        ],
+        "chromium": "158.0.8127.0",
+        "graphics": {
+          "gpuCompositing": "enabled",
+          "rasterization": "enabled"
+        },
+        "screenshots": {
+          "desktop-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 211
+          },
+          "reactor-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 125
+          },
+          "alpine-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 130
+          },
+          "lab-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 173
+          },
+          "selected-material-1920x1080.png": {
+            "width": 1920,
+            "height": 1080,
+            "renderBuffer": {
+              "width": 672,
+              "height": 378
+            },
+            "quantizedColors": 182
+          }
+        },
+        "viewportTools": {
+          "picked": "Selected · BRDF sample 3",
+          "wireframe": true,
+          "selectionClearedOnSceneChange": true
+        },
+        "parameterRail": {
+          "pressKeptValue": true,
+          "pausedDragSingleRevision": true,
+          "separateDragsUndoIndependently": true,
+          "normalDelta": 0.20000000000000007,
+          "fineDelta": 0.020000000000000018,
+          "keyboardFineStep": 0.001
+        },
+        "specimen": {
+          "target": "lab.v1/specimen/3",
+          "defaults": {
+            "roughness": 0.23,
+            "metalness": 0.95
+          },
+          "authored": {
+            "roughness": 0,
+            "metalness": 0.62
+          },
+          "fourOtherSpecimensUnchanged": true,
+          "globalParametersUnchanged": true,
+          "resetUndoRedo": true,
+          "beforeReadOnly": true,
+          "deicticPromptEditedSpecimen": true
+        },
+        "offline": {
+          "backend": "local",
+          "label": "Local Hybrid Demo",
+          "latencyMs": 74.37999999523163,
+          "inputTokens": null,
+          "outputTokens": null,
+          "costUSD": 0,
+          "offline": true,
+          "speculative": false
+        },
+        "shaderEditor": {
+          "ctrlEnterCompiled": true,
+          "metaEnterCompiled": true,
+          "diagnosticLine": 2,
+          "f8Navigated": true
+        },
+        "pageLifecycle": {
+          "simulation": "Synthetic persisted pagehide/pageshow",
+          "sameCanvas": true,
+          "sameContext": true,
+          "sameRevision": true,
+          "drawsWhileHidden": 0,
+          "drawsAfterResume": 10,
+          "scenePreserved": true,
+          "cameraPreserved": true
+        },
+        "cancelledPreview": true,
+        "routingPersistence": {
+          "airplaneRestored": true,
+          "cloudRouteRestored": true,
+          "malformedPreferenceRejected": true
+        },
+        "persistence": {
+          "committedSceneRestored": true,
+          "manualLoopShaderRestored": true,
+          "invalidSavedShaderRecovered": true,
+          "malformedSceneRejected": true
+        },
+        "assertionsPassed": true
+      }
+    },
+    {
+      "phase": "mobile",
+      "receipt": {
+        "runId": "13c7fa5a-b163-4220-86a3-9d39715dfeea",
+        "phase": "mobile",
+        "attempt": "mobile-707a8496-373c-4336-8180-3d76b92fcbee",
+        "fingerprint": "94a4b839f044d7b4b00587e7f0a0035e326ccf90d5d49d274defb5e95e49c04a",
+        "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+        "startedAt": "2026-11-25T05:01:58.792Z",
+        "status": "complete",
+        "workerExit": 0,
+        "nativeExit": 0,
+        "cleanClose": true,
+        "children": [
+          {
+            "pid": 364,
+            "parent": 9,
+            "group": 364,
+            "start": "3818424"
+          },
+          {
+            "pid": 381,
+            "parent": 364,
+            "group": 364,
+            "start": "3818484"
+          },
+          {
+            "pid": 394,
+            "parent": 364,
+            "group": 394,
+            "start": "3818496"
+          },
+          {
+            "pid": 413,
+            "parent": 396,
+            "group": 394,
+            "start": "3818500"
+          },
+          {
+            "pid": 426,
+            "parent": 394,
+            "group": 394,
+            "start": "3818501"
+          }
+        ],
+        "endedAt": "2026-11-25T05:03:05.158Z",
+        "files": {
+          "mobile-390x844.png": {
+            "bytes": 382504,
+            "sha256": "fda13433400c2e8b9c5524789789acf5880a61ac149993f55dd20dd0ec080570"
+          },
+          "selected-material-390x844.png": {
+            "bytes": 232707,
+            "sha256": "fa2535506b88ebb1fb40a6a92ed7794db19a9687b9451fb76e3785f780ae68a5"
+          },
+          "checkpoint.json": {
+            "bytes": 3969,
+            "sha256": "c97b101473ea31d2e6bf82eb1037b868956d183bb0c99a1b154f590878d8efb5"
+          },
+          "native.log": {
+            "bytes": 5696,
+            "sha256": "f624b2699c6861b1bd5041ab1d3ed234895c5a6bacb61db3f0b99754ecf829c0"
+          }
+        }
+      },
+      "checkpoint": {
+        "phase": "mobile",
+        "scenes": [],
+        "devices": {
+          "mobile": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              390,
+              844
+            ],
+            "bufferResized": true,
+            "rafFPS": 2.1,
+            "rafP95Ms": 1283.28,
+            "metrics": {
+              "glError": 0,
+              "fps": 1.5177612682948625,
+              "frameMs": 658.8651462449399,
+              "p95FrameMs": 1283.2800000000002,
+              "cpuMs": 2,
+              "drawCalls": 13,
+              "triangles": 107964,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 244,
+              "height": 528,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.8532098276673958,
+            "horizontalOverflow": false,
+            "quantizedColors": 170
+          }
+        },
+        "steadyState": {
+          "mobile": {
+            "settling": {
+              "stableFrames": 30,
+              "observedFrames": 30,
+              "elapsedMs": 11421,
+              "width": 224,
+              "height": 485
+            },
+            "settled": true,
+            "measurement": {
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "glError": 0,
+              "samples": 30,
+              "initialBuffer": [
+                224,
+                485
+              ],
+              "bufferResized": false,
+              "rafFPS": 3.81,
+              "rafP95Ms": 966.64,
+              "metrics": {
+                "glError": 0,
+                "fps": 3.5953816492271815,
+                "frameMs": 278.13458974931007,
+                "p95FrameMs": 1149.954999999998,
+                "cpuMs": 0.14000000059604645,
+                "drawCalls": 13,
+                "triangles": 107964,
+                "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "width": 224,
+                "height": 485,
+                "quality": "Adaptive"
+              },
+              "canvasCoverage": 1,
+              "visibleViewportFraction": 0.8532098276673958,
+              "horizontalOverflow": false
+            }
+          }
+        },
+        "exports": {},
+        "captureAttempts": [
+          {
+            "picture": "mobile-390x844.png",
+            "browserPhaseId": 2,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T05:02:39.589Z",
+            "phase": "complete",
+            "captureMs": 5196.634882000006,
+            "opacity": {
+              "pixelsChecked": 329160,
+              "nonOpaquePixels": 0,
+              "fullyTransparentPixels": 0
+            },
+            "endedAt": "2026-11-25T05:02:51.235Z",
+            "elapsedMs": 11645.890653000002
+          },
+          {
+            "picture": "selected-material-390x844.png",
+            "browserPhaseId": 2,
+            "method": "Page.captureScreenshot",
+            "fromSurface": false,
+            "startedAt": "2026-11-25T05:02:59.925Z",
+            "phase": "complete",
+            "captureMs": 3702.109601999997,
+            "opacity": {
+              "pixelsChecked": 329160,
+              "nonOpaquePixels": 0,
+              "fullyTransparentPixels": 0
+            },
+            "endedAt": "2026-11-25T05:03:04.349Z",
+            "elapsedMs": 4424.476882999996
+          }
+        ],
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "ae378ed76736",
+          "coreGzipBytes": 58544
+        },
+        "browserPhases": [
+          {
+            "id": 2,
+            "name": "mobile",
+            "startedAt": "2026-11-25T05:01:59.497Z",
+            "version": "158.0.8127.0",
+            "closedAt": "2026-11-25T05:03:04.690Z"
+          }
+        ],
+        "chromium": "158.0.8127.0",
+        "graphics": {
+          "gpuCompositing": "enabled",
+          "rasterization": "enabled"
+        },
+        "screenshots": {
+          "mobile-390x844.png": {
+            "width": 390,
+            "height": 844,
+            "renderBuffer": {
+              "width": 224,
+              "height": 485
+            },
+            "quantizedColors": 170
+          },
+          "selected-material-390x844.png": {
+            "width": 390,
+            "height": 844,
+            "renderBuffer": {
+              "width": 224,
+              "height": 485
+            },
+            "quantizedColors": 185
+          }
+        },
+        "assertionsPassed": true
+      }
+    }
+  ],
+  "incomplete": [
+    {
+      "attempt": {
+        "phase": "ordinary-timing",
+        "attempt": "ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13"
+      },
+      "receipt": {
+        "runId": "13c7fa5a-b163-4220-86a3-9d39715dfeea",
+        "phase": "ordinary-timing",
+        "attempt": "ordinary-timing-e5cd33c6-5a60-4078-b4e3-6f4072692d13",
+        "fingerprint": "94a4b839f044d7b4b00587e7f0a0035e326ccf90d5d49d274defb5e95e49c04a",
+        "source": "8acdadc1987e9d45addfcf5397c8b537122a0a3a",
+        "startedAt": "2026-11-25T05:03:05.164Z",
+        "status": "running"
+      },
+      "checkpoint": {
+        "phase": "ordinary-timing",
+        "scenes": [],
+        "devices": {},
+        "steadyState": {},
+        "exports": {},
+        "captureAttempts": [],
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "ae378ed76736",
+          "coreGzipBytes": 58544
+        },
+        "browserPhases": [
+          {
+            "id": 3,
+            "name": "ordinary-timing",
+            "startedAt": "2026-11-25T05:03:05.795Z",
+            "version": "158.0.8127.0"
+          }
+        ],
+        "chromium": "158.0.8127.0",
+        "graphics": {
+          "gpuCompositing": "enabled",
+          "rasterization": "enabled"
+        }
+      }
+    }
+  ]
+}

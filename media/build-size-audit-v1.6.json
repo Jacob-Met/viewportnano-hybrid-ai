@@ -1,0 +1,48 @@
+{
+  "build": "ae378ed76736",
+  "completeDirectoryBytes": 819098,
+  "metadataBytes": 2149,
+  "assetBytes": 816949,
+  "initialExecutableCoreBytes": 174631,
+  "initialExecutableCoreGzipBytes": 58544,
+  "initialCoreDefinition": "main.js and transitive static imports, linked CSS, and sw.js. Excludes cloud iframe runtime, dynamic imports, HTML, and metadata. Gzip counts sum independently compressed assets.",
+  "initialCoreAssets": [
+    {
+      "file": "chunks/main-dd60dhtn.js",
+      "bytes": 139,
+      "gzipBytes": 135
+    },
+    {
+      "file": "chunks/main-hsa9c43q.js",
+      "bytes": 25833,
+      "gzipBytes": 10204
+    },
+    {
+      "file": "chunks/main-qte73213.js",
+      "bytes": 544,
+      "gzipBytes": 410
+    },
+    {
+      "file": "main.css",
+      "bytes": 11132,
+      "gzipBytes": 3179
+    },
+    {
+      "file": "main.js",
+      "bytes": 135768,
+      "gzipBytes": 44005
+    },
+    {
+      "file": "sw.js",
+      "bytes": 1215,
+      "gzipBytes": 611
+    }
+  ],
+  "directDynamicImports": [
+    "chunks/frame-abjdk2tn.js",
+    "chunks/inference-yr650dc1.js"
+  ],
+  "fileCount": 20,
+  "verification": "Every file byte count and independently recompressed gzip size matches build metadata; complete directory and metadata self-size match exactly. Parsed transitive static imports match the initial core inventory and totals.",
+  "backgroundPrecache": "The generated service worker precaches the complete asset inventory, including lazy Firebase chunks. Initial executable core is not the complete cold network-transfer total."
+}
