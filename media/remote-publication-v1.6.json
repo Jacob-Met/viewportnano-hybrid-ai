@@ -1,0 +1,30 @@
+{
+  "release": "v1.6.0",
+  "remoteMain": "0a4514697be1a14a87bd470e714bc3ab2648ed5b",
+  "tree": "f2418e545c1c08e1cefccd0bf367b0d681cd1f62",
+  "remoteMainVerified": true,
+  "verifiedSourceBuild": "ae378ed76736",
+  "verificationRun": "40152a8b-5cf1-4114-8aaa-d824a442b470",
+  "localTag": "0a4514697be1a14a87bd470e714bc3ab2648ed5b",
+  "remoteTagObserved": false,
+  "tagLookupStatus": 404,
+  "actions": {
+    "main": "0a4514697be1a14a87bd470e714bc3ab2648ed5b",
+    "run": 45553883955,
+    "remoteTagObserved": false,
+    "tagLookupStatus": 404,
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 139001205503,
+        "head_sha": "0a4514697be1a14a87bd470e714bc3ab2648ed5b",
+        "status": "completed",
+        "conclusion": "failure",
+        "runner_id": 0,
+        "steps": [],
+        "html_url": "https://github.com/Jacob-Met/viewportnano-hybrid-ai/actions/runs/45553883955/job/139001205503"
+      }
+    ]
+  },
+  "limitations": "Remote main tree and local verification are confirmed. The Actions job had runner_id 0 and no steps; its failure cause is unknown. No remote v1.6.0 tag was observed."
+}
