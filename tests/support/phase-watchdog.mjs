@@ -29,7 +29,12 @@ function signalOwned(records, signal) {
     // Only a known, still-live group leader authorizes a group-wide signal.
     if (item.group === item.pid) groups.add(item.pid);
   }
-  for (const group of groups) {
+  // Terminate the verified browser group while its own leader is still present.
+  // The worker is recorded first; its group must be signalled last.
+  const workerGroup = records[0].group;
+  const ordered = [...groups].filter((group) => group !== workerGroup);
+  if (groups.has(workerGroup)) ordered.push(workerGroup);
+  for (const group of ordered) {
     const leader = records.find((p) => p.pid === group);
     if (same(leader))
       try {

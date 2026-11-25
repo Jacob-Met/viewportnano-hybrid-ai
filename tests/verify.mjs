@@ -45,7 +45,16 @@ if (resume || options['--run']) {
 } else runDir = await mkdtemp(join(tmpdir(), 'viewportnano-run-'));
 console.log('Verification run directory', runDir);
 const lock = join(runDir, 'active.json');
-await writeFile(lock, JSON.stringify(identity(process.pid)), { flag: 'wx' });
+try {
+  await writeFile(lock, JSON.stringify(identity(process.pid)), { flag: 'wx' });
+} catch (error) {
+  if (error.code !== 'EEXIST') throw error;
+  throw Error(
+    'Run lock exists: ' +
+      lock +
+      '. For manual recovery, first confirm in the owning PID namespace that the supervisor, its worker and browser have terminated. Then remove that run lock.',
+  );
+}
 const manifestPath = join(runDir, 'run.json');
 let run;
 try {
@@ -122,6 +131,11 @@ try {
           dir,
           phaseMs: phase === 'desktop' ? 30 * 60000 : 10 * 60000,
         },
+      );
+      assert.deepEqual(
+        await fingerprint(project, import.meta.dir, binary),
+        key,
+        'Inputs changed during phase ' + phase,
       );
       const files = await artifacts(dir, phase);
       const receipt = {
