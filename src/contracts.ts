@@ -11,9 +11,16 @@ export interface StructurePart { shape: 'box' | 'cylinder' | 'sphere' | 'torus';
 export interface SceneState { scene: SceneId; params: SceneParams; shader: string | null; structures?: StructurePart[]; materialOverrides?: MaterialOverride[]; }
 export interface ScenePatch { scene?: SceneId; params?: Partial<SceneParams>; shader?: string; structures?: StructurePart[]; materials?: MaterialEdit[]; summary: string; }
 export interface ShaderResult { ok: boolean; log: string; line?: number; }
-export interface EngineMetrics { fps: number; frameMs: number; p95FrameMs: number; cpuMs: number; drawCalls: number; triangles: number; renderer: string; width: number; height: number; quality: string; }
+export interface EngineMetrics {
+ fps: number; frameMs: number; p95FrameMs: number; cpuMs: number; drawCalls: number; triangles: number; renderer: string; width: number; height: number; quality: string;
+ /** Viewport submissions in the current graphics context; export passes are excluded. */
+ submittedFrames?: number;
+ activity?: 'active' | 'idle' | 'paused';
+}
 export interface Engine {
  setPaused?(paused: boolean): void;
+ /** QA throughput override. Explicit suspension still takes precedence. */
+ setContinuousRendering?(enabled: boolean): void;
  setState(state: SceneState): void;
  setComparison(before: SceneState | null, split: number): void;
  orbit(dx: number, dy: number): void;
