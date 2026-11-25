@@ -110,18 +110,32 @@ async function sample(page) {
     const initialBuffer = [stageCanvas.width, stageCanvas.height];
     let bufferResized = false;
     let previous = await step();
-    const beforeSubmissions = window.__VIEWPORTNANO__.getMetrics().submittedFrames;
-    for (let i = 0; i < 30; i++) {
-      const t = await step();
-      intervals.push(t - previous);
-      bufferResized ||=
-        stageCanvas.width !== initialBuffer[0] || stageCanvas.height !== initialBuffer[1];
-      previous = t;
+    const gl = stageCanvas.getContext('webgl2');
+    const events = new AbortController();
+    let contextChanged = false;
+    const changed = () => { contextChanged = true; };
+    stageCanvas.addEventListener('webglcontextlost', changed, { signal: events.signal });
+    stageCanvas.addEventListener('webglcontextrestored', changed, { signal: events.signal });
+    let viewportSubmissions;
+    try {
+      if (gl.isContextLost()) throw Error('Lost WebGL context before frame sample');
+      const beforeSubmissions = window.__VIEWPORTNANO__.getMetrics().submittedFrames;
+      for (let i = 0; i < 30; i++) {
+        const t = await step();
+        intervals.push(t - previous);
+        bufferResized ||=
+          stageCanvas.width !== initialBuffer[0] || stageCanvas.height !== initialBuffer[1];
+        previous = t;
+      }
+      viewportSubmissions = window.__VIEWPORTNANO__.getMetrics().submittedFrames - beforeSubmissions;
+      if (contextChanged || gl.isContextLost() || viewportSubmissions < 0)
+        throw Error('Discarded frame sample across a WebGL context discontinuity');
+    } finally {
+      events.abort();
     }
     const seconds = intervals.reduce((a, b) => a + b, 0) / 1000;
     intervals.sort((a, b) => a - b);
-    const canvas = document.querySelector('canvas'),
-      gl = canvas.getContext('webgl2');
+    const canvas = stageCanvas;
     const extension = gl.getExtension('WEBGL_debug_renderer_info');
     const renderer = extension
       ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL)
@@ -138,8 +152,8 @@ async function sample(page) {
       renderer,
       glError: gl.getError(),
       samples: intervals.length,
-      viewportSubmissions: window.__VIEWPORTNANO__.getMetrics().submittedFrames - beforeSubmissions,
-      viewportSubmissionsPerSecond: (window.__VIEWPORTNANO__.getMetrics().submittedFrames - beforeSubmissions) / seconds,
+      viewportSubmissions,
+      viewportSubmissionsPerSecond: viewportSubmissions / seconds,
       initialBuffer,
       bufferResized,
       rafFPS: +(intervals.length / seconds).toFixed(2),
