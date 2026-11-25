@@ -186,7 +186,7 @@ delete globalThis.__FIREBASE_CONFIG__;
 delete globalThis.LanguageModel;
 const cold = createAIRouter();
 for (const [prompt, factor] of [
-  ['make it rougher than the metallic spheres', { roughness: 0.43 }],
+  ['make it slightly rougher', { roughness: 0.33 }],
   ['reduce its metalness near the polished rings by 20%', { metalness: 0.76 }],
   ['make it smoother beside the mech and keep its metalness', { roughness: 0.03 }],
   ['make it rougher and preserve the reactor', { roughness: 0.43 }],

@@ -2,6 +2,10 @@ import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 const fixtures = {
+  'Router traces preserve exact totals, readiness and bounded phase ordering':
+    'router-trace-check.mjs',
+  'Unresolved material comparisons stop before model readiness in every route':
+    'comparison-guard.mjs',
   'Selected specimen prompts and stored revisions enforce material scope':
     'selected-material-check.mjs',
   'Firebase device inference bounds native sessions after repair, cancellation and timeout':
