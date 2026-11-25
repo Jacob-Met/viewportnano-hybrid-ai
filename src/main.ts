@@ -1,5 +1,5 @@
 import { createEngine } from './engine/index';
-import { createAIRouter } from './ai/index';
+import { createAIRouter, type AIRunTrace } from './ai/index';
 import { readSavedScene, SAVED_SHADER_MAX_BYTES } from './ai/patch';
 import { createUI } from './ui/index';
 import { DEFAULT_PARAMS, SCENES } from './contracts';
@@ -28,7 +28,9 @@ let epoch=0, lastTelemetry:AITelemetry|null=null, paramKey:string|null=null, par
 let previewActive=false, previewPreviousTelemetry:AITelemetry|null=null;
 let engine:Engine|undefined;
 let pageSuspended=false, disposed=false;
-const router=createAIRouter();
+const traceEnabled=new URLSearchParams(location.search).get('diagnostics')==='1';
+let lastAITrace:AIRunTrace|null=null;
+const router=createAIRouter(traceEnabled?{onTrace:trace=>{if(!disposed&&(!lastAITrace||trace.runId>=lastAITrace.runId))lastAITrace=trace;}}:undefined);
 // Restore the transport gate before the router's queued revision sync can run.
 router.setOffline(offline);router.setMode(mode);
 let savedState:SceneState|null=null;
@@ -115,13 +117,20 @@ view.canvas.addEventListener('webglcontextrestored',()=>{if(!disposed&&engine&&e
 void router.capabilities().then(c=>{if(!disposed)view.setCapabilities(c);}).catch(()=>{if(!disposed)view.setCapabilities({browser:false,firebase:false,label:'Local Hybrid Demo',detail:'Offline scene compiler available'});});
 const updateTelemetry=()=>{if(engine)view.updateTelemetry(engine.getMetrics(),lastTelemetry);};
 let telemetryTimer:ReturnType<typeof setInterval>|undefined=setInterval(updateTelemetry,250);
-const qa={get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),getSelection:()=>({id:selectedMaterial,side:selectionSide}),runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,restoreSaved:()=>{if(savedState){cancelPending();commit(savedState);savedState=null;}},getAI:()=>lastTelemetry,mode:()=>mode,offline:()=>offline};
+const qa={
+ get ready(){return !!engine&&engine.getMetrics().quality!=='Unavailable';},setPaused:(paused:boolean)=>engine?.setPaused?.(paused),
+ getState:()=>clone(state),getMetrics:()=>engine?.getMetrics(),getSelection:()=>({id:selectedMaterial,side:selectionSide}),
+ runPrompt,setScene,setOffline,compileShader,undo,redo,setComparison:(enabled:boolean,value=.5)=>{split=value;actions.compare(enabled);},
+ exportBlob,getShader:()=>engine?.getShader()??'',currentRevision:()=>revision,
+ restoreSaved:()=>{if(savedState){cancelPending();commit(savedState);savedState=null;}},
+ getAI:()=>lastTelemetry,getAITrace:()=>lastAITrace,mode:()=>mode,offline:()=>offline
+};
 globalThis.__VIEWPORTNANO__=qa;
 window.addEventListener('pagehide',event=>{
  if(disposed)return;
  clearInterval(telemetryTimer);telemetryTimer=undefined;
  if(event.persisted){cancelPending();pageSuspended=true;router.setOffline(true);engine?.setPaused?.(true);return;}
- disposed=true;epoch++;router.dispose();engine?.dispose();engine=undefined;view.dispose();
+ disposed=true;lastAITrace=null;epoch++;router.dispose();engine?.dispose();engine=undefined;view.dispose();
 });
 window.addEventListener('pageshow',event=>{
  if(!event.persisted||!pageSuspended||disposed)return;
