@@ -204,7 +204,10 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
   }
   return new Promise((resolve,reject)=>copy.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoder unavailable')),'image/png'));
  },
- dispose(){running=false;stopSizeWatch();document.removeEventListener('visibilitychange',visibility);suspend();releaseScene(gl,res);if(before)releaseScene(gl,before);if(base&&half&&quarter&&up){release(gl,base);release(gl,half);release(gl,quarter);release(gl,up);}for(const p of [shader,sun,sky,blur,tone,atmosphere,mask,beforeProgram])if(p)gl.deleteProgram(p.id);gl.deleteVertexArray(quad);}
+ dispose(){running=false;stopSizeWatch();document.removeEventListener('visibilitychange',visibility);suspend();releaseScene(gl,res);if(before)releaseScene(gl,before);if(base&&half&&quarter&&up){release(gl,base);release(gl,half);release(gl,quarter);release(gl,up);}
+ // Release the current binding so its program can be deleted on a live context.
+ if(!gl.isContextLost())gl.useProgram(null);
+ for(const p of [shader,sun,sky,blur,tone,atmosphere,mask,beforeProgram])if(p)gl.deleteProgram(p.id);gl.deleteVertexArray(quad);}
  };}
 export function createEngine(canvas:HTMLCanvasElement,initial:SceneState,orbit?:OrbitSnapshot):PausableEngine{
  let state=initial,prev:SceneState|null=null,split=.5,wire=false,rotate=false,paused=false,forceContinuous=false;
