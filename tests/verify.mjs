@@ -31,7 +31,10 @@ const server = process.env.VIEWPORTNANO_URL
     });
 const errors = [],
   network = [],
-  report = { scenes: [], devices: {}, exports: {}, errors, externalRequests: network };
+  report = { scenes: [], devices: {}, exports: {}, captureAttempts: [], errors, externalRequests: network };
+function saveReport() {
+  return writeFile(join(media, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
+}
 let browser;
 function observe(page) {
   page.on('pageerror', (error) => errors.push(error.message));
@@ -137,15 +140,40 @@ async function sampleSteady(page) {
   };
 }
 async function picture(page, name) {
-  // Capture the actual compositor output after sampling, at the measured viewport size.
+  const capture = {
+    picture: name || 'standalone-html-viewport',
+    method: 'Page.captureScreenshot',
+    fromSurface: false,
+    startedAt: new Date().toISOString(),
+    phase: 'pause',
+  };
+  const start = performance.now();
+  report.captureAttempts.push(capture);
+  console.log('Starting viewport capture', capture.picture, capture.startedAt);
+  await saveReport();
+  try {
+    return await captureViewport(page, name, capture);
+  } catch (error) {
+    capture.failure = String(error);
+    throw error;
+  } finally {
+    capture.endedAt = new Date().toISOString();
+    capture.elapsedMs = performance.now() - start;
+    console.log('Viewport capture finished', JSON.stringify(capture));
+    await saveReport();
+  }
+}
+async function captureViewport(page, name, capture) {
   const paused = await page.evaluate(() => {
     if (!window.__VIEWPORTNANO__?.setPaused) return false;
     window.__VIEWPORTNANO__.setPaused(true);
     return true;
   });
+  capture.phase = 'attach';
   const cdp = await page.context().newCDPSession(page);
-  let data, timer, renderBuffer;
+  let data, timer, renderBuffer, captureStart;
   try {
+    capture.phase = 'drain-frames';
     await page.evaluate(
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
     );
@@ -153,10 +181,13 @@ async function picture(page, name) {
       renderBuffer = await page
         .locator('canvas.stage')
         .evaluate((canvas) => ({ width: canvas.width, height: canvas.height }));
+    capture.phase = 'capture';
+    await saveReport();
+    captureStart = performance.now();
     const shot = await Promise.race([
       cdp.send('Page.captureScreenshot', {
         format: 'png',
-        fromSurface: true,
+        fromSurface: capture.fromSurface,
         captureBeyondViewport: false,
         optimizeForSpeed: true,
       }),
@@ -167,13 +198,17 @@ async function picture(page, name) {
         );
       }),
     ]);
+    capture.captureMs = performance.now() - captureStart;
+    capture.phase = 'write-png';
     data = Buffer.from(shot.data, 'base64');
     if (name) await writeFile(join(media, name), data);
   } finally {
+    if (captureStart !== undefined) capture.captureMs ??= performance.now() - captureStart;
     clearTimeout(timer);
     await cdp.detach();
     if (paused) await page.evaluate(() => window.__VIEWPORTNANO__.setPaused(false));
   }
+  capture.phase = 'validate-pixels';
   const palette = await page.evaluate(async (b64) => {
     const img = new Image();
     img.src = 'data:image/png;base64,' + b64;
@@ -209,6 +244,7 @@ async function picture(page, name) {
       quantizedColors: palette,
     };
   }
+  capture.phase = 'complete';
   return palette;
 }
 async function getState(page) {
@@ -851,6 +887,6 @@ try {
     server.kill();
     await server.exited;
   }
-  await writeFile(join(media, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
+  await saveReport();
   await rm(temp, { recursive: true, force: true });
 }
