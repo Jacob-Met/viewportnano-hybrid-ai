@@ -57,7 +57,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       <div class="material-scope" hidden><h2>Selected material</h2><div><strong></strong>${button('clear-selection', 'Scene controls')}</div></div>
       <h2 class="surface-heading">Surface &amp; lighting</h2><div class="material-rails"></div><h2 class="global-heading" hidden>Scene settings</h2><div class="rails"></div>
       <h2>Viewport</h2><div class="seg">${button('wire', 'Wireframe', 'W')}${button('rotate', 'Auto-orbit')}</div>
-      <h2>Inference route</h2><div class="seg routes">${modes.map(([v, label]) => `<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="detail"></p><p class="selection" hidden></p><h2>Render telemetry</h2><dl class="stats"><dt>Frame / CPU</dt><dd data-stat="time">—</dd><dt>Triangles</dt><dd data-stat="tris">—</dd><dt>Render buffer</dt><dd data-stat="size">—</dd><dt>Quality</dt><dd data-stat="quality">—</dd></dl>
+      <h2>Inference route</h2><div class="seg routes">${modes.map(([v, label]) => `<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="detail"></p><p class="selection" hidden></p><h2>Render telemetry</h2><dl class="stats"><dt>Frame / CPU</dt><dd data-stat="time">—</dd><dt>Triangles</dt><dd data-stat="tris">—</dd><dt>Submitted frames</dt><dd data-stat="submitted">—</dd><dt>Render buffer</dt><dd data-stat="size">—</dd><dt>Quality</dt><dd data-stat="quality">—</dd></dl>
     </aside>
     <aside class="exports" id="vn-export" hidden><h2>Export scene</h2>${[
       ['glb', '3D model', '.glb'],
@@ -335,7 +335,8 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       $('.revision').textContent = 'REV ' + String(revision).padStart(3, '0');
     },
     updateTelemetry(m, ai) {
-      $('.metric').textContent = Math.round(m.fps) + ' FPS  /  ' + m.drawCalls + ' DRAWS';
+      const cadence = m.activity === 'idle' ? 'IDLE' : m.activity === 'paused' ? 'PAUSED' : Math.round(m.fps) + ' FPS';
+      $('.metric').textContent = cadence + '  /  ' + m.drawCalls + ' DRAWS';
       $('.metric').title =
         m.renderer + ' · ' + m.cpuMs.toFixed(2) + ' ms CPU · ' + m.width + ' × ' + m.height;
       $('.backend b').textContent = ai
@@ -346,6 +347,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
         $('[data-stat="time"]').textContent =
           m.frameMs.toFixed(1) + ' / ' + m.cpuMs.toFixed(2) + ' ms';
         $('[data-stat="tris"]').textContent = m.triangles.toLocaleString('en-US');
+        $('[data-stat="submitted"]').textContent = m.submittedFrames?.toLocaleString('en-US') ?? '—';
         $('[data-stat="size"]').textContent = m.width + ' × ' + m.height;
         $('[data-stat="quality"]').textContent = m.quality;
       }

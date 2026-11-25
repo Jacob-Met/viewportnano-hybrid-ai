@@ -36,7 +36,9 @@ let shader = defaultShader,
 let cancels = 0,
   disposed = false,
   lateUpdates = 0;
+let enginePaused=false;
 const engine = {
+  setPaused(value){ enginePaused=value; },
   select: () => 'BRDF sample 3',
   getSelectedMaterial: () => 'lab.v1/specimen/3',
   getShader: () => shader,
@@ -232,6 +234,14 @@ for (const interruption of ['export', 'context loss']) {
   assert.deepEqual(qa.getState(), committed, 'Late inference committed after ' + interruption);
   assert.equal(qa.currentRevision(), committedRevision);
 }
+const transition=(name)=>window.dispatchEvent(Object.assign(new Event(name),{persisted:true}));
+qa.setPaused(true);
+transition('pagehide');transition('pageshow');
+assert.equal(enginePaused,true,'Explicit renderer pause must survive persisted restoration');
+transition('pagehide');qa.setPaused(false);
+assert.equal(enginePaused,true,'An explicit resume cannot wake a lifecycle-suspended renderer');
+transition('pageshow');
+assert.equal(enginePaused,false,'Renderer should resume after both pause owners release');
 const beforeClose = qa.getState(),
   beforeCloseRevision = qa.currentRevision();
 const late = qa.runPrompt('build an articulated mech with blue glow');

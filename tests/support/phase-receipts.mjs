@@ -172,7 +172,22 @@ export async function validateReceipt(dir, phase, key, runId) {
     assert.ok(part.localPromptTiming.repeatedEdits.every((edit) => edit.trace === null));
   }
   if (phase === 'diagnostic-timing') assert.ok(part.diagnostic.sample.trace);
-  if (phase === 'controlled-adapter') assert.equal(part.firebaseAdapter.fixture, true);
+  if (phase === 'controlled-adapter') {
+    assert.equal(part.firebaseAdapter.fixture,true);
+    assert.equal(part.emittedWorker.build,key.build);
+    assert.deepEqual(part.emittedWorker.findings,[]);
+    assert.equal(part.offlineResident.build,key.build);
+    assert.equal(part.offlineResident.offlineReloadFromWorker,true);
+    assert.equal(part.offlineResident.originServerStopped,true);
+    assert.equal(part.offlineResident.backend,'browser');
+    assert.deepEqual(part.offlineResident.observedOrder,['module-request','module-failed','native-create','native-prompt']);
+  }
+  if (phase === 'desktop') {
+    assert.equal(part.idleUncover.initial,part.idleUncover.final);
+    assert.equal(part.idleUncover.initialHash,part.idleUncover.finalHash);
+    assert.equal(part.offlineReload.fromServiceWorker,true);
+    assert.equal(part.offlineReload.queryFromServiceWorker,true);
+  }
   return part;
 }
 
@@ -196,6 +211,8 @@ export function combine(parts) {
     })),
     localPromptTiming: { ...ordinary.localPromptTiming, diagnostic: diagnostic.diagnostic },
     firebaseAdapter: parts['controlled-adapter'].firebaseAdapter,
+    emittedWorker: parts['controlled-adapter'].emittedWorker,
+    offlineResident: parts['controlled-adapter'].offlineResident,
     verified: true,
   };
 }

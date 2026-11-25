@@ -12,7 +12,7 @@ const traces = [],
       throw Error('observer failure');
     },
   });
-const edit = (text = 'warmer light') => router.run(text, state, 'only_on_device');
+const edit = (text = 'make the light warmer') => router.run(text, state, 'only_on_device');
 let result = await edit();
 const names = (t) => t.phases.map((p) => p.name);
 assert.deepEqual(names(traces[0]), ['selection', 'local-compile']);

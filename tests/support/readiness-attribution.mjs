@@ -16,7 +16,7 @@ const a = createAIRouter({
       traceB.push(t);
     },
   });
-const run = (r) => r.run('warmer light', state, 'only_on_device');
+const run = (r) => r.run('make the light warmer', state, 'only_on_device');
 function check(t, readiness, resident, phase = 'completed', outcome = 'completed') {
   assert.equal(t.readiness, readiness);
   assert.equal(t.resident, resident);

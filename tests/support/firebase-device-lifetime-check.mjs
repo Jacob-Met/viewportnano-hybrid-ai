@@ -97,7 +97,7 @@ try {
   const { createAIRouter } = await import(file);
   const router = createAIRouter();
   router.setOffline(true);
-  const request = () => router.run('warmer light', state, 'only_on_device');
+  const request = () => router.run('make the light warmer', state, 'only_on_device');
   for (let i = 0; i < 8; i++) assert.equal((await request()).telemetry.backend, 'firebase-device');
   assert.deepEqual([created, destroyed, live, peak], [8, 7, 1, 2]);
   badOnce = true;
