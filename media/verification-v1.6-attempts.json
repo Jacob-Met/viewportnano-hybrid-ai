@@ -1324,6 +1324,574 @@
       "scope": "Same bundled Chromium, ordinary permissions, ANGLE gl-egl and existing surfaceless Mesa. Both SwiftShader opt-in flags removed. This diagnostic does not change the official gate.",
       "nativeEvidence": "GLDisplayEGL initialization failed twice and WebGL2 renderer was null. Rejected before frame sampling or capture; browser exited0 and all observed process IDs disappeared.",
       "interpretation": "No Mesa frame or speed measurement exists. Native fixture success does not establish Chromium backend support."
+    },
+    {
+      "kind": "phase-supervisor-pilot",
+      "localSource": "3d5f949c02c87d3ca8512f38a01701efe2d3066f",
+      "run": {
+        "version": 1,
+        "id": "446acd3f-0d31-473e-b8f2-46e7544a607d",
+        "startedAt": "2026-11-25T04:10:21.077Z",
+        "source": "3d5f949c02c87d3ca8512f38a01701efe2d3066f",
+        "key": {
+          "build": "6c2ba27bd89e",
+          "app": "ab11e5ddbd42b1aaf9e9893f306a52ef9817fb69a709bce7ae74341bed05a83f",
+          "dist": "d2ebb88944682b6b2674d787316feb7ade1802cb24cc28792fc07ae0b639991b",
+          "tests": "3e5145516a2066eb2de928fbafe3ff434b57e472adc2a7358782bb14d6a1abe4",
+          "chromium": "d2787d49d12ab92f7746551d0427638dc80af3af6d96a57b9f1d3e260969d816",
+          "playwright": "1.65.1",
+          "bun": "1.4.5",
+          "platform": "linux",
+          "arch": "x64",
+          "launchEnvironment": "d490b7cf9fd4148290509ca111d6b6f7b6225d770fb0f59edfb57a8204733b0e",
+          "id": "582dc732bf7810c6d2f624ec994a647e1a5b24f4e4d2bf288a234096a6fa2723"
+        },
+        "completed": {
+          "controlled-adapter": "controlled-adapter-a81d7f71-10fb-4565-b9cd-961f4606269e"
+        },
+        "attempts": [
+          {
+            "phase": "controlled-adapter",
+            "attempt": "controlled-adapter-a81d7f71-10fb-4565-b9cd-961f4606269e"
+          }
+        ],
+        "verified": false
+      },
+      "receipt": {
+        "runId": "446acd3f-0d31-473e-b8f2-46e7544a607d",
+        "phase": "controlled-adapter",
+        "attempt": "controlled-adapter-a81d7f71-10fb-4565-b9cd-961f4606269e",
+        "fingerprint": "582dc732bf7810c6d2f624ec994a647e1a5b24f4e4d2bf288a234096a6fa2723",
+        "source": "3d5f949c02c87d3ca8512f38a01701efe2d3066f",
+        "startedAt": "2026-11-25T04:10:21.482Z",
+        "status": "complete",
+        "workerExit": 0,
+        "nativeExit": 0,
+        "cleanClose": true,
+        "children": [
+          {
+            "pid": 24,
+            "parent": 7,
+            "group": 24,
+            "start": "3508698"
+          },
+          {
+            "pid": 42,
+            "parent": 24,
+            "group": 24,
+            "start": "3508806"
+          },
+          {
+            "pid": 54,
+            "parent": 24,
+            "group": 54,
+            "start": "3508820"
+          },
+          {
+            "pid": 81,
+            "parent": 56,
+            "group": 54,
+            "start": "3508832"
+          },
+          {
+            "pid": 83,
+            "parent": 54,
+            "group": 54,
+            "start": "3508833"
+          }
+        ],
+        "endedAt": "2026-11-25T04:10:27.749Z",
+        "files": {
+          "checkpoint.json": {
+            "bytes": 743,
+            "sha256": "cf6658909b0e8c5bed3bad71e4788be26400d724148e120b69d51d9662f20594"
+          },
+          "native.log": {
+            "bytes": 3693,
+            "sha256": "1b20954de3563ef97e4d00f514c0c854680471ff3a9d309f7616c76b5fc2ad36"
+          }
+        }
+      },
+      "report": {
+        "phase": "controlled-adapter",
+        "scenes": [],
+        "devices": {},
+        "steadyState": {},
+        "exports": {},
+        "captureAttempts": [],
+        "errors": [],
+        "externalRequests": [],
+        "build": {
+          "version": "6c2ba27bd89e",
+          "coreGzipBytes": 57747
+        },
+        "browserPhases": [
+          {
+            "id": 5,
+            "name": "controlled-adapter",
+            "startedAt": "2026-11-25T04:10:22.736Z",
+            "version": "158.0.8127.0",
+            "closedAt": "2026-11-25T04:10:25.150Z"
+          }
+        ],
+        "chromium": "158.0.8127.0",
+        "graphics": {
+          "gpuCompositing": "enabled",
+          "rasterization": "enabled"
+        },
+        "firebaseAdapter": {
+          "fixture": true,
+          "device": "firebase-device",
+          "cloud": "firebase-cloud",
+          "cloudRequests": 1
+        },
+        "assertionsPassed": true
+      },
+      "retainedArtifacts": "/workspace/tmp/v16-supervisor-pilot",
+      "scope": "One controlled Firebase-adapter phase under the prior GPU-composited configuration. An explicit same-phase resume reused this receipt without launching a new browser. The run remains verified:false and cannot supply a receipt for another fingerprint.",
+      "interpretation": "Controlled fixture traffic and API interfaces, not live App Check, cloud inference or Nano residency. Worker and native browser exited0 with clean close."
+    },
+    {
+      "kind": "software-compositor-capture-probe",
+      "localSource": "3d5f949c02c87d3ca8512f38a01701efe2d3066f",
+      "report": {
+        "snapshots": [
+          {
+            "at": "2026-11-25T04:16:31.516Z",
+            "label": "before-navigation",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "ppid": 13,
+                "comm": "chromium",
+                "rssKiB": 86032
+              },
+              {
+                "pid": 100,
+                "type": "renderer",
+                "ppid": 44,
+                "comm": "chromium",
+                "rssKiB": 77264
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "ppid": 43,
+                "comm": "chromium",
+                "rssKiB": 62780
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "ppid": 41,
+                "comm": "chromium",
+                "rssKiB": 59500
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T04:16:40.926Z",
+            "label": "before-initial",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "ppid": 13,
+                "comm": "chromium",
+                "rssKiB": 97888
+              },
+              {
+                "pid": 110,
+                "type": "renderer",
+                "ppid": 44,
+                "comm": "chromium",
+                "rssKiB": 137256
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "ppid": 43,
+                "comm": "chromium",
+                "rssKiB": 128780
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "ppid": 41,
+                "comm": "chromium",
+                "rssKiB": 67180
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T04:16:51.520Z",
+            "label": "initial-sample",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "ppid": 13,
+                "comm": "chromium",
+                "rssKiB": 97892
+              },
+              {
+                "pid": 110,
+                "type": "renderer",
+                "ppid": 44,
+                "comm": "chromium",
+                "rssKiB": 137988
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "ppid": 43,
+                "comm": "chromium",
+                "rssKiB": 129464
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "ppid": 41,
+                "comm": "chromium",
+                "rssKiB": 67180
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T04:16:59.032Z",
+            "label": "after-initial",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "ppid": 13,
+                "comm": "chromium",
+                "rssKiB": 97900
+              },
+              {
+                "pid": 110,
+                "type": "renderer",
+                "ppid": 44,
+                "comm": "chromium",
+                "rssKiB": 138344
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "ppid": 43,
+                "comm": "chromium",
+                "rssKiB": 129504
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "ppid": 41,
+                "comm": "chromium",
+                "rssKiB": 67180
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T04:17:11.520Z",
+            "label": "steady-sample",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "ppid": 13,
+                "comm": "chromium",
+                "rssKiB": 97916
+              },
+              {
+                "pid": 110,
+                "type": "renderer",
+                "ppid": 44,
+                "comm": "chromium",
+                "rssKiB": 137096
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "ppid": 43,
+                "comm": "chromium",
+                "rssKiB": 129548
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "ppid": 41,
+                "comm": "chromium",
+                "rssKiB": 67180
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T04:17:30.681Z",
+            "label": "after-steady",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "ppid": 13,
+                "comm": "chromium",
+                "rssKiB": 97916
+              },
+              {
+                "pid": 110,
+                "type": "renderer",
+                "ppid": 44,
+                "comm": "chromium",
+                "rssKiB": 137356
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "ppid": 43,
+                "comm": "chromium",
+                "rssKiB": 129600
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "ppid": 41,
+                "comm": "chromium",
+                "rssKiB": 67180
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T04:17:31.519Z",
+            "label": "viewport-capture",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "ppid": 13,
+                "comm": "chromium",
+                "rssKiB": 108528
+              },
+              {
+                "pid": 110,
+                "type": "renderer",
+                "ppid": 44,
+                "comm": "chromium",
+                "rssKiB": 170548
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "ppid": 43,
+                "comm": "chromium",
+                "rssKiB": 127924
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "ppid": 41,
+                "comm": "chromium",
+                "rssKiB": 66992
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T04:17:31.582Z",
+            "label": "before-close",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "ppid": 13,
+                "comm": "chromium",
+                "rssKiB": 102384
+              },
+              {
+                "pid": 110,
+                "type": "renderer",
+                "ppid": 44,
+                "comm": "chromium",
+                "rssKiB": 167344
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "ppid": 43,
+                "comm": "chromium",
+                "rssKiB": 128932
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "ppid": 41,
+                "comm": "chromium",
+                "rssKiB": 66992
+              }
+            ]
+          },
+          {
+            "at": "2026-11-25T04:17:31.652Z",
+            "label": "after-close",
+            "processes": [
+              {
+                "pid": 41,
+                "type": "browser",
+                "unavailable": true
+              },
+              {
+                "pid": 110,
+                "type": "renderer",
+                "unavailable": true
+              },
+              {
+                "pid": 60,
+                "type": "GPU",
+                "unavailable": true
+              },
+              {
+                "pid": 61,
+                "type": "network.mojom.NetworkService",
+                "unavailable": true
+              }
+            ]
+          }
+        ],
+        "errors": [],
+        "stage": "complete",
+        "build": "6c2ba27bd89e",
+        "graphics": {
+          "gpuCompositing": "disabled_software",
+          "rasterization": "enabled"
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "initial": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "glError": 0,
+          "samples": 30,
+          "initialBuffer": [
+            672,
+            378
+          ],
+          "bufferResized": false,
+          "rafFPS": 2.06,
+          "rafP95Ms": 616.63,
+          "metrics": {
+            "glError": 0,
+            "fps": 1.780289645515129,
+            "frameMs": 561.7063507161212,
+            "p95FrameMs": 1283.2799999999997,
+            "cpuMs": 0.125,
+            "drawCalls": 13,
+            "triangles": 136518,
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "width": 672,
+            "height": 378,
+            "quality": "Adaptive"
+          },
+          "canvasCoverage": 1,
+          "visibleViewportFraction": 0.9059716289426074,
+          "horizontalOverflow": false
+        },
+        "steady": {
+          "settling": {
+            "stableFrames": 30,
+            "observedFrames": 30,
+            "elapsedMs": 13271,
+            "width": 672,
+            "height": 378
+          },
+          "settled": true,
+          "measurement": {
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "glError": 0,
+            "samples": 30,
+            "initialBuffer": [
+              672,
+              378
+            ],
+            "bufferResized": false,
+            "rafFPS": 2.06,
+            "rafP95Ms": 566.64,
+            "metrics": {
+              "glError": 0,
+              "fps": 2.022101850941536,
+              "frameMs": 494.5349313311679,
+              "p95FrameMs": 933.2950000000001,
+              "cpuMs": 0.1599999964237213,
+              "drawCalls": 13,
+              "triangles": 136518,
+              "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+              "width": 672,
+              "height": 378,
+              "quality": "Adaptive"
+            },
+            "canvasCoverage": 1,
+            "visibleViewportFraction": 0.9059716289426074,
+            "horizontalOverflow": false
+          }
+        },
+        "capture": {
+          "ms": 194.61243799999647,
+          "width": 1920,
+          "height": 1080,
+          "bytes": 2353925,
+          "fromSurface": false,
+          "quantizedColors": 204
+        },
+        "passed": true
+      },
+      "supervision": {
+        "passed": true,
+        "workerExit": 0,
+        "nativeExit": 0,
+        "cleanClose": true,
+        "children": [
+          {
+            "pid": 13,
+            "parent": 2,
+            "group": 13,
+            "start": "3545629"
+          },
+          {
+            "pid": 28,
+            "parent": 13,
+            "group": 13,
+            "start": "3545671"
+          },
+          {
+            "pid": 41,
+            "parent": 13,
+            "group": 41,
+            "start": "3545682"
+          },
+          {
+            "pid": 100,
+            "parent": 44,
+            "group": 41,
+            "start": "3545691"
+          },
+          {
+            "pid": 60,
+            "parent": 43,
+            "group": 41,
+            "start": "3545687"
+          },
+          {
+            "pid": 61,
+            "parent": 41,
+            "group": 41,
+            "start": "3545687"
+          },
+          {
+            "pid": 110,
+            "parent": 44,
+            "group": 41,
+            "start": "3545699"
+          }
+        ]
+      },
+      "retainedArtifacts": "/workspace/tmp/vn-headless/v16-cpu-compositing",
+      "scope": "Same bundled Chromium and ANGLE/Vulkan SwiftShader, adding only --disable-gpu-compositing. Actual compositor reported disabled_software, rasterization enabled. One desktop cold and settled sample and one actual1920x1080 viewport capture; not a full gate.",
+      "interpretation": "Capture completed in194.612438ms at672x378 internal resolution, with GL/page errors0 and clean worker/native exit0. Lead inspected the PNG. One successful observation motivated a fresh complete gate under this configuration; it does not establish a renderer speedup or the cause of prior GPU exits."
     }
   ]
 }

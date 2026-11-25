@@ -19,7 +19,7 @@ Browser verification and measured limitations are recorded in [media/README.md](
 
 For an individual surface, select a Lab specimen and try **“make it rougher”** or **“reduce its metalness by 20%”**. Supported Auto and device-only commands compile locally before any model probe. A request such as “rougher than the gold specimen” asks for an explicit value or percentage instead of pretending to resolve the comparison. Reset restores the specimen's authored default; undo, reload and exports preserve independent factors, including exact zero. [See a full-resolution studio export](media/studio-1920x1080.png).
 
-Auto, On-device and Cloud controls expose the inference route, and telemetry names the backend actually used. Airplane Mode and routing preferences survive reloads. The unconfigured demo uses a deterministic local compiler; configuring Firebase enables its real AI Logic, App Check, Auth, Firestore and Remote Config integrations. See the evidence report for tested behavior and remaining model and performance limits.
+Auto, On-device and Cloud controls expose the inference route, and telemetry names the backend that produced the returned patch. Airplane Mode and routing preferences survive reloads. A deterministic local compiler keeps the unconfigured demo usable, while an available resident browser model can handle device inference. Configuring Firebase enables its real AI Logic, App Check, Auth, Firestore and Remote Config integrations. See the evidence report for tested behavior and remaining model and performance limits.
 
 ## Run
 
@@ -66,6 +66,15 @@ bun run verify
 ```
 
 `CHROMIUM_PATH` overrides `/usr/bin/chromium`. The runner captures all four scenes, mobile layout, and selected-specimen inspectors at both sizes. It measures actual RAF timing, checks WebGL errors, exercises offline edits/undo/rollback, and validates material identity and factors through exports and reload. Separate first and repeated form submissions report router time, revision observation and the next RAF without treating that RAF as proof of GPU presentation. An optional `?diagnostics=1` page exposes bounded router phase records without retaining prompt content. Evidence goes under `media/`. Build metadata counts the complete distribution, including SDK chunks, service worker and metadata itself. Its initial executable core includes the main entry's transitive static imports, linked CSS and service worker; background offline precaching also downloads lazy Firebase chunks.
+
+The headless configuration uses ANGLE SwiftShader with software compositing and records both the renderer and compositor modes. Five supervised phases preserve their own native logs, screenshots, exports and completion receipts. To keep a named run and explicitly resume it after an interrupted phase:
+
+```sh
+bun run verify --run ./tmp/verification-01
+bun run verify --resume ./tmp/verification-01
+```
+
+Resume requires the same application, built files, QA code, browser and launch configuration. An incomplete phase runs again in full; completed evidence is rechecked before reuse. `--phase desktop`, `mobile`, `ordinary-timing`, `diagnostic-timing` or `controlled-adapter` runs only that phase and never declares an overall pass. All five phases must validate before the runner publishes the combined report and screenshots.
 
 Software-renderer timing does not establish the real-GPU 60 FPS target. Local Hybrid Demo is a deterministic compiler, not Nano. Live Firebase and resident-model inference require their configured environments; adapter fixtures do not establish those claims.
 

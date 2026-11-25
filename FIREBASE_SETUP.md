@@ -1,6 +1,6 @@
 # Firebase setup
 
-The unconfigured app runs as **Local Hybrid Demo**. These steps enable real cloud inference and persistence; local tests alone do not verify a deployed Firebase project.
+The unconfigured app uses **Local Hybrid Demo** as its deterministic fallback; a successful call to an already resident native model is labeled **Browser LanguageModel**. These steps enable real cloud inference and persistence; local tests alone do not verify a deployed Firebase project.
 
 ## Configure
 
@@ -34,6 +34,10 @@ bunx firebase-tools deploy --only hosting,firestore:rules --project your-project
 
 The provided rules restrict `users/{uid}/...` to that authenticated user. There is no public read/write rule. Anonymous Auth has no account-linking flow; clearing its credentials can create a new user.
 
+Queued revisions keep the owner assigned before their first write. Switching to another user does not move those pending records into the new account; new revisions can synchronize under the new owner, while retries retain their original UID and document ID. The 40-record limit applies to nonpending history, including local-only and cloud-acknowledged records, so an extended offline session does not discard pending revisions merely to keep the history short.
+
+Durable replay requires local storage and a short browser Web Lock. If the browser cannot lock or persist an owner binding, editing continues locally and cloud replay waits. Storage quota remains a limit; edits retained only in memory do not survive a reload. Test a lost acknowledgement and an account change before relying on configured synchronization.
+
 ## Verify the live path
 
 Select Cloud and apply a structural prompt. Confirm **Firebase AI · cloud**, `InferenceSource.IN_CLOUD`, valid App Check, and the authenticated user's Firestore revision. Test access isolation with another user. Switch to Airplane Mode during an outstanding request, then restore connectivity and check queued synchronization. Cloud-only mode must refuse an offline request.
@@ -43,5 +47,7 @@ For a targeted material check, select an After-pane Lab specimen and request “
 Reload with Airplane Mode enabled and confirm the badge and device-only route remain selected. Stored routing is applied before pending revisions can synchronize; leaving Airplane Mode restores Auto, which can replay the queue. Choosing the device-only route while online also suspends cloud synchronization.
 
 For device inference, use a compatible browser with an already resident LanguageModel. Check the returned inference source and measured latency. No model download starts automatically. Adapter fixtures do not prove a particular Nano version or real hardware latency.
+
+A resident native provider can still run when an offline request cannot load the Firebase adapter module. The footer then identifies the browser provider actually used. A missing module and a failed model operation are separate cases in the regression tests.
 
 If the app remains local, rebuild and check configuration completeness. App Check failures usually require verifying the Enterprise key, domain or debug-token registration. Cloud failures require checking AI Logic, the model ID, quota, and project billing. Do not record live success until these checks pass.

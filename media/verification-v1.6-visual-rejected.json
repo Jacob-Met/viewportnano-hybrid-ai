@@ -1,0 +1,1975 @@
+{
+  "release": "v1.6.0",
+  "automatedGatePassed": true,
+  "visualReviewPassed": false,
+  "releaseApproved": false,
+  "localSource": "05b28da670ddb1a2b39791655b85346a924c2231",
+  "publishedSource": "8df943509f8b57ccb6f427ecb976f007b701e2c5",
+  "retainedRun": "/workspace/tmp/v16-final-ae378ed76736",
+  "finding": "Lead and QA independently viewed the actual selected-material phone PNG and rejected a rectangular missing region above the inspector. The other UI captures initially appeared intact. The subsequent full alpha audit also found transparent strips in all five desktop UI captures and the default phone capture. The studio export and standalone HTML viewport contained no transparent pixels.",
+  "affectedImage": {
+    "path": "v16-rejected-selected-material-390x844.png",
+    "bytes": 182948,
+    "sha256": "9532e688ab834aa6586fa0e30456b3092266e0844b3b365626444f5c4d08dd15",
+    "width": 390,
+    "height": 844,
+    "visibleRectangle": {
+      "x": 10,
+      "y": 126,
+      "width": 370,
+      "height": 232
+    },
+    "rawPixelObservation": "QA inspected center(195,200) and(195,356) as RGBA(0,0,0,0), with the neighboring x9 pixel opaque. The displayed black rectangle contains transparent missing pixels."
+  },
+  "disposition": "Publication withheld. The five automatic receipts are retained as successful assertion evidence, not approval of the captured images. A bounded focused diagnostic must identify the capture failure before a corrected release gate. No pixels are repaired or flattened.",
+  "alphaStudy": [
+    {
+      "file": "alpine-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "alphaZero": 40312,
+      "largest": {
+        "pixels": 28800,
+        "x": 0,
+        "y": 1040,
+        "width": 1920,
+        "height": 15
+      }
+    },
+    {
+      "file": "desktop-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "alphaZero": 40312,
+      "largest": {
+        "pixels": 28800,
+        "x": 0,
+        "y": 1040,
+        "width": 1920,
+        "height": 15
+      }
+    },
+    {
+      "file": "lab-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "alphaZero": 40312,
+      "largest": {
+        "pixels": 28800,
+        "x": 0,
+        "y": 1040,
+        "width": 1920,
+        "height": 15
+      }
+    },
+    {
+      "file": "reactor-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "alphaZero": 40312,
+      "largest": {
+        "pixels": 28800,
+        "x": 0,
+        "y": 1040,
+        "width": 1920,
+        "height": 15
+      }
+    },
+    {
+      "file": "scene.png",
+      "width": 1920,
+      "height": 1080,
+      "alphaZero": 0,
+      "largest": {
+        "pixels": 0
+      }
+    },
+    {
+      "file": "selected-material-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "alphaZero": 40312,
+      "largest": {
+        "pixels": 28800,
+        "x": 0,
+        "y": 1040,
+        "width": 1920,
+        "height": 15
+      }
+    },
+    {
+      "file": "standalone-viewport.png",
+      "width": 1920,
+      "height": 1080,
+      "alphaZero": 0,
+      "largest": {
+        "pixels": 0
+      }
+    },
+    {
+      "file": "mobile-390x844.png",
+      "width": 390,
+      "height": 844,
+      "alphaZero": 4492,
+      "largest": {
+        "pixels": 4290,
+        "x": 0,
+        "y": 812,
+        "width": 390,
+        "height": 11
+      }
+    },
+    {
+      "file": "selected-material-390x844.png",
+      "width": 390,
+      "height": 844,
+      "alphaZero": 89297,
+      "largest": {
+        "pixels": 83250,
+        "x": 10,
+        "y": 133,
+        "width": 370,
+        "height": 225
+      }
+    },
+    {
+      "file": "v15-reference-material.png",
+      "width": 390,
+      "height": 844,
+      "alphaZero": 0,
+      "largest": {
+        "pixels": 0
+      }
+    }
+  ],
+  "focusedDiagnostic": {
+    "retainedArtifacts": "/workspace/tmp/vn-headless/v16-mobile-alpha-study",
+    "firstDOM": {
+      "ui": [
+        {
+          "element": "canvas.stage",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "display": "block",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "clip",
+          "hidden": false
+        },
+        {
+          "element": "header.topbar",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 42,
+          "display": "flex",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "section.scene-id",
+          "x": 15,
+          "y": 66,
+          "width": 200.34375,
+          "height": 67.59375,
+          "display": "block",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "none",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "nav.scenes",
+          "x": 10,
+          "y": 729,
+          "width": 124.421875,
+          "height": 32,
+          "display": "flex",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "div.compareline",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": true
+        },
+        {
+          "element": "div.viewtools",
+          "x": 242.546875,
+          "y": 728,
+          "width": 137.453125,
+          "height": 33,
+          "display": "flex",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "aside.panel",
+          "x": 8,
+          "y": 483.6875,
+          "width": 374,
+          "height": 236.3125,
+          "display": "block",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "auto",
+          "hidden": false
+        },
+        {
+          "element": "div.material-scope",
+          "x": 25,
+          "y": 546.6875,
+          "width": 340,
+          "height": 50.296875,
+          "display": "block",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "aside.exports",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": true
+        },
+        {
+          "element": "section.editor",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": true
+        },
+        {
+          "element": "div.source",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "flex",
+          "background": "rgb(10, 11, 13)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "div.command",
+          "x": 10,
+          "y": 772,
+          "width": 370,
+          "height": 40,
+          "display": "block",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "footer",
+          "x": 0,
+          "y": 823,
+          "width": 390,
+          "height": 21,
+          "display": "flex",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        }
+      ],
+      "activeElement": "body",
+      "html": {
+        "element": "html",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "display": "block",
+        "background": "rgb(10, 11, 13)",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "overflow": "visible",
+        "hidden": false
+      },
+      "body": {
+        "element": "body",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "display": "block",
+        "background": "rgb(10, 11, 13)",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "overflow": "visible",
+        "hidden": false
+      },
+      "gl": {
+        "alpha": false,
+        "antialias": false,
+        "depth": true,
+        "desynchronized": false,
+        "failIfMajorPerformanceCaveat": false,
+        "powerPreference": "high-performance",
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "stencil": false,
+        "xrCompatible": false
+      },
+      "metrics": {
+        "glError": 0,
+        "fps": 4.411519766889572,
+        "frameMs": 226.67925178652652,
+        "p95FrameMs": 666.6399999999994,
+        "cpuMs": 0.08500000089406967,
+        "drawCalls": 10,
+        "triangles": 30040,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 224,
+        "height": 485,
+        "quality": "Adaptive"
+      },
+      "points": [
+        {
+          "x": 195,
+          "y": 200,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            17,
+            17,
+            18,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 356,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            98,
+            114,
+            118,
+            255
+          ]
+        },
+        {
+          "x": 9,
+          "y": 200,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            14,
+            14,
+            14,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 125,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            13,
+            14,
+            13,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 358,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            97,
+            112,
+            116,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 94,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            13,
+            13,
+            13,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 400,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            42,
+            50,
+            53,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 515,
+          "hit": [
+            "div.panelhead",
+            "aside.panel",
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            52,
+            52,
+            49,
+            255
+          ]
+        }
+      ]
+    },
+    "settledDOM": {
+      "ui": [
+        {
+          "element": "canvas.stage",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "display": "block",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "clip",
+          "hidden": false
+        },
+        {
+          "element": "header.topbar",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 42,
+          "display": "flex",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "section.scene-id",
+          "x": 15,
+          "y": 66,
+          "width": 200.34375,
+          "height": 67.59375,
+          "display": "block",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "none",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "nav.scenes",
+          "x": 10,
+          "y": 729,
+          "width": 124.421875,
+          "height": 32,
+          "display": "flex",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "div.compareline",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": true
+        },
+        {
+          "element": "div.viewtools",
+          "x": 242.546875,
+          "y": 728,
+          "width": 137.453125,
+          "height": 33,
+          "display": "flex",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "aside.panel",
+          "x": 8,
+          "y": 483.6875,
+          "width": 374,
+          "height": 236.3125,
+          "display": "block",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "auto",
+          "hidden": false
+        },
+        {
+          "element": "div.material-scope",
+          "x": 25,
+          "y": 546.6875,
+          "width": 340,
+          "height": 50.296875,
+          "display": "block",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "aside.exports",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": true
+        },
+        {
+          "element": "section.editor",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": true
+        },
+        {
+          "element": "div.source",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "flex",
+          "background": "rgb(10, 11, 13)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "div.command",
+          "x": 10,
+          "y": 772,
+          "width": 370,
+          "height": 40,
+          "display": "block",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        },
+        {
+          "element": "footer",
+          "x": 0,
+          "y": 823,
+          "width": 390,
+          "height": 21,
+          "display": "flex",
+          "background": "rgb(17, 19, 23)",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "overflow": "visible",
+          "hidden": false
+        }
+      ],
+      "activeElement": "body",
+      "html": {
+        "element": "html",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "display": "block",
+        "background": "rgb(10, 11, 13)",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "overflow": "visible",
+        "hidden": false
+      },
+      "body": {
+        "element": "body",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "display": "block",
+        "background": "rgb(10, 11, 13)",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "overflow": "visible",
+        "hidden": false
+      },
+      "gl": {
+        "alpha": false,
+        "antialias": false,
+        "depth": true,
+        "desynchronized": false,
+        "failIfMajorPerformanceCaveat": false,
+        "powerPreference": "high-performance",
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "stencil": false,
+        "xrCompatible": false
+      },
+      "metrics": {
+        "glError": 0,
+        "fps": 3.8759936342282253,
+        "frameMs": 257.9983597416606,
+        "p95FrameMs": 516.6449999999968,
+        "cpuMs": 0.14999999850988388,
+        "drawCalls": 10,
+        "triangles": 30040,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 224,
+        "height": 485,
+        "quality": "Adaptive"
+      },
+      "points": [
+        {
+          "x": 195,
+          "y": 200,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            17,
+            17,
+            18,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 356,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            98,
+            114,
+            118,
+            255
+          ]
+        },
+        {
+          "x": 9,
+          "y": 200,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            14,
+            14,
+            14,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 125,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            13,
+            14,
+            13,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 358,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            97,
+            112,
+            116,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 94,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            13,
+            13,
+            13,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 400,
+          "hit": [
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            42,
+            50,
+            53,
+            255
+          ]
+        },
+        {
+          "x": 195,
+          "y": 515,
+          "hit": [
+            "div.panelhead",
+            "aside.panel",
+            "canvas.stage",
+            "main.vn",
+            "body",
+            "html"
+          ],
+          "rawRGBA": [
+            52,
+            52,
+            49,
+            255
+          ]
+        }
+      ]
+    },
+    "supervision": {
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 22,
+          "parent": 2,
+          "group": 22,
+          "start": "3681355"
+        },
+        {
+          "pid": 40,
+          "parent": 22,
+          "group": 22,
+          "start": "3681406"
+        },
+        {
+          "pid": 52,
+          "parent": 22,
+          "group": 52,
+          "start": "3681437"
+        },
+        {
+          "pid": 77,
+          "parent": 61,
+          "group": 52,
+          "start": "3681460"
+        },
+        {
+          "pid": 80,
+          "parent": 52,
+          "group": 52,
+          "start": "3681463"
+        }
+      ]
+    },
+    "finding": "The same-state screenshot reproduces transparent holes immediately and after six ordinary pointer-free RAFs. The corresponding actual WebGL canvas pixels are opaque and contain the expected material, alpha:false context reports GL0, html/body backgrounds are opaque, and hit-testing finds the stage rather than a hidden editor. This localizes the missing pixels to the page/compositor capture path; waiting alone did not fix it. A capture-method differential is separate work."
+  },
+  "run": {
+    "version": 1,
+    "id": "3b1257fc-44cc-433d-9313-395c245a9c78",
+    "startedAt": "2026-11-25T04:24:24.587Z",
+    "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+    "key": {
+      "build": "ae378ed76736",
+      "app": "47e943636d04d58e6141ea9b744ef766f41053b11e75229ec800fb71e6fa776f",
+      "dist": "d463d753e994e84eab956fcf14530deeb74f26212e5a6b2a3e6f3f0cc6510c84",
+      "tests": "2bea8487f424f49de6711a214ceb53b63f16938c7489ef2943ce9a45ad365fbc",
+      "chromium": "d2787d49d12ab92f7746551d0427638dc80af3af6d96a57b9f1d3e260969d816",
+      "playwright": "1.65.1",
+      "bun": "1.4.5",
+      "platform": "linux",
+      "arch": "x64",
+      "launchEnvironment": "d490b7cf9fd4148290509ca111d6b6f7b6225d770fb0f59edfb57a8204733b0e",
+      "id": "21751a983f77e0c1fd2a7ab54ccac113333d26419b68121c0751590df9f7545c"
+    },
+    "completed": {
+      "desktop": "desktop-bf09f080-9c5c-46ff-a7ae-7473ea5b8bfb",
+      "mobile": "mobile-d7f1faba-c527-4b12-ab9c-0fa96d9af23c",
+      "ordinary-timing": "ordinary-timing-19beaf60-2f88-491f-bb83-ac66a33619bf",
+      "diagnostic-timing": "diagnostic-timing-db3021bb-6ce6-4f9d-92dc-f5de1c10f2aa",
+      "controlled-adapter": "controlled-adapter-bfe6e6ac-2d5a-46b3-b4b9-711d2e8f1f6d"
+    },
+    "attempts": [
+      {
+        "phase": "desktop",
+        "attempt": "desktop-bf09f080-9c5c-46ff-a7ae-7473ea5b8bfb"
+      },
+      {
+        "phase": "mobile",
+        "attempt": "mobile-d7f1faba-c527-4b12-ab9c-0fa96d9af23c"
+      },
+      {
+        "phase": "ordinary-timing",
+        "attempt": "ordinary-timing-19beaf60-2f88-491f-bb83-ac66a33619bf"
+      },
+      {
+        "phase": "diagnostic-timing",
+        "attempt": "diagnostic-timing-db3021bb-6ce6-4f9d-92dc-f5de1c10f2aa"
+      },
+      {
+        "phase": "controlled-adapter",
+        "attempt": "controlled-adapter-bfe6e6ac-2d5a-46b3-b4b9-711d2e8f1f6d"
+      }
+    ],
+    "verified": true
+  },
+  "report": {
+    "scenes": [
+      {
+        "scene": "torii",
+        "drawCalls": 13,
+        "triangles": 136518,
+        "quantizedColors": 202
+      },
+      {
+        "scene": "reactor",
+        "drawCalls": 9,
+        "triangles": 68552,
+        "quantizedColors": 123
+      },
+      {
+        "scene": "alpine",
+        "drawCalls": 11,
+        "triangles": 47894,
+        "quantizedColors": 122
+      },
+      {
+        "scene": "lab",
+        "drawCalls": 9,
+        "triangles": 29380,
+        "quantizedColors": 179
+      }
+    ],
+    "devices": {
+      "desktop": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "glError": 0,
+        "samples": 30,
+        "initialBuffer": [
+          672,
+          378
+        ],
+        "bufferResized": false,
+        "rafFPS": 2.83,
+        "rafP95Ms": 416.65,
+        "metrics": {
+          "glError": 0,
+          "fps": 2.66186906900253,
+          "frameMs": 375.67587814329477,
+          "p95FrameMs": 499.98,
+          "cpuMs": 0.6050000041723251,
+          "drawCalls": 13,
+          "triangles": 136518,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 672,
+          "height": 378,
+          "quality": "Adaptive"
+        },
+        "canvasCoverage": 1,
+        "visibleViewportFraction": 0.9059716289426074,
+        "horizontalOverflow": false,
+        "quantizedColors": 202
+      },
+      "mobile": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "glError": 0,
+        "samples": 30,
+        "initialBuffer": [
+          293,
+          633
+        ],
+        "bufferResized": true,
+        "rafFPS": 3.04,
+        "rafP95Ms": 583.31,
+        "metrics": {
+          "glError": 0,
+          "fps": 2.6959193399469634,
+          "frameMs": 370.9309789734558,
+          "p95FrameMs": 749.9699999999998,
+          "cpuMs": 0.125,
+          "drawCalls": 13,
+          "triangles": 107964,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 224,
+          "height": 485,
+          "quality": "Adaptive"
+        },
+        "canvasCoverage": 1,
+        "visibleViewportFraction": 0.8532098276673958,
+        "horizontalOverflow": false,
+        "quantizedColors": 165
+      }
+    },
+    "steadyState": {
+      "desktop": {
+        "settling": {
+          "stableFrames": 30,
+          "observedFrames": 30,
+          "elapsedMs": 14042,
+          "width": 672,
+          "height": 378
+        },
+        "settled": true,
+        "measurement": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "glError": 0,
+          "samples": 30,
+          "initialBuffer": [
+            672,
+            378
+          ],
+          "bufferResized": false,
+          "rafFPS": 1.7,
+          "rafP95Ms": 1199.95,
+          "metrics": {
+            "glError": 0,
+            "fps": 1.5006702869711028,
+            "frameMs": 666.3688944080867,
+            "p95FrameMs": 899.9700000000012,
+            "cpuMs": 0.14000000059604645,
+            "drawCalls": 13,
+            "triangles": 136518,
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "width": 672,
+            "height": 378,
+            "quality": "Adaptive"
+          },
+          "canvasCoverage": 1,
+          "visibleViewportFraction": 0.9059716289426074,
+          "horizontalOverflow": false
+        }
+      },
+      "mobile": {
+        "settling": {
+          "stableFrames": 30,
+          "observedFrames": 30,
+          "elapsedMs": 9924,
+          "width": 224,
+          "height": 485
+        },
+        "settled": true,
+        "measurement": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "glError": 0,
+          "samples": 30,
+          "initialBuffer": [
+            224,
+            485
+          ],
+          "bufferResized": false,
+          "rafFPS": 2.43,
+          "rafP95Ms": 733.31,
+          "metrics": {
+            "glError": 0,
+            "fps": 2.265309739569305,
+            "frameMs": 441.44073657235333,
+            "p95FrameMs": 699.9700000000003,
+            "cpuMs": 0.1849999949336052,
+            "drawCalls": 13,
+            "triangles": 107964,
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "width": 224,
+            "height": 485,
+            "quality": "Adaptive"
+          },
+          "canvasCoverage": 1,
+          "visibleViewportFraction": 0.8532098276673958,
+          "horizontalOverflow": false
+        }
+      }
+    },
+    "exports": {
+      "glb": {
+        "bytes": 178836,
+        "nodes": 90,
+        "meshes": 16,
+        "meshNodes": 89,
+        "camera": {
+          "aspect": 1.7777777777777777,
+          "verticalFovRadians": 0.8815016955588442,
+          "orbitPreserved": true
+        }
+      },
+      "png": {
+        "bytes": 2750637,
+        "width": 1920,
+        "height": 1080
+      },
+      "html": {
+        "camera": {
+          "scene": "lab",
+          "azimuth": -0.21,
+          "elevation": 0.35,
+          "distance": 13.777684266021861,
+          "aspect": 1.7777777777777777
+        },
+        "bytes": 51688,
+        "offline": true,
+        "quantizedColors": 172
+      }
+    },
+    "captureAttempts": [
+      {
+        "picture": "desktop-1920x1080.png",
+        "browserPhaseId": 1,
+        "method": "Page.captureScreenshot",
+        "fromSurface": false,
+        "startedAt": "2026-11-25T04:25:22.109Z",
+        "phase": "complete",
+        "captureMs": 444.43998999999894,
+        "endedAt": "2026-11-25T04:25:27.503Z",
+        "elapsedMs": 5393.621192999999
+      },
+      {
+        "picture": "reactor-1920x1080.png",
+        "browserPhaseId": 1,
+        "method": "Page.captureScreenshot",
+        "fromSurface": false,
+        "startedAt": "2026-11-25T04:25:53.281Z",
+        "phase": "complete",
+        "captureMs": 135.831434000007,
+        "endedAt": "2026-11-25T04:25:54.707Z",
+        "elapsedMs": 1425.4810859999998
+      },
+      {
+        "picture": "alpine-1920x1080.png",
+        "browserPhaseId": 1,
+        "method": "Page.captureScreenshot",
+        "fromSurface": false,
+        "startedAt": "2026-11-25T04:26:03.465Z",
+        "phase": "complete",
+        "captureMs": 238.26558600000862,
+        "endedAt": "2026-11-25T04:26:06.571Z",
+        "elapsedMs": 3105.5784189999977
+      },
+      {
+        "picture": "lab-1920x1080.png",
+        "browserPhaseId": 1,
+        "method": "Page.captureScreenshot",
+        "fromSurface": false,
+        "startedAt": "2026-11-25T04:26:20.039Z",
+        "phase": "complete",
+        "captureMs": 122.49947799999791,
+        "endedAt": "2026-11-25T04:26:21.377Z",
+        "elapsedMs": 1338.510849000013
+      },
+      {
+        "picture": "selected-material-1920x1080.png",
+        "browserPhaseId": 1,
+        "method": "Page.captureScreenshot",
+        "fromSurface": false,
+        "startedAt": "2026-11-25T04:29:46.647Z",
+        "phase": "complete",
+        "captureMs": 1479.3912729999865,
+        "endedAt": "2026-11-25T04:29:55.753Z",
+        "elapsedMs": 9105.770851999987
+      },
+      {
+        "picture": "standalone-html-viewport",
+        "browserPhaseId": 1,
+        "method": "Page.captureScreenshot",
+        "fromSurface": false,
+        "startedAt": "2026-11-25T04:33:40.820Z",
+        "phase": "complete",
+        "captureMs": 1124.9978690000717,
+        "endedAt": "2026-11-25T04:33:43.369Z",
+        "elapsedMs": 2549.068191999919
+      },
+      {
+        "picture": "mobile-390x844.png",
+        "browserPhaseId": 2,
+        "method": "Page.captureScreenshot",
+        "fromSurface": false,
+        "startedAt": "2026-11-25T04:35:03.113Z",
+        "phase": "complete",
+        "captureMs": 64.14909199999965,
+        "endedAt": "2026-11-25T04:35:04.683Z",
+        "elapsedMs": 1569.700598000003
+      },
+      {
+        "picture": "selected-material-390x844.png",
+        "browserPhaseId": 2,
+        "method": "Page.captureScreenshot",
+        "fromSurface": false,
+        "startedAt": "2026-11-25T04:35:16.597Z",
+        "phase": "complete",
+        "captureMs": 74.81328799999756,
+        "endedAt": "2026-11-25T04:35:17.158Z",
+        "elapsedMs": 561.7036090000038
+      }
+    ],
+    "errors": [],
+    "externalRequests": [],
+    "build": {
+      "version": "ae378ed76736",
+      "coreGzipBytes": 58544
+    },
+    "browserPhases": [
+      {
+        "id": 1,
+        "name": "desktop",
+        "startedAt": "2026-11-25T04:24:25.334Z",
+        "version": "158.0.8127.0",
+        "closedAt": "2026-11-25T04:34:14.879Z",
+        "graphics": {
+          "gpuCompositing": "disabled_software",
+          "rasterization": "enabled"
+        }
+      },
+      {
+        "id": 2,
+        "name": "mobile",
+        "startedAt": "2026-11-25T04:34:17.746Z",
+        "version": "158.0.8127.0",
+        "closedAt": "2026-11-25T04:35:17.300Z",
+        "graphics": {
+          "gpuCompositing": "disabled_software",
+          "rasterization": "enabled"
+        }
+      },
+      {
+        "id": 3,
+        "name": "ordinary-timing",
+        "startedAt": "2026-11-25T04:35:19.034Z",
+        "version": "158.0.8127.0",
+        "closedAt": "2026-11-25T04:36:27.896Z",
+        "graphics": {
+          "gpuCompositing": "disabled_software",
+          "rasterization": "enabled"
+        }
+      },
+      {
+        "id": 4,
+        "name": "diagnostic-timing",
+        "startedAt": "2026-11-25T04:36:35.234Z",
+        "version": "158.0.8127.0",
+        "closedAt": "2026-11-25T04:36:59.520Z",
+        "graphics": {
+          "gpuCompositing": "disabled_software",
+          "rasterization": "enabled"
+        }
+      },
+      {
+        "id": 5,
+        "name": "controlled-adapter",
+        "startedAt": "2026-11-25T04:37:01.518Z",
+        "version": "158.0.8127.0",
+        "closedAt": "2026-11-25T04:37:01.922Z",
+        "graphics": {
+          "gpuCompositing": "disabled_software",
+          "rasterization": "enabled"
+        }
+      }
+    ],
+    "chromium": "158.0.8127.0",
+    "graphics": {
+      "gpuCompositing": "disabled_software",
+      "rasterization": "enabled"
+    },
+    "screenshots": {
+      "desktop-1920x1080.png": {
+        "width": 1920,
+        "height": 1080,
+        "renderBuffer": {
+          "width": 672,
+          "height": 378
+        },
+        "quantizedColors": 202
+      },
+      "reactor-1920x1080.png": {
+        "width": 1920,
+        "height": 1080,
+        "renderBuffer": {
+          "width": 672,
+          "height": 378
+        },
+        "quantizedColors": 123
+      },
+      "alpine-1920x1080.png": {
+        "width": 1920,
+        "height": 1080,
+        "renderBuffer": {
+          "width": 672,
+          "height": 378
+        },
+        "quantizedColors": 122
+      },
+      "lab-1920x1080.png": {
+        "width": 1920,
+        "height": 1080,
+        "renderBuffer": {
+          "width": 672,
+          "height": 378
+        },
+        "quantizedColors": 179
+      },
+      "selected-material-1920x1080.png": {
+        "width": 1920,
+        "height": 1080,
+        "renderBuffer": {
+          "width": 672,
+          "height": 378
+        },
+        "quantizedColors": 176
+      },
+      "mobile-390x844.png": {
+        "width": 390,
+        "height": 844,
+        "renderBuffer": {
+          "width": 224,
+          "height": 485
+        },
+        "quantizedColors": 165
+      },
+      "selected-material-390x844.png": {
+        "width": 390,
+        "height": 844,
+        "renderBuffer": {
+          "width": 224,
+          "height": 485
+        },
+        "quantizedColors": 161
+      }
+    },
+    "viewportTools": {
+      "picked": "Selected · BRDF sample 3",
+      "wireframe": true,
+      "selectionClearedOnSceneChange": true
+    },
+    "parameterRail": {
+      "pressKeptValue": true,
+      "pausedDragSingleRevision": true,
+      "separateDragsUndoIndependently": true,
+      "normalDelta": 0.20000000000000007,
+      "fineDelta": 0.020000000000000018,
+      "keyboardFineStep": 0.001
+    },
+    "specimen": {
+      "target": "lab.v1/specimen/3",
+      "defaults": {
+        "roughness": 0.23,
+        "metalness": 0.95
+      },
+      "authored": {
+        "roughness": 0,
+        "metalness": 0.62
+      },
+      "fourOtherSpecimensUnchanged": true,
+      "globalParametersUnchanged": true,
+      "resetUndoRedo": true,
+      "beforeReadOnly": true,
+      "deicticPromptEditedSpecimen": true
+    },
+    "offline": {
+      "backend": "local",
+      "label": "Local Hybrid Demo",
+      "latencyMs": 482.80000000447035,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUSD": 0,
+      "offline": true,
+      "speculative": false
+    },
+    "shaderEditor": {
+      "ctrlEnterCompiled": true,
+      "metaEnterCompiled": true,
+      "diagnosticLine": 2,
+      "f8Navigated": true
+    },
+    "pageLifecycle": {
+      "simulation": "Synthetic persisted pagehide/pageshow",
+      "sameCanvas": true,
+      "sameContext": true,
+      "sameRevision": true,
+      "drawsWhileHidden": 0,
+      "drawsAfterResume": 10,
+      "scenePreserved": true,
+      "cameraPreserved": true
+    },
+    "cancelledPreview": true,
+    "routingPersistence": {
+      "airplaneRestored": true,
+      "cloudRouteRestored": true,
+      "malformedPreferenceRejected": true
+    },
+    "persistence": {
+      "committedSceneRestored": true,
+      "manualLoopShaderRestored": true,
+      "invalidSavedShaderRecovered": true,
+      "malformedSceneRejected": true
+    },
+    "localPromptTiming": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "prompt": "warmer light and wetter stone",
+      "firstEdit": {
+        "submitToRevisionObservedMs": 361.1900000050664,
+        "submitToNextRafMs": 365.375,
+        "routerLatencyMs": 354.8399999961257,
+        "backend": "local",
+        "offline": true,
+        "trace": null
+      },
+      "repeatedEdits": [
+        {
+          "submitToRevisionObservedMs": 271.95000000298023,
+          "submitToNextRafMs": 276.70000000298023,
+          "routerLatencyMs": 268.59999999403954,
+          "backend": "local",
+          "offline": true,
+          "trace": null
+        },
+        {
+          "submitToRevisionObservedMs": 241.19500000029802,
+          "submitToNextRafMs": 243.99500000476837,
+          "routerLatencyMs": 238.23499999940395,
+          "backend": "local",
+          "offline": true,
+          "trace": null
+        },
+        {
+          "submitToRevisionObservedMs": 375.0849999934435,
+          "submitToNextRafMs": 385.7749999985099,
+          "routerLatencyMs": 351.7099999934435,
+          "backend": "local",
+          "offline": true,
+          "trace": null
+        },
+        {
+          "submitToRevisionObservedMs": 270.51500000059605,
+          "submitToNextRafMs": 271.95499999821186,
+          "routerLatencyMs": 269.27500000596046,
+          "backend": "local",
+          "offline": true,
+          "trace": null
+        }
+      ],
+      "nativeModelAPIPresent": true,
+      "diagnostic": {
+        "nativeModelAPIPresent": true,
+        "sample": {
+          "submitToRevisionObservedMs": 201.57999999821186,
+          "submitToNextRafMs": 203.39000000059605,
+          "routerLatencyMs": 197.10000000149012,
+          "backend": "local",
+          "offline": true,
+          "trace": {
+            "runId": 1,
+            "elapsedMs": 197.10000000149012,
+            "outcome": "completed",
+            "backend": "local",
+            "readiness": "started",
+            "resident": false,
+            "phases": [
+              {
+                "name": "selection",
+                "startMs": 0.03500000387430191,
+                "endMs": 0.7850000038743019,
+                "outcome": "completed"
+              },
+              {
+                "name": "readiness",
+                "startMs": 0.8599999994039536,
+                "endMs": 193.47500000149012,
+                "outcome": "completed"
+              },
+              {
+                "name": "local-compile",
+                "startMs": 193.49000000208616,
+                "endMs": 197.04500000178814,
+                "outcome": "completed"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "firebaseAdapter": {
+      "fixture": true,
+      "device": "firebase-device",
+      "cloud": "firebase-cloud",
+      "cloudRequests": 1
+    },
+    "verified": true,
+    "provenance": {
+      "runId": "3b1257fc-44cc-433d-9313-395c245a9c78",
+      "fingerprint": {
+        "build": "ae378ed76736",
+        "app": "47e943636d04d58e6141ea9b744ef766f41053b11e75229ec800fb71e6fa776f",
+        "dist": "d463d753e994e84eab956fcf14530deeb74f26212e5a6b2a3e6f3f0cc6510c84",
+        "tests": "2bea8487f424f49de6711a214ceb53b63f16938c7489ef2943ce9a45ad365fbc",
+        "chromium": "d2787d49d12ab92f7746551d0427638dc80af3af6d96a57b9f1d3e260969d816",
+        "playwright": "1.65.1",
+        "bun": "1.4.5",
+        "platform": "linux",
+        "arch": "x64",
+        "launchEnvironment": "d490b7cf9fd4148290509ca111d6b6f7b6225d770fb0f59edfb57a8204733b0e",
+        "id": "21751a983f77e0c1fd2a7ab54ccac113333d26419b68121c0751590df9f7545c"
+      },
+      "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+      "attempts": [
+        {
+          "phase": "desktop",
+          "attempt": "desktop-bf09f080-9c5c-46ff-a7ae-7473ea5b8bfb",
+          "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+          "startedAt": "2026-11-25T04:24:24.591Z",
+          "endedAt": "2026-11-25T04:34:16.844Z",
+          "files": {
+            "desktop-1920x1080.png": {
+              "bytes": 2353761,
+              "sha256": "ae5e3c0304587d66fd24a137d125e69de183ae12e5980cd998447d43b71a8fad"
+            },
+            "reactor-1920x1080.png": {
+              "bytes": 1873658,
+              "sha256": "361f77a30b0bed2ebea62b11727b560887fe8bc2e8cfc1f263c8b1cd171561e3"
+            },
+            "alpine-1920x1080.png": {
+              "bytes": 2268717,
+              "sha256": "76249353a7f977650cbb8cee398a8266a66ac9c37277db1c56ac26dfb30fadd1"
+            },
+            "lab-1920x1080.png": {
+              "bytes": 1531230,
+              "sha256": "6e47705079b7d55dc1f6c07c3d7baebc190b48ae04dfa99b128b3039693ca581"
+            },
+            "selected-material-1920x1080.png": {
+              "bytes": 1469856,
+              "sha256": "781f7650dbf755e7f8685b8a119d321b40ee17d59c1e63a1c552bebb942edb35"
+            },
+            "standalone-viewport.png": {
+              "bytes": 1660650,
+              "sha256": "a84e867206cd6719e9163ce2c6e9fa546ac47a8bc9ab4ada21d91bd2ef4331f3"
+            },
+            "scene.png": {
+              "bytes": 2750637,
+              "sha256": "a0c0d04dc3883261055a7e17438a63a94cc3dcd510d9f89ca3b5983e0eb71540"
+            },
+            "scene.glb": {
+              "bytes": 178836,
+              "sha256": "7ff872e799f906e8399b52018e7bd134f80d60c7633e7b5f56ff575f8c9076da"
+            },
+            "scene.html": {
+              "bytes": 51688,
+              "sha256": "8677c2650f5f9dcc6f4d7b49cc6f02ea467ef1eca596e114e9e9c20e901a2691"
+            },
+            "checkpoint.json": {
+              "bytes": 8493,
+              "sha256": "06a60cac147257460e100570c2e9a1052330675917dedce327a5f76cab8b188e"
+            },
+            "native.log": {
+              "bytes": 11116,
+              "sha256": "5caf6d670de1bd525d558f5a2255e2eb890191ca8bcf99fbc5880595b9a20173"
+            }
+          }
+        },
+        {
+          "phase": "mobile",
+          "attempt": "mobile-d7f1faba-c527-4b12-ab9c-0fa96d9af23c",
+          "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+          "startedAt": "2026-11-25T04:34:16.927Z",
+          "endedAt": "2026-11-25T04:35:18.356Z",
+          "files": {
+            "mobile-390x844.png": {
+              "bytes": 439697,
+              "sha256": "5fb412375030deb1111a3e07a9990bf680d6c8c93d4862d25564db722b72c113"
+            },
+            "selected-material-390x844.png": {
+              "bytes": 182948,
+              "sha256": "9532e688ab834aa6586fa0e30456b3092266e0844b3b365626444f5c4d08dd15"
+            },
+            "checkpoint.json": {
+              "bytes": 3724,
+              "sha256": "fb00ecef980052177d609159a8778912aacd4f32898440d5915c274ff3ceb103"
+            },
+            "native.log": {
+              "bytes": 7551,
+              "sha256": "966b179d5fda4fcc28d3bebee92d4e336f90af28b26255eebfa2f192579faa62"
+            }
+          }
+        },
+        {
+          "phase": "ordinary-timing",
+          "attempt": "ordinary-timing-19beaf60-2f88-491f-bb83-ac66a33619bf",
+          "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+          "startedAt": "2026-11-25T04:35:18.361Z",
+          "endedAt": "2026-11-25T04:36:33.430Z",
+          "files": {
+            "checkpoint.json": {
+              "bytes": 2027,
+              "sha256": "c5e06b41afbe3f86487f2e4ca15e545ea84a6fdf01406120e2d179c77f5054aa"
+            },
+            "native.log": {
+              "bytes": 5148,
+              "sha256": "b3604d6254fb7ec0cc5eec79310fac74fcd4fc1a247ae12199e24a31a006e24a"
+            }
+          }
+        },
+        {
+          "phase": "diagnostic-timing",
+          "attempt": "diagnostic-timing-db3021bb-6ce6-4f9d-92dc-f5de1c10f2aa",
+          "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+          "startedAt": "2026-11-25T04:36:33.434Z",
+          "endedAt": "2026-11-25T04:37:00.874Z",
+          "files": {
+            "checkpoint.json": {
+              "bytes": 1662,
+              "sha256": "2e88ad3f7b6b53ec8e29f84e5d88c5bfc1cf06497df3fd4b45d3e3ea5262fc82"
+            },
+            "native.log": {
+              "bytes": 5202,
+              "sha256": "3b7a20f5e566ebbf02d699a137fbe424c88c47dd50c90432ec242c7e8f40d365"
+            }
+          }
+        },
+        {
+          "phase": "controlled-adapter",
+          "attempt": "controlled-adapter-bfe6e6ac-2d5a-46b3-b4b9-711d2e8f1f6d",
+          "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+          "startedAt": "2026-11-25T04:37:00.878Z",
+          "endedAt": "2026-11-25T04:37:02.988Z",
+          "files": {
+            "checkpoint.json": {
+              "bytes": 753,
+              "sha256": "79963384f8c1997582d06d06d0bcddd5ed51e4b038b63be007b7dc6d5c33f1c1"
+            },
+            "native.log": {
+              "bytes": 3749,
+              "sha256": "30000d5af65b85a13453330fc6f484e1625787b94046e2ec4b96fbcff3a831b4"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "receipts": [
+    {
+      "runId": "3b1257fc-44cc-433d-9313-395c245a9c78",
+      "phase": "desktop",
+      "attempt": "desktop-bf09f080-9c5c-46ff-a7ae-7473ea5b8bfb",
+      "fingerprint": "21751a983f77e0c1fd2a7ab54ccac113333d26419b68121c0751590df9f7545c",
+      "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+      "startedAt": "2026-11-25T04:24:24.591Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 26,
+          "parent": 9,
+          "group": 26,
+          "start": "3593008"
+        },
+        {
+          "pid": 44,
+          "parent": 26,
+          "group": 26,
+          "start": "3593067"
+        },
+        {
+          "pid": 56,
+          "parent": 26,
+          "group": 56,
+          "start": "3593079"
+        },
+        {
+          "pid": 76,
+          "parent": 58,
+          "group": 56,
+          "start": "3593084"
+        },
+        {
+          "pid": 78,
+          "parent": 56,
+          "group": 56,
+          "start": "3593085"
+        }
+      ],
+      "endedAt": "2026-11-25T04:34:16.844Z",
+      "files": {
+        "desktop-1920x1080.png": {
+          "bytes": 2353761,
+          "sha256": "ae5e3c0304587d66fd24a137d125e69de183ae12e5980cd998447d43b71a8fad"
+        },
+        "reactor-1920x1080.png": {
+          "bytes": 1873658,
+          "sha256": "361f77a30b0bed2ebea62b11727b560887fe8bc2e8cfc1f263c8b1cd171561e3"
+        },
+        "alpine-1920x1080.png": {
+          "bytes": 2268717,
+          "sha256": "76249353a7f977650cbb8cee398a8266a66ac9c37277db1c56ac26dfb30fadd1"
+        },
+        "lab-1920x1080.png": {
+          "bytes": 1531230,
+          "sha256": "6e47705079b7d55dc1f6c07c3d7baebc190b48ae04dfa99b128b3039693ca581"
+        },
+        "selected-material-1920x1080.png": {
+          "bytes": 1469856,
+          "sha256": "781f7650dbf755e7f8685b8a119d321b40ee17d59c1e63a1c552bebb942edb35"
+        },
+        "standalone-viewport.png": {
+          "bytes": 1660650,
+          "sha256": "a84e867206cd6719e9163ce2c6e9fa546ac47a8bc9ab4ada21d91bd2ef4331f3"
+        },
+        "scene.png": {
+          "bytes": 2750637,
+          "sha256": "a0c0d04dc3883261055a7e17438a63a94cc3dcd510d9f89ca3b5983e0eb71540"
+        },
+        "scene.glb": {
+          "bytes": 178836,
+          "sha256": "7ff872e799f906e8399b52018e7bd134f80d60c7633e7b5f56ff575f8c9076da"
+        },
+        "scene.html": {
+          "bytes": 51688,
+          "sha256": "8677c2650f5f9dcc6f4d7b49cc6f02ea467ef1eca596e114e9e9c20e901a2691"
+        },
+        "checkpoint.json": {
+          "bytes": 8493,
+          "sha256": "06a60cac147257460e100570c2e9a1052330675917dedce327a5f76cab8b188e"
+        },
+        "native.log": {
+          "bytes": 11116,
+          "sha256": "5caf6d670de1bd525d558f5a2255e2eb890191ca8bcf99fbc5880595b9a20173"
+        }
+      }
+    },
+    {
+      "runId": "3b1257fc-44cc-433d-9313-395c245a9c78",
+      "phase": "mobile",
+      "attempt": "mobile-d7f1faba-c527-4b12-ab9c-0fa96d9af23c",
+      "fingerprint": "21751a983f77e0c1fd2a7ab54ccac113333d26419b68121c0751590df9f7545c",
+      "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+      "startedAt": "2026-11-25T04:34:16.927Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 582,
+          "parent": 9,
+          "group": 582,
+          "start": "3652238"
+        },
+        {
+          "pid": 598,
+          "parent": 582,
+          "group": 582,
+          "start": "3652308"
+        },
+        {
+          "pid": 610,
+          "parent": 582,
+          "group": 610,
+          "start": "3652321"
+        }
+      ],
+      "endedAt": "2026-11-25T04:35:18.356Z",
+      "files": {
+        "mobile-390x844.png": {
+          "bytes": 439697,
+          "sha256": "5fb412375030deb1111a3e07a9990bf680d6c8c93d4862d25564db722b72c113"
+        },
+        "selected-material-390x844.png": {
+          "bytes": 182948,
+          "sha256": "9532e688ab834aa6586fa0e30456b3092266e0844b3b365626444f5c4d08dd15"
+        },
+        "checkpoint.json": {
+          "bytes": 3724,
+          "sha256": "fb00ecef980052177d609159a8778912aacd4f32898440d5915c274ff3ceb103"
+        },
+        "native.log": {
+          "bytes": 7551,
+          "sha256": "966b179d5fda4fcc28d3bebee92d4e336f90af28b26255eebfa2f192579faa62"
+        }
+      }
+    },
+    {
+      "runId": "3b1257fc-44cc-433d-9313-395c245a9c78",
+      "phase": "ordinary-timing",
+      "attempt": "ordinary-timing-19beaf60-2f88-491f-bb83-ac66a33619bf",
+      "fingerprint": "21751a983f77e0c1fd2a7ab54ccac113333d26419b68121c0751590df9f7545c",
+      "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+      "startedAt": "2026-11-25T04:35:18.361Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 737,
+          "parent": 9,
+          "group": 737,
+          "start": "3658381"
+        },
+        {
+          "pid": 752,
+          "parent": 737,
+          "group": 737,
+          "start": "3658437"
+        },
+        {
+          "pid": 765,
+          "parent": 737,
+          "group": 765,
+          "start": "3658449"
+        },
+        {
+          "pid": 784,
+          "parent": 767,
+          "group": 765,
+          "start": "3658452"
+        },
+        {
+          "pid": 806,
+          "parent": 765,
+          "group": 765,
+          "start": "3658454"
+        }
+      ],
+      "endedAt": "2026-11-25T04:36:33.430Z",
+      "files": {
+        "checkpoint.json": {
+          "bytes": 2027,
+          "sha256": "c5e06b41afbe3f86487f2e4ca15e545ea84a6fdf01406120e2d179c77f5054aa"
+        },
+        "native.log": {
+          "bytes": 5148,
+          "sha256": "b3604d6254fb7ec0cc5eec79310fac74fcd4fc1a247ae12199e24a31a006e24a"
+        }
+      }
+    },
+    {
+      "runId": "3b1257fc-44cc-433d-9313-395c245a9c78",
+      "phase": "diagnostic-timing",
+      "attempt": "diagnostic-timing-db3021bb-6ce6-4f9d-92dc-f5de1c10f2aa",
+      "fingerprint": "21751a983f77e0c1fd2a7ab54ccac113333d26419b68121c0751590df9f7545c",
+      "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+      "startedAt": "2026-11-25T04:36:33.434Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 888,
+          "parent": 9,
+          "group": 888,
+          "start": "3665889"
+        },
+        {
+          "pid": 903,
+          "parent": 888,
+          "group": 888,
+          "start": "3666057"
+        },
+        {
+          "pid": 916,
+          "parent": 888,
+          "group": 916,
+          "start": "3666073"
+        }
+      ],
+      "endedAt": "2026-11-25T04:37:00.874Z",
+      "files": {
+        "checkpoint.json": {
+          "bytes": 1662,
+          "sha256": "2e88ad3f7b6b53ec8e29f84e5d88c5bfc1cf06497df3fd4b45d3e3ea5262fc82"
+        },
+        "native.log": {
+          "bytes": 5202,
+          "sha256": "3b7a20f5e566ebbf02d699a137fbe424c88c47dd50c90432ec242c7e8f40d365"
+        }
+      }
+    },
+    {
+      "runId": "3b1257fc-44cc-433d-9313-395c245a9c78",
+      "phase": "controlled-adapter",
+      "attempt": "controlled-adapter-bfe6e6ac-2d5a-46b3-b4b9-711d2e8f1f6d",
+      "fingerprint": "21751a983f77e0c1fd2a7ab54ccac113333d26419b68121c0751590df9f7545c",
+      "source": "05b28da670ddb1a2b39791655b85346a924c2231",
+      "startedAt": "2026-11-25T04:37:00.878Z",
+      "status": "complete",
+      "workerExit": 0,
+      "nativeExit": 0,
+      "cleanClose": true,
+      "children": [
+        {
+          "pid": 1016,
+          "parent": 9,
+          "group": 1016,
+          "start": "3668633"
+        },
+        {
+          "pid": 1034,
+          "parent": 1016,
+          "group": 1016,
+          "start": "3668686"
+        },
+        {
+          "pid": 1046,
+          "parent": 1016,
+          "group": 1046,
+          "start": "3668698"
+        },
+        {
+          "pid": 1071,
+          "parent": 1048,
+          "group": 1046,
+          "start": "3668703"
+        },
+        {
+          "pid": 1072,
+          "parent": 1046,
+          "group": 1046,
+          "start": "3668703"
+        }
+      ],
+      "endedAt": "2026-11-25T04:37:02.988Z",
+      "files": {
+        "checkpoint.json": {
+          "bytes": 753,
+          "sha256": "79963384f8c1997582d06d06d0bcddd5ed51e4b038b63be007b7dc6d5c33f1c1"
+        },
+        "native.log": {
+          "bytes": 3749,
+          "sha256": "30000d5af65b85a13453330fc6f484e1625787b94046e2ec4b96fbcff3a831b4"
+        }
+      }
+    }
+  ]
+}

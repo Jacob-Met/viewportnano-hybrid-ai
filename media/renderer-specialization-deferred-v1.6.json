@@ -1,0 +1,769 @@
+{
+  "repository": "Jacob-Met/viewportnano-hybrid-ai",
+  "baseline": "d1ba5dc77e390c43afe28deeabd1b84922ca9337",
+  "rawDirectory": "/workspace/tmp/p1-engine-qa/scene-special",
+  "candidateBranchStatus": "Both experiments preserved on remote branches, verified by ref readback, and unmerged.",
+  "units": {
+    "columns": [
+      "scene",
+      "order",
+      "baselineFirstVisitSetupMs",
+      "candidateFirstVisitSetupMs",
+      "baselineFirstRenderMs",
+      "candidateFirstRenderMs",
+      "baselineSteadyP50Ms",
+      "candidateSteadyP50Ms",
+      "candidateSteadyDeltaPercent"
+    ],
+    "ms": "Milliseconds as recorded, prior to display rounding. Delta rounded to one decimal; negative means shorter.",
+    "constructMs": "[baseline,candidate] per order",
+    "warmReentry": [
+      "scene",
+      "order",
+      "visitOrdinal",
+      "baselineSetupMs",
+      "candidateSetupMs",
+      "baselineRenderMs",
+      "candidateRenderMs"
+    ],
+    "orders": "AB runs baseline then candidate; BA reverses them. One active context per source block."
+  },
+  "limits": "Synchronized software render+finish+readback is not interactive frame cadence or hardware GPU timing. First visit is cold per context, and driver caches may already be warm. Fixed host/order and CPU variation cannot be removed by two traversal orders. The two experiments used different display compositor configurations and are not direct performance comparisons.",
+  "experiments": [
+    {
+      "ref": "337c65173872da41bb4011c640ee7724e2e8bdf4",
+      "scope": "Four default material variants. Authored GLSL stays generic.",
+      "decision": "Not adopted. Reactor/alpine improved in both Chromium orders; Torii and Lab changed direction, and first presents were mixed.",
+      "native": {
+        "scope": "Native Mesa llvmpipe (LLVM 19.1.7, 256 bits), LP_NUM_THREADS=2, 481x273; separate one-context processes in AB/BA order; three warm-ups then eleven render+finish+one-pixel readbacks per scene, parity runner populated the driver cache. Positive delta is slower. p95 is the largest of eleven samples. No Chromium or hardware measurements.",
+        "target": {
+          "baseline": "d1ba5dc77e390c43afe28deeabd1b84922ca9337",
+          "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+          "dimensions": [
+            385,
+            229
+          ],
+          "frames": 50,
+          "matchingFrames": 50,
+          "failed": [],
+          "targets": 19,
+          "failedTargets": [],
+          "shadows": 14,
+          "mirrors": 11,
+          "drawTriangleDifferences": 0
+        },
+        "cpuChecks": 6,
+        "constructMs": {
+          "AB": [
+            120.62396800000002,
+            125.71457800000002
+          ],
+          "BA": [
+            76.53766900000001,
+            184.395318
+          ]
+        },
+        "steadyAndCold": [
+          [
+            "torii",
+            "AB",
+            0.271507999999983,
+            0.20499900000004345,
+            591.1140800000001,
+            621.313023,
+            179.490143,
+            144.55351999999993,
+            -19.5
+          ],
+          [
+            "reactor",
+            "AB",
+            17.876866000000064,
+            35.68710800000008,
+            182.06170599999996,
+            245.46499799999992,
+            179.52938799999993,
+            65.64089200000035,
+            -63.4
+          ],
+          [
+            "alpine",
+            "AB",
+            4.4325559999997495,
+            7.061437000000296,
+            195.5658229999999,
+            77.30946700000004,
+            166.12585600000057,
+            57.128553999999895,
+            -65.6
+          ],
+          [
+            "lab",
+            "AB",
+            5.899838000001182,
+            36.46788600000036,
+            227.64379100000042,
+            808.4005349999998,
+            117.31682999999975,
+            66.68474100000003,
+            -43.2
+          ],
+          [
+            "torii",
+            "BA",
+            0.25481700000000274,
+            0.15368499999999585,
+            589.834515,
+            740.4226789999999,
+            218.23955499999988,
+            164.60960499999965,
+            -24.6
+          ],
+          [
+            "reactor",
+            "BA",
+            22.097121000000698,
+            24.595594999999776,
+            131.91134199999942,
+            211.07026099999985,
+            172.49587699999938,
+            155.8281850000003,
+            -9.7
+          ],
+          [
+            "alpine",
+            "BA",
+            10.4638130000003,
+            18.595782999999756,
+            193.3604409999998,
+            184.01317000000017,
+            160.02677399999993,
+            121.51390100000026,
+            -24.1
+          ],
+          [
+            "lab",
+            "BA",
+            6.414660000000367,
+            14.208281999999599,
+            241.67619899999954,
+            78.19905400000061,
+            76.3731489999991,
+            31.4671529999996,
+            -58.8
+          ]
+        ],
+        "warmReentry": [
+          [
+            "torii",
+            "AB",
+            1,
+            4.9638599999998405,
+            7.16350599999987,
+            667.5394849999993,
+            494.884857
+          ],
+          [
+            "reactor",
+            "AB",
+            2,
+            2.5248439999995753,
+            2.335917999999765,
+            351.12277899999935,
+            207.60124499999893
+          ],
+          [
+            "alpine",
+            "AB",
+            3,
+            20.329826999999568,
+            8.176572000000306,
+            348.6989859999994,
+            178.11761900000056
+          ],
+          [
+            "lab",
+            "AB",
+            4,
+            1.8946390000000974,
+            3.7919519999995828,
+            160.03875899999912,
+            225.7975379999989
+          ],
+          [
+            "torii",
+            "BA",
+            1,
+            10.910495999998602,
+            5.670082999999067,
+            272.8762220000008,
+            207.58310700000038
+          ],
+          [
+            "reactor",
+            "BA",
+            2,
+            4.614606000001004,
+            1.7334310000005644,
+            262.91831699999966,
+            94.89892999999938
+          ],
+          [
+            "alpine",
+            "BA",
+            3,
+            41.55051899999853,
+            3.466429000000062,
+            213.72340199999962,
+            157.06091399999968
+          ],
+          [
+            "lab",
+            "BA",
+            4,
+            4.316215000000739,
+            1.7178619999995135,
+            79.29137699999956,
+            76.98968700000114
+          ]
+        ],
+        "source": "base.json,candidate.json and four cost-*.json"
+      },
+      "browser": {
+        "ref": "337c65173872da41bb4011c640ee7724e2e8bdf4",
+        "chromium": "158.0.8127.0",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "flags": [
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+          "--autoplay-policy=no-user-gesture-required",
+          "--no-sandbox",
+          "--disable-dev-shm-usage"
+        ],
+        "featureStatus": {
+          "2d_canvas": "enabled",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "enabled",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "enabled_on",
+          "rasterization": "enabled",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "disabled_software",
+          "video_encode": "disabled_software",
+          "vulkan": "disabled_off",
+          "webgl": "enabled",
+          "webgpu": "unavailable_software",
+          "webgpu_on_vk_via_gl_interop": "disabled_off",
+          "webnn": "disabled_off"
+        },
+        "complete": true,
+        "errors": [],
+        "exitCode": 0,
+        "scope": "385x229 canvas, fixed 16ms authored clock, manually submitted RAF, gl.finish + 1 pixel readback; setState and first presentation timed separately; warm two frames then seven timed; SHA-256 full pixels and HDR/depth diagnostic reads outside timings. Single new browser context and live renderer per source block; browser lifetime bounded externally to 240s.",
+        "constructMs": {
+          "AB": [
+            233.89999999850988,
+            121.39999999850988
+          ],
+          "BA": [
+            80.5,
+            95.29999999701977
+          ]
+        },
+        "steadyAndCold": [
+          [
+            "torii",
+            "AB",
+            0.20000000298023224,
+            1,
+            2246.6999999955297,
+            2045.5999999940395,
+            836.9000000059605,
+            708.6999999955297,
+            -15.3
+          ],
+          [
+            "reactor",
+            "AB",
+            16.299999997019768,
+            40.600000001490116,
+            742.8999999985099,
+            730,
+            325.30000000447035,
+            102.79999999701977,
+            -68.4
+          ],
+          [
+            "alpine",
+            "AB",
+            1.3999999985098839,
+            21.200000002980232,
+            271.80000000447035,
+            324.69999999552965,
+            537.9000000059605,
+            347.59999999403954,
+            -35.4
+          ],
+          [
+            "lab",
+            "AB",
+            1.6999999955296516,
+            33.29999999701977,
+            280.3999999985099,
+            545.7000000029802,
+            119.20000000298023,
+            138.20000000298023,
+            15.9
+          ],
+          [
+            "torii",
+            "BA",
+            2.7000000029802322,
+            0.29999999701976776,
+            2477.7000000029802,
+            1692.5,
+            568.1999999955297,
+            579.3999999985099,
+            2
+          ],
+          [
+            "reactor",
+            "BA",
+            13.200000002980232,
+            15.200000002980232,
+            573.3999999985099,
+            320.79999999701977,
+            390.8999999985099,
+            188.60000000149012,
+            -51.8
+          ],
+          [
+            "alpine",
+            "BA",
+            2,
+            6.5,
+            500.5,
+            524.6000000014901,
+            448.1000000014901,
+            200.79999999701977,
+            -55.2
+          ],
+          [
+            "lab",
+            "BA",
+            1.2000000029802322,
+            4.800000004470348,
+            378.8999999985099,
+            334.1000000014901,
+            137.79999999701977,
+            130.19999999552965,
+            -5.5
+          ]
+        ],
+        "warmReentry": [],
+        "rgbaParity": {
+          "firstAndSteadyAB": 8,
+          "extraWetOrbitSplitAuthoredRollback": 7,
+          "reverseOrderSteadyPerSource": 4,
+          "warmReentriesPerSource": 0,
+          "drawAndTriangleCounts": "identical",
+          "glErrors": 0
+        },
+        "mirror": "Direct 192x114 RGBA16F half-float readback matched exactly.",
+        "source": "chromium-evidence.json",
+        "shadow": {
+          "readable": false,
+          "reason": "All four browser DEPTH24 diagnostic hashes equaled uniform RGBA(0,0,0,255). No browser depth equivalence established.",
+          "hash": "4571a45562870efcbcbaacbe46976b780a3be00a4b3651d8a0a3329e6f38ac3b"
+        }
+      },
+      "publishedRef": "95a585d701f328e4e5bcaed4e08bead89b4670d5",
+      "publishedBranch": "https://github.com/Jacob-Met/viewportnano-hybrid-ai/tree/experiment/default-scene-programs"
+    },
+    {
+      "ref": "5215a8815b9d79de652fbf308a76ba5f3470f611",
+      "scope": "Separate default programs for reactor/alpine, one baseline-identical generic canonical program shared by torii/lab.",
+      "decision": "Not adopted. Reactor AB steady reduction of 3.6% missed the proposed 5% threshold. The unchanged generic controls moved 9–44% across source versions. Alpine first render cost increased in both orders despite a lower steady median.",
+      "native": {
+        "scope": "Correctness only for affected generic/default selection, ownership, fallback and corresponding panes; no new native timings.",
+        "target": {
+          "baseline": "d1ba5dc77e390c43afe28deeabd1b84922ca9337",
+          "candidate": "5215a8815b9d79de652fbf308a76ba5f3470f611",
+          "scope": "Affected Torii/Lab default programs, mixed panes, wetness extremes, camera and source fallback. Same 385x229 framebuffer, clock, camera and options as previously measured baseline; no timing collected.",
+          "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+          "rows": {
+            "matching": 30,
+            "total": 30,
+            "bad": []
+          },
+          "targets": {
+            "matching": 15,
+            "total": 15,
+            "bad": []
+          },
+          "shadows": 10,
+          "mirrors": 11,
+          "allImages": true
+        },
+        "cpuChecks": 7,
+        "source": "base.json and narrow/narrow.json"
+      },
+      "browser": {
+        "ref": "5215a8815b9d79de652fbf308a76ba5f3470f611",
+        "chromium": "158.0.8127.0",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "flags": [
+          "--disable-gpu-compositing",
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+          "--autoplay-policy=no-user-gesture-required",
+          "--no-sandbox",
+          "--disable-dev-shm-usage"
+        ],
+        "featureStatus": {
+          "2d_canvas": "enabled",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "disabled_software",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "enabled_on",
+          "rasterization": "enabled",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "disabled_software",
+          "video_encode": "disabled_software",
+          "vulkan": "disabled_off",
+          "webgl": "enabled_readback",
+          "webgpu": "unavailable_software",
+          "webgpu_on_vk_via_gl_interop": "disabled_off",
+          "webnn": "disabled_off"
+        },
+        "complete": true,
+        "errors": [],
+        "exitCode": 0,
+        "scope": "385x229 canvas, fixed 16ms authored clock, manually submitted RAF, gl.finish + 1 pixel readback; setState and first presentation timed separately; warm two frames then seven timed; SHA-256 full pixels and HDR/depth diagnostic reads outside timings. Single new browser context and live renderer per source block; six warm scene transitions measured before authored state fixtures; browser lifetime bounded externally to 240s.",
+        "constructMs": {
+          "AB": [
+            179.39999999850988,
+            44.399999998509884
+          ],
+          "BA": [
+            92.5,
+            53.599999994039536
+          ]
+        },
+        "steadyAndCold": [
+          [
+            "torii",
+            "AB",
+            0.10000000149011612,
+            0.19999999552965164,
+            1246.7999999970198,
+            1159.9000000059605,
+            335.8999999985099,
+            304.90000000596046,
+            -9.2
+          ],
+          [
+            "reactor",
+            "AB",
+            6.399999998509884,
+            18.899999998509884,
+            310.29999999701977,
+            334.1000000014901,
+            171.40000000596046,
+            165.30000000447035,
+            -3.6
+          ],
+          [
+            "alpine",
+            "AB",
+            0.7000000029802322,
+            10.200000002980232,
+            286.1000000014901,
+            356.19999999552965,
+            240.5,
+            148.59999999403954,
+            -38.2
+          ],
+          [
+            "lab",
+            "AB",
+            1,
+            3.2999999970197678,
+            323.30000000447035,
+            298.3999999985099,
+            155.39999999850988,
+            139.70000000298023,
+            -10.1
+          ],
+          [
+            "torii",
+            "BA",
+            0.10000000149011612,
+            0.3999999985098839,
+            858.5,
+            935.7999999970198,
+            431.29999999701977,
+            248.69999999552965,
+            -42.3
+          ],
+          [
+            "reactor",
+            "BA",
+            5.199999995529652,
+            11,
+            320.3999999985099,
+            263,
+            181.69999999552965,
+            160.89999999850988,
+            -11.4
+          ],
+          [
+            "alpine",
+            "BA",
+            1.2000000029802322,
+            3.1999999955296516,
+            343.79999999701977,
+            429.5,
+            309.1000000014901,
+            183.09999999403954,
+            -40.8
+          ],
+          [
+            "lab",
+            "BA",
+            1.7999999970197678,
+            1.4000000059604645,
+            796.6000000014901,
+            261.79999999701977,
+            178.79999999701977,
+            99.59999999403954,
+            -44.3
+          ]
+        ],
+        "warmReentry": [
+          [
+            "torii",
+            "AB",
+            1,
+            1.6999999955296516,
+            3.8000000044703484,
+            912.7000000029802,
+            1103.6000000014901
+          ],
+          [
+            "lab",
+            "AB",
+            2,
+            0.7999999970197678,
+            2.0999999940395355,
+            235.89999999850988,
+            206
+          ],
+          [
+            "reactor",
+            "AB",
+            3,
+            2.2000000029802322,
+            1.1000000014901161,
+            421.79999999701977,
+            319.6000000014901
+          ],
+          [
+            "alpine",
+            "AB",
+            4,
+            6.399999998509884,
+            1.1999999955296516,
+            371.8999999985099,
+            324.5
+          ],
+          [
+            "torii",
+            "AB",
+            5,
+            3.1999999955296516,
+            5.600000001490116,
+            738.6000000014901,
+            900.6000000014901
+          ],
+          [
+            "lab",
+            "AB",
+            6,
+            0.7999999970197678,
+            0.8999999985098839,
+            183.20000000298023,
+            143
+          ],
+          [
+            "torii",
+            "BA",
+            1,
+            1.6999999955296516,
+            5.399999998509884,
+            714.2000000029802,
+            516.7999999970198
+          ],
+          [
+            "lab",
+            "BA",
+            2,
+            0.9000000059604645,
+            0.6999999955296516,
+            353.69999999552965,
+            249.90000000596046
+          ],
+          [
+            "reactor",
+            "BA",
+            3,
+            0.8000000044703484,
+            7.799999997019768,
+            588.8999999985099,
+            489.20000000298023
+          ],
+          [
+            "alpine",
+            "BA",
+            4,
+            0.6999999955296516,
+            6.100000001490116,
+            574.3000000044703,
+            255.10000000149012
+          ],
+          [
+            "torii",
+            "BA",
+            5,
+            4.399999998509884,
+            7.299999997019768,
+            773.2999999970198,
+            811.3999999985099
+          ],
+          [
+            "lab",
+            "BA",
+            6,
+            0.6000000014901161,
+            0.7000000029802322,
+            149.5,
+            211.5
+          ]
+        ],
+        "rgbaParity": {
+          "firstAndSteadyAB": 8,
+          "extraWetOrbitSplitAuthoredRollback": 7,
+          "reverseOrderSteadyPerSource": 4,
+          "warmReentriesPerSource": 6,
+          "drawAndTriangleCounts": "identical",
+          "glErrors": 0
+        },
+        "mirror": "Direct 192x114 RGBA16F half-float readback matched exactly.",
+        "source": "narrow/chromium-evidence.json",
+        "shadow": {
+          "readable": true,
+          "encoding": "NEAREST texelFetch DEPTH24, rounded and packed RGB8",
+          "sceneRangesAndHashes": [
+            [
+              "torii",
+              5064720,
+              9571823,
+              "22e880c15318c3b4f4e3447297b58aad95dbc820b95ed7e67ed318161a532c09"
+            ],
+            [
+              "reactor",
+              4947462,
+              16777215,
+              "1bb9ed3554d3c37ec9498c361ee16322bca952bfd72cece5b7c837b89f838a6c"
+            ],
+            [
+              "alpine",
+              4923271,
+              9614250,
+              "23dd351aef6ee34fdca1d21b650ce9128a698757bd465921cc4dec6a8abd1413"
+            ],
+            [
+              "lab",
+              4437842,
+              9557585,
+              "b193a791e685a400e34d598a76813b75ec7a58b6c455f09048e974b648394c97"
+            ]
+          ]
+        }
+      },
+      "publishedRef": "7b231ce67e1a9d5f8a0d12d4737d9b40c2b29d1b",
+      "publishedBranch": "https://github.com/Jacob-Met/viewportnano-hybrid-ai/tree/experiment/reactor-alpine-programs"
+    }
+  ],
+  "proofs": {
+    "base.json": {
+      "bytes": 14701,
+      "sha256": "ce6a44c34c5471bfdfff880e9c0f4fa352fcfa89f6c96ae425f023aa96f95261"
+    },
+    "candidate.json": {
+      "bytes": 14701,
+      "sha256": "ce6a44c34c5471bfdfff880e9c0f4fa352fcfa89f6c96ae425f023aa96f95261"
+    },
+    "parity.json": {
+      "bytes": 296,
+      "sha256": "699743a4cce18b47a20a2b41bbc5f5364506926fbb372d4052f51d764f99be83"
+    },
+    "lifecycle.json": {
+      "bytes": 671,
+      "sha256": "9538a1b256120febdbc10ed7aca69922718cf3dda2bb5e6fcb7fa4cd06565e5b"
+    },
+    "evidence.json": {
+      "bytes": 4014,
+      "sha256": "e7b88cf851205134fe99d705657711b69e25fa9bfc5cbc2dbf88b462d9f36df0"
+    },
+    "cost-AB-base.json": {
+      "bytes": 2120,
+      "sha256": "589a38404a11749cdb5313e588ddb738b2daa0436e1b3c157b6cdcb69e5f708c"
+    },
+    "cost-AB-candidate.json": {
+      "bytes": 2113,
+      "sha256": "897630502795945bde5c51a72c8e7a9daa67e285d2e5fabbe2220c1d75eb624a"
+    },
+    "cost-BA-candidate.json": {
+      "bytes": 2144,
+      "sha256": "d86be5f971e23e09d079ea8bd589ce42615bbc4cc7adcc55bca69bea810f9c2f"
+    },
+    "cost-BA-base.json": {
+      "bytes": 2143,
+      "sha256": "46ec55ab7aa524169de1617bfc410e7c6f1ac28b23473ed1ae1b1f5f21b78845"
+    },
+    "chromium-evidence.json": {
+      "bytes": 15565,
+      "sha256": "560642923ccae661f8783e3d6b941524346254e2a4dd6577f712addf3e594adc"
+    },
+    "chromium-summary.json": {
+      "bytes": 5285,
+      "sha256": "5d6744fe453b93dba7d4ef98b62bf83b58f07a35835affa678560e30c10d80d6"
+    },
+    "narrow/narrow.json": {
+      "bytes": 10046,
+      "sha256": "33b0674a2dd36a33e07c84f2e352d66e9e2fe26b1c7e2ed0abd255b10e5946f6"
+    },
+    "narrow/parity.json": {
+      "bytes": 556,
+      "sha256": "631c6be56f2e794917740c6c9ce95ef0254e37bbb139e2dce421d98c707c6769"
+    },
+    "narrow/lifecycle.json": {
+      "bytes": 841,
+      "sha256": "c0286ccdebcedcf49e7d07e639cab0170798b19c326fdff708f5cc737329df4f"
+    },
+    "narrow/chromium-evidence.json": {
+      "bytes": 22592,
+      "sha256": "5795db9b01a4b091a2ea354f5ee74e916bccad63fba97e02d1fc25e669f81adb"
+    },
+    "narrow/chromium-summary.json": {
+      "bytes": 6968,
+      "sha256": "20a278add7003b58ee5c626bdd9f2d51c7fad2412a2da63e8d4b8f3887faf590"
+    }
+  },
+  "publishedBaseline": "493270b286584c71bdcb82b34bf0c33dfb61adcd"
+}
