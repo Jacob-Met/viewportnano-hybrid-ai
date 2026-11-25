@@ -7,7 +7,7 @@ import {makeScene,cameras} from './scenes';
 import {defaultShader,geoVert,maskVert,maskFrag,shadowVert,shadowFrag,fullVert,atmosphereFrag,skyFrag,surfaceFrag,mayReadMaterialTime,blurFrag,toneFrag} from './shaders';
 import {exportGLB,exportHTML} from './exports';
 import {program,target,release,sceneResource,releaseScene,updateSpecimenMaterials,type Res,type Target,type Program} from './gpu';
-type MaterialProgram=Program & {readsTime:boolean};
+type MaterialProgram=Program & {readsTime:boolean;defaultScene:SceneState['scene']|null};
 type PausableEngine=Engine & {setPaused(value:boolean):void};
 const sceneIndex={torii:0,reactor:1,alpine:2,lab:3};
 function withActiveShader(state:SceneState,active:string):SceneState{
@@ -17,12 +17,21 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  let state=initial,res=sceneResource(gl,makeScene(state),state.scene==='torii'),previous:SceneState|null=null,before:Res|null=null,beforeProgram:MaterialProgram|null=null;
  let selection:{part:Part;resource:Res;group:Res['groups'][number]}|null=null,showOutline=false;
  const mask=program(gl,maskVert,maskFrag);
- function materialProgram(src:string){
+ const defaults=new Map<SceneState['scene'],MaterialProgram>();
+ let beforeFallback:MaterialProgram|null=null;
+ function materialProgram(src:string,scene:SceneState['scene']){
+  const canonical=src===defaultShader;
+  if(canonical){const existing=defaults.get(scene);if(existing)return existing;}
   // Keep private scene animation separate from the public authored clock, including legacy GLSL names.
   let clock='viewportNanoSceneTime';while(src.includes(clock))clock+='_';
-  const p=program(gl,geoVert,surfaceFrag(src,clock));p.u.sceneClock=p.u[clock];return {...p,readsTime:mayReadMaterialTime(src)};
+  const p=program(gl,geoVert,surfaceFrag(src,clock,canonical?sceneIndex[scene]:undefined));
+  p.u.sceneClock=p.u[clock];
+  const material={...p,readsTime:mayReadMaterialTime(src),defaultScene:canonical?scene:null};
+  if(canonical)defaults.set(scene,material);
+  return material;
  }
- let source=defaultShader,shader=materialProgram(source);
+ function releaseAuthored(p:MaterialProgram|null){if(p&&p.defaultScene===null)gl.deleteProgram(p.id);}
+ let source=defaultShader,shader=materialProgram(source,initial.scene);
  const sun=program(gl,shadowVert,shadowFrag),sky=program(gl,fullVert,skyFrag),blur=program(gl,fullVert,blurFrag),tone=program(gl,fullVert,toneFrag);
  gl.useProgram(blur.id);gl.uniform1i(blur.u.source,0);gl.useProgram(tone.id);gl.uniform1i(tone.u.source,0);gl.uniform1i(tone.u.glow,1);
  const atmosphere=program(gl,fullVert,atmosphereFrag);gl.useProgram(sky.id);gl.uniform1i(sky.u.skyAtlas,4);
@@ -73,7 +82,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(changed){const c=cameras[st.scene],heading=cameraAzimuth(st,a),distance=dist*portraitDistance(a);eye[0]=c[3]+Math.sin(heading)*Math.cos(el)*distance;eye[1]=c[4]+Math.sin(el)*distance;eye[2]=c[5]+Math.cos(heading)*Math.cos(el)*distance;
  const ty=mirror?-c[4]:c[4];if(mirror)eye[1]=-eye[1];viewProjection(vp,eye,c[3],ty,c[5],a);if(mirror)r.reflection.vp.set(vp);gl.uniform3fv(sky.u.eye,eye);gl.uniform3f(sky.u.target,c[3],ty,c[5]);gl.uniform1f(sky.u.aspect,a);}triangle();
  gl.enable(gl.DEPTH_TEST);gl.useProgram(p.id);gl.uniform1f(p.u.sceneClock,s);if(p.u.time!=null)gl.uniform1f(p.u.time,s);if(changed){gl.uniformMatrix4fv(p.u.vp,false,vp);gl.uniformMatrix4fv(p.u.lightVP,false,lightVP);gl.uniform3fv(p.u.eye,eye);
- const q=st.params;gl.uniform4f(p.u.tuning,q.roughness,q.metalness,q.wetness,0);gl.uniform3f(p.u.climate,q.lightWarmth,q.fog,0);gl.uniform1i(p.u.scene,sceneIndex[st.scene]);gl.uniform1i(p.u.depthMap,2);gl.uniform1i(p.u.skyAtlas,4);gl.uniform1i(p.u.mirrorPass,mirror?1:0);gl.uniformMatrix4fv(p.u.reflectVP,false,r.reflection.vp);gl.uniform1i(p.u.reflection,3);lastState=st;lastProgram=p;lastAz=az;lastEl=el;lastDist=dist;lastAspect=a;lastMirror=mirror;}texture(2,r.t);texture(3,mirror?quarter!.t:(r.reflection.target?.t??quarter!.t));updateVisible(gl,r,vp,mirror);draw(r,wire,mirror,st.scene==='lab');if(showOutline&&!mirror)markSelected(r);gl.disable(gl.SCISSOR_TEST);}
+ const q=st.params;gl.uniform4f(p.u.tuning,q.roughness,q.metalness,q.wetness,0);gl.uniform3f(p.u.climate,q.lightWarmth,q.fog,0);if(p.u.scene!=null)gl.uniform1i(p.u.scene,sceneIndex[st.scene]);gl.uniform1i(p.u.depthMap,2);gl.uniform1i(p.u.skyAtlas,4);gl.uniform1i(p.u.mirrorPass,mirror?1:0);if(p.u.reflectVP!=null)gl.uniformMatrix4fv(p.u.reflectVP,false,r.reflection.vp);if(p.u.reflection!=null)gl.uniform1i(p.u.reflection,3);lastState=st;lastProgram=p;lastAz=az;lastEl=el;lastDist=dist;lastAspect=a;lastMirror=mirror;}texture(2,r.t);texture(3,mirror?quarter!.t:(r.reflection.target?.t??quarter!.t));updateVisible(gl,r,vp,mirror);draw(r,wire,mirror,st.scene==='lab');if(showOutline&&!mirror)markSelected(r);gl.disable(gl.SCISSOR_TEST);}
  function blurStep(from:Target,to:Target,first:number,radius:number){gl.bindFramebuffer(gl.FRAMEBUFFER,to.f);gl.viewport(0,0,to.w,to.h);texture(0,from.t);gl.uniform2f(blur.u.stepSize,radius/from.w,radius/from.h);gl.uniform1i(blur.u.first,first);triangle();}
  function prepareSky(st:SceneState,r:Res){if(r.warmth===st.params.lightWarmth)return;r.warmth=st.params.lightWarmth;
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,r.env.f);gl.viewport(0,0,r.env.w,r.env.h);
@@ -97,7 +106,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
   shadow(res);prepareSky(state,res);prepareReflection(state,res,shader);
   if(cut<w)paint(state,res,shader,cut,w);
   if(compare&&previous&&before){
-   const p=beforeProgram||shader;shadow(before);prepareSky(previous,before);prepareReflection(previous,before,p);
+   const p=beforeProgram??(source===defaultShader?beforeFallback!:shader);shadow(before);prepareSky(previous,before);prepareReflection(previous,before,p);
    if(cut>0)paint(previous,before,p,0,cut);
   }
   gl.disable(gl.DEPTH_TEST);
@@ -129,14 +138,17 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  if(dt>24){slow++;fast=0;}else if(dt<17.5){fast++;slow=0;}if(slow>=(software?4:18)&&quality>minimumScale){quality=Math.max(minimumScale,quality-.125);slow=0;}if(fast>=240&&quality<1){quality=Math.min(1,quality+.0625);fast=0;}}
  s=now/1000;if(rotate)az+=Math.min(dt,65)*.00008;const dpr=(software?1:Math.min(2,window.devicePixelRatio||1))*quality;
  resize(Math.round(width*dpr),Math.round(height*dpr));render();stats.cpuMs=performance.now()-start;stats.quality=quality>.95?'Studio':'Adaptive';schedule();}
- function compileShader(next:string):ShaderResult{if(next===source)return {ok:true,log:''};try{const nextProgram=materialProgram(next);gl.deleteProgram(shader.id);shader=nextProgram;source=next;state=withActiveShader(state,source);return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
+ function compileShader(next:string,scene=state.scene):ShaderResult{if(next===source&&(shader.defaultScene===null||shader.defaultScene===scene))return {ok:true,log:''};try{const nextProgram=materialProgram(next,scene);releaseAuthored(shader);shader=nextProgram;source=next;state=withActiveShader(state,source);return {ok:true,log:''};}catch(e){const log=e instanceof Error?e.message:String(e),m=log.match(/(?:ERROR:\s*)?\d+:(\d+)/);return {ok:false,log,line:m?Number(m[1]):undefined};}}
  if(initial.shader!==null){compileShader(initial.shader);state=withActiveShader(initial,source);}document.addEventListener('visibilitychange',visibility);schedule();
  return {
  setState(next){const changed=next.scene!==state.scene;if(changed||(next.structures!==state.structures&&JSON.stringify(next.structures)!==JSON.stringify(state.structures))){const nr=sceneResource(gl,makeScene(next),next.scene==='torii');if(selection?.resource===res)selection=null;releaseScene(gl,res);res=nr;}
  else if(next.scene==='lab'&&next.materialOverrides!==state.materialOverrides)updateSpecimenMaterials(gl,res,next);
- if(changed){pendingOrbit=undefined;cam=cameras[next.scene];az=cam[0];el=cam[1];dist=cam[2];}compileShader(next.shader??defaultShader);state=withActiveShader(next,source);},
- setComparison(prev,amount){split=Math.max(0,Math.min(1,amount));if(prev===previous)return;if(before){if(selection?.resource===before)selection=null;releaseScene(gl,before);before=null;}if(beforeProgram){gl.deleteProgram(beforeProgram.id);beforeProgram=null;}previous=prev;
- if(prev){before=sceneResource(gl,makeScene(prev),prev.scene==='torii');try{beforeProgram=materialProgram(prev.shader||defaultShader);}catch{beforeProgram=null;}}},
+ if(changed){pendingOrbit=undefined;cam=cameras[next.scene];az=cam[0];el=cam[1];dist=cam[2];}
+ const result=compileShader(next.shader??defaultShader,next.scene);
+ if(!result.ok&&shader.defaultScene!==null&&shader.defaultScene!==next.scene)compileShader(source,next.scene);
+ state=withActiveShader(next,source);},
+ setComparison(prev,amount){split=Math.max(0,Math.min(1,amount));if(prev===previous)return;if(before){if(selection?.resource===before)selection=null;releaseScene(gl,before);before=null;}releaseAuthored(beforeProgram);beforeProgram=null;beforeFallback=null;previous=prev;
+ if(prev){before=sceneResource(gl,makeScene(prev),prev.scene==='torii');try{beforeProgram=materialProgram(prev.shader||defaultShader,prev.scene);}catch{beforeFallback=materialProgram(defaultShader,prev.scene);}}},
  orbit(dx,dy){az-=dx*.005;el=Math.max(-.10,Math.min(1.24,el+dy*.004));},zoom(delta){dist=Math.max(5.8,Math.min(68,dist*Math.exp(Math.max(-600,Math.min(600,delta))*.001)));},
  select(x,y){
   const onPrevious=previous!==null&&before!==null&&x*canvas.width<Math.round(canvas.width*split);
@@ -154,7 +166,7 @@ function makeGPU(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,initial:Scen
  getMetrics(){if(!stats.glError)stats.glError=gl.getError();if(samplesDirty){sorted.set(freq);sorted.fill(Infinity,used);sorted.sort();stats.p95FrameMs=sorted[Math.ceil(used*.95)-1];samplesDirty=false;}return stats;},
  captureOrbit,exportGLB:()=>exportGLB(state,res.parts,captureOrbit()),exportHTML:()=>exportHTML({...state,shader:source},captureOrbit()),
  exportPNG(){const w=canvas.width,h=canvas.height;resize(1920,1080);render(false);const copy=document.createElement('canvas');copy.width=1920;copy.height=1080;copy.getContext('2d')!.drawImage(canvas,0,0);resize(w,h);render();return new Promise((resolve,reject)=>copy.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoder unavailable')),'image/png'));},
- dispose(){running=false;document.removeEventListener('visibilitychange',visibility);suspend();releaseScene(gl,res);if(before)releaseScene(gl,before);if(base&&half&&quarter&&up){release(gl,base);release(gl,half);release(gl,quarter);release(gl,up);}for(const p of [shader,sun,sky,blur,tone,atmosphere,mask,beforeProgram])if(p)gl.deleteProgram(p.id);gl.deleteVertexArray(quad);}
+ dispose(){running=false;document.removeEventListener('visibilitychange',visibility);suspend();releaseScene(gl,res);if(before)releaseScene(gl,before);if(base&&half&&quarter&&up){release(gl,base);release(gl,half);release(gl,quarter);release(gl,up);}if(!gl.isContextLost())gl.useProgram(null);releaseAuthored(shader);releaseAuthored(beforeProgram);for(const p of defaults.values())gl.deleteProgram(p.id);defaults.clear();for(const p of [sun,sky,blur,tone,atmosphere,mask])gl.deleteProgram(p.id);gl.deleteVertexArray(quad);}
  };}
 export function createEngine(canvas:HTMLCanvasElement,initial:SceneState,orbit?:OrbitSnapshot):PausableEngine{
  let state=initial,prev:SceneState|null=null,split=.5,wire=false,rotate=false,paused=false;

@@ -68,10 +68,12 @@ export function mayReadMaterialTime(source:string):boolean{
  const remaining=code.slice(0,signature.index)+' '+code.slice(signature.index+signature[0].length);
  return /\btime\b/.test(remaining)||new RegExp('\\b'+signature[1]+'\\b').test(remaining);
 }
-export function surfaceFrag(user:string,sceneClock='viewportNanoSceneTime'){return `#version 300 es
+export function surfaceFrag(user:string,sceneClock='viewportNanoSceneTime',defaultScene?:number){
+ const sceneDeclaration=user===defaultShader&&defaultScene!==undefined?'const int scene='+defaultScene+';':'uniform int scene;';
+ return `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 world,norm;in vec4 lightPos;flat in vec4 paint,matProps;
-uniform vec3 eye;uniform vec4 tuning;uniform vec3 climate;uniform float time;uniform int scene;
+uniform vec3 eye;uniform vec4 tuning;uniform vec3 climate;uniform float time;${sceneDeclaration}
 uniform sampler2DShadow depthMap;uniform sampler2D reflection;uniform int mirrorPass;uniform mat4 reflectVP;out vec4 fc;
 `+air+skyLookup+'\n#line 1\n'+user+'\n#line 1000\n'+`
 uniform float ${sceneClock};
