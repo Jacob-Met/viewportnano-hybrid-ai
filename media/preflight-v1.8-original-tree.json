@@ -1,0 +1,17 @@
+{
+  "source": "af6960dd270bd2691c4fb7c02b36203f49484694",
+  "build": "181edf357870",
+  "typecheckErrors": 0,
+  "bunTestsPassed": 38,
+  "expectAssertions": 71,
+  "buildSucceeded": true,
+  "exitCode": 0,
+  "observedSession": 63835,
+  "coreGzipBytes": 63435,
+  "totalBytes": 828962,
+  "fullBrowserRun": "/workspace/tmp/v18-root-181edf357870",
+  "fullBrowserOwnedSession": 61224,
+  "fullBrowserOutcome": "unknown after execution environment became unavailable during desktop sampling",
+  "recoveryBranchVerified": false,
+  "note": "This records results observed on the original local source, not rerun results for the reconstructed recovery snapshot."
+}

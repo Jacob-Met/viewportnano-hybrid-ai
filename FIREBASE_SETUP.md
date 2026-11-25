@@ -48,6 +48,8 @@ Reload with Airplane Mode enabled and confirm the badge and device-only route re
 
 For device inference, use a compatible browser with an already resident LanguageModel. Check the returned inference source and measured latency. No model download starts automatically. Adapter fixtures do not prove a particular Nano version or real hardware latency.
 
-A resident native provider can still run when an offline request cannot load the Firebase adapter module. The footer then identifies the browser provider actually used. A missing module and a failed model operation are separate cases in the regression tests.
+When the browser reports offline, a device request with confirmed native residency goes directly to the browser provider. This avoids requesting an optional Firebase module during a cold offline visit, even if a previous session happened to cache that module. The chosen provider also handles its one permitted schema repair after a reconnect. Its footer label is **Browser LanguageModel**, with unknown model token counts and zero model API cost.
+
+When the browser reports online, configured requests retain Firebase AI Logic, including application Airplane Mode and explicit device-only mode. A failed optional module import can fall back to the resident browser provider, while a failed SDK inference does not start a second native attempt. A native operation failure uses the existing deterministic fallback when the command is supported. Cancellation prevents a stale revision, but it cannot recall a resource request already issued by preceding work.
 
 If the app remains local, rebuild and check configuration completeness. App Check failures usually require verifying the Enterprise key, domain or debug-token registration. Cloud failures require checking AI Logic, the model ID, quota, and project billing. Do not record live success until these checks pass.

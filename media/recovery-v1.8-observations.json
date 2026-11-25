@@ -1,0 +1,72 @@
+{
+  "release": "v1.8.0 recovery candidate",
+  "publishedBase": "1e0eb91c3ba746abfd03fc00e483ccf0b788e67f",
+  "originalLocalSource": "af6960dd270bd2691c4fb7c02b36203f49484694",
+  "originalBuild": "181edf357870",
+  "originalPreflight": {
+    "typecheckErrors": 0,
+    "testsPassed": 38,
+    "testsFailed": 0,
+    "expectAssertions": 71,
+    "buildSucceeded": true,
+    "observedSession": 63835,
+    "exitCode": 0,
+    "coreGzipBytes": 63435,
+    "totalBytes": 828962
+  },
+  "originalFullGate": {
+    "path": "/workspace/tmp/v18-root-181edf357870",
+    "log": "/workspace/tmp/vn-headless/v18-root-181edf357870.log",
+    "ownedSession": 61224,
+    "lastObserved": "desktop RAF sampling",
+    "completedResultObserved": false,
+    "exitCode": null,
+    "cause": "Execution environment became unavailable; browser-process outcome and root-command outcome were not observed."
+  },
+  "correctedAlpineReleaseImagesObserved": false,
+  "artReview": {
+    "originalsSeenByLeadAndEnginePeer": 18,
+    "publishedBaselineBuild": "1bb13e31169a",
+    "farBendBuild": "a72b90390f31",
+    "combinedBeforeMarkingCorrectionBuild": "2b1df8cdeb40",
+    "phaseDirectories": [
+      "/workspace/tmp/p1-v17-art/visual-qnX5cN",
+      "/workspace/tmp/p1-v17-art/extension/visual-qyFEC8"
+    ],
+    "sourceParts": {
+      "before": 297,
+      "after": 365
+    },
+    "sourceTriangles": {
+      "before": 51116,
+      "after": 55974
+    },
+    "meshFamilies": 6,
+    "drawsPerMatchedView": 11,
+    "allReviewedImagesOpaque": true,
+    "allObservedGLErrors": 0,
+    "allSixBrowserLifetimesClosedCleanly": true,
+    "residual": "Small outer gravel-shoulder wedge remains outside the asphalt at phone yaw0 and yaw-0.24.",
+    "markingCorrection": "Only eight approach markings subsequently changed from pitch to yaw. Existing images precede that correction. All 336 evaluated top vertices cleared the pavement by 0.026 m; all other 357 parts remained identical.",
+    "correctedSourceSHA256": "7475ceda98a14073f45638f9c39842c11a0071ca00f172d879cb6cd5993aafe2"
+  },
+  "bfcacheCharacterization": {
+    "build": "1bb13e31169a",
+    "initialAttempt": "instrumentation stopped before traversal on unsupported Browser.getBrowserCommandLine; native exit0",
+    "correctedAttempt": "both minimal control and actual app returned fresh realms with trusted persisted=false",
+    "nativeReasons": [
+      "BrowsingInstanceNotSwapped",
+      "BackForwardCacheDisabledForDelegate"
+    ],
+    "disabledDefaultFlagRemoved": true,
+    "workerExit": 0,
+    "nativeExit": 0,
+    "appRestorationVerified": false,
+    "rawDirectories": [
+      "/workspace/tmp/p3-v17-bfcache-1bb13e31169a",
+      "/workspace/tmp/p3-v17-bfcache-corrected-1bb13e31169a"
+    ]
+  },
+  "preservationLimits": "This is a summary reconstructed from observed tool results. The original raw PNGs, logs, local Git objects and large local-only design/characterization archives are currently inaccessible and are not claimed to have been uploaded by this checkpoint. Existing published v1.7 evidence remains intact.",
+  "recoveredSnapshotRuntimeVerified": false
+}

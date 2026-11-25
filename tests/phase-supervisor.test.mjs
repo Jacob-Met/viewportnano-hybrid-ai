@@ -2,7 +2,7 @@ import { test, expect } from 'bun:test';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { artifacts, validateReceipt, writeJSON } from './support/phase-receipts.mjs';
+import { artifacts, mobileShots, phaseFiles, validateReceipt, writeJSON } from './support/phase-receipts.mjs';
 import { identity, supervise } from './support/phase-watchdog.mjs';
 
 test('resume rejects changed inputs, missing worker completion and altered artifact bytes', async () => {
@@ -19,7 +19,7 @@ test('resume rejects changed inputs, missing worker completion and altered artif
       externalRequests: [],
       browserPhases: [{ name: phase, closedAt: 'closed' }],
     };
-    part.captureAttempts = ['mobile-390x844.png', 'selected-material-390x844.png'].map(
+    part.captureAttempts = mobileShots.map(
       (picture) => ({
         picture,
         phase: 'complete',
@@ -31,7 +31,7 @@ test('resume rejects changed inputs, missing worker completion and altered artif
     part.steadyState = { mobile: { measurement: { samples: 30 } } };
     const put = () => writeJSON(join(dir, 'checkpoint.json'), part);
     await put();
-    for (const file of ['mobile-390x844.png', 'selected-material-390x844.png', 'native.log'])
+    for (const file of [...phaseFiles(phase), 'native.log'])
       await writeFile(join(dir, file), file);
     const receipt = {
       runId: 'run',
@@ -47,7 +47,7 @@ test('resume rejects changed inputs, missing worker completion and altered artif
     await writeJSON(join(dir, 'receipt.json'), receipt);
     expect((await validateReceipt(dir, phase, key, 'run')).phase).toBe(phase);
     await expect(validateReceipt(dir, phase, { ...key, id: 'changed' }, 'run')).rejects.toThrow();
-    await writeFile(join(dir, 'mobile-390x844.png'), 'changed');
+    await writeFile(join(dir, mobileShots[0]), 'changed');
     await expect(validateReceipt(dir, phase, key, 'run')).rejects.toThrow();
     delete part.assertionsPassed;
     await put();

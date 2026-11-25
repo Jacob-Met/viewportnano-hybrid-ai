@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { resolve, posix } from 'node:path';
 
-// Bun may preload static dependencies alongside a dynamic import even when the
-// adapter itself never loads. Only absent assets in that precise closure qualify.
+// Inspect the emitted adapter graph to verify a cold cache before native inference.
 export async function optionalStaticModules(dist, meta, adapter) {
   const assets = new Set(meta.assets.map(({ file }) => file));
   const required = new Set(meta.coreAssets);
@@ -90,16 +89,17 @@ export async function verifyOfflineResident(browser, project, expectedBuild, sav
     cacheName = 'viewportnano-' + meta.version;
   let context,
     stopped = false;
-  const command = 'make the light warmer'; // Supported fallback, outside the exact scene-control grammar.
+  const command = 'make the light warmer'; // A non-exact prompt invokes the resident model.
   const chosenWarmth = 0.731;
   const external = [],
-    adapterRequests = [],
-    adapterFailures = [],
     runtimeRequests = [],
     pageErrors = [],
     consoleErrors = [],
     failedRequests = [];
-  const allowedURLs = new Set(optionalModules.map((file) => new URL('/' + file, origin).href));
+  const optionalScripts = meta.assets.map(({file}) => file)
+    .filter(file => file.endsWith('.js') && !meta.coreAssets.includes(file));
+  const optionalPaths = new Set(optionalScripts.map(file => '/' + file));
+  const isOptional = (url) => url.origin === origin && optionalPaths.has(url.pathname);
   const optionalRequests = [];
   let modulepreloads = [];
   let commandSubmitted = false;
@@ -113,6 +113,7 @@ export async function verifyOfflineResident(browser, project, expectedBuild, sav
     context.setDefaultTimeout(60000);
     context.on('request', (request) => {
       const url = new URL(request.url());
+      if (isOptional(url)) optionalRequests.push({url: url.href, duringCommand: commandSubmitted});
       if (/^https?:$/.test(url.protocol) && url.origin !== origin) external.push(url.origin);
       if (url.origin === origin && url.pathname === '/firebase-runtime.html')
         runtimeRequests.push(url.pathname);
@@ -186,33 +187,16 @@ export async function verifyOfflineResident(browser, project, expectedBuild, sav
     const page = await context.newPage();
     await page.exposeBinding('__offlineResidentEvent', ({ frame }, event) => {
       assert.equal(frame, page.mainFrame());
-      assert.equal(
-        adapterFailures.length,
-        1,
-        'expected observed adapter failure before native fixture succeeds'
-      );
+      assert.deepEqual(optionalRequests, [], 'Unexpected optional module before native inference');
       observedOrder.push(event);
     });
-    const adapterURL = new URL('/' + adapter, origin).href;
-    const isAdapter = (req) => req.url() === adapterURL;
     page.on('pageerror', (error) => pageErrors.push(error.message));
     page.on('console', (message) => {
       if (message.type() === 'error')
         consoleErrors.push({ text: message.text(), location: message.location() });
     });
-    page.on('request', (req) => {
-      if (allowedURLs.has(req.url())) optionalRequests.push({url: req.url(), duringCommand: commandSubmitted});
-      if (isAdapter(req)) {
-        adapterRequests.push(req.url());
-        observedOrder.push('module-request');
-      }
-    });
     page.on('requestfailed', (req) => {
       failedRequests.push({ url: req.url(), error: req.failure()?.errorText ?? 'unknown failure', duringCommand: commandSubmitted });
-      if (isAdapter(req)) {
-        adapterFailures.push(req.failure()?.errorText ?? 'unknown failure');
-        observedOrder.push('module-failed');
-      }
     });
     page.on('frameattached', (frame) => {
       if (frame.parentFrame()) subframes++;
@@ -245,7 +229,7 @@ export async function verifyOfflineResident(browser, project, expectedBuild, sav
     );
     const installed = await cached();
     assert.deepEqual(installed, { index: true, core: true, adapter: false, frame: false });
-    assert.equal(adapterRequests.length, 0, 'fresh context must not prewarm adapter');
+    assert.deepEqual(optionalRequests, [], 'Fresh context must not prewarm optional modules');
     const stateBeforeReload = await page.evaluate(() => window.__VIEWPORTNANO__.getState());
     await context.setOffline(true);
     await server.stop(true);
@@ -310,18 +294,7 @@ export async function verifyOfflineResident(browser, project, expectedBuild, sav
     assert.equal(result.native.prompts, 1);
     assert.equal(result.native.destroys, 1);
     assert.equal(result.native.receivedCommand, true);
-    assert.equal(adapterRequests.length, 1, 'the app actually requested its emitted adapter');
-    assert.equal(
-      adapterFailures.length,
-      1,
-      'browser must observe the real missing module request failing'
-    );
-    assert.deepEqual(observedOrder, [
-      'module-request',
-      'module-failed',
-      'native-create',
-      'native-prompt',
-    ]);
+    assert.deepEqual(observedOrder, ['native-create', 'native-prompt']);
     assert.equal(subframes, 0);
     assert.equal(result.frames, 0);
     assert.deepEqual(runtimeRequests, []);
@@ -330,23 +303,14 @@ export async function verifyOfflineResident(browser, project, expectedBuild, sav
     modulepreloads = await page.locator('link[rel="modulepreload"]').evaluateAll(links => links.map(link => link.href));
     await page.close();
     assert.deepEqual(pageErrors, [], 'Uncaught exception in controlled offline fixture');
-    assert.equal(new Set(failedRequests.map(failure => failure.url)).size, failedRequests.length,
-      'Expected at most one failed request per cold optional module');
-    for (const failure of failedRequests) {
-      assert.ok(failure.duringCommand && allowedURLs.has(failure.url),
-        'Unexpected failed resource ' + JSON.stringify(failure));
-      if (failure.url !== adapterURL)
-        assert.ok(modulepreloads.includes(failure.url), 'Missing emitted modulepreload for ' + failure.url);
-      assert.match(failure.error, /^net::ERR_[A-Z0-9_]+$/);
-    }
-    assert.deepEqual(
-      consoleErrors.filter((entry) => !failedRequests.some((failure) =>
-        failure.url === entry.location.url && entry.text === 'Failed to load resource: ' + failure.error)),
-      [],
-      'Unexpected console error in controlled offline fixture'
-    );
+    assert.deepEqual(optionalRequests, [], 'Unexpected optional script request');
+    assert.deepEqual(modulepreloads.filter(href => isOptional(new URL(href))), [], 'Unexpected optional modulepreload');
+    assert.deepEqual(failedRequests, [], 'Unexpected page request failure');
+    assert.deepEqual(consoleErrors, [], 'Unexpected error console entry');
     return {
       fixture: true,
+      origin,
+      optionalScripts,
       optionalModules,
       optionalRequests,
       modulepreloads,
@@ -360,7 +324,6 @@ export async function verifyOfflineResident(browser, project, expectedBuild, sav
       installed,
       offlineReloadFromWorker: true,
       originServerStopped: true,
-      moduleFailures: adapterFailures,
       command,
       acceptedWarmth: result.state.params.lightWarmth,
       revisionDelta: result.revision - start.revision,
@@ -377,7 +340,7 @@ export async function verifyOfflineResident(browser, project, expectedBuild, sav
       try {
         await context?.close();
       } finally {
-        await saveObservation?.({ optionalModules, optionalRequests, modulepreloads, pageErrors, consoleErrors, failedRequests, adapterRequests, observedOrder });
+        await saveObservation?.({ origin, optionalScripts, optionalModules, optionalRequests, modulepreloads, pageErrors, consoleErrors, failedRequests, observedOrder });
       }
     }
   }

@@ -15,7 +15,7 @@ export const desktopShots = ['desktop', 'reactor', 'alpine', 'lab', 'selected-ma
   (n) => n + '-1920x1080.png',
 );
 export const idleShots = ['idle-before-inspector.png', 'idle-after-inspector.png'];
-export const mobileShots = ['mobile-390x844.png', 'selected-material-390x844.png'];
+export const mobileShots = ['mobile-390x844.png', 'alpine-390x844.png', 'selected-material-390x844.png'];
 export function phaseFiles(phase) {
   if (phase === 'desktop')
     return [...desktopShots, ...idleShots, 'standalone-viewport.png', 'scene.png', 'scene.glb', 'scene.html'];
@@ -181,7 +181,19 @@ export async function validateReceipt(dir, phase, key, runId) {
     assert.equal(part.offlineResident.offlineReloadFromWorker,true);
     assert.equal(part.offlineResident.originServerStopped,true);
     assert.equal(part.offlineResident.backend,'browser');
-    assert.deepEqual(part.offlineResident.observedOrder,['module-request','module-failed','native-create','native-prompt']);
+    assert.deepEqual(part.offlineResident.observedOrder,['native-create','native-prompt']);
+    const { origin, optionalScripts, modulepreloads, native } = part.offlineResident;
+    assert.ok(optionalScripts.includes(part.offlineResident.adapter));
+    const optionalPaths = new Set(optionalScripts.map(file => '/' + file));
+    assert.deepEqual(modulepreloads.map(href => new URL(href)).filter(url =>
+      url.origin === origin && optionalPaths.has(url.pathname)), []);
+    assert.deepEqual([native.creates, native.prompts, native.destroys], [1, 1, 1]);
+    assert.equal(part.offlineResident.externalRequests, 0);
+    assert.equal(part.offlineResident.cloudFrames, 0);
+    assert.deepEqual(part.offlineResident.optionalRequests,[]);
+    assert.deepEqual(part.offlineResident.failedRequests,[]);
+    assert.deepEqual(part.offlineResident.consoleErrors,[]);
+    assert.deepEqual(part.offlineResident.pageErrors,[]);
   }
   if (phase === 'desktop') {
     assert.deepEqual(part.idleUncover.captures.map((capture) => capture.file), idleShots);

@@ -112,10 +112,79 @@ export function makeScene(state:SceneState):Part[]{
 
  }else if(state.scene==='alpine'){
  mountains();add('Lava field','box',0,-1,-4,140,1.2,120,[.24,.23,.21],1);
- for(let i=0;i<90;i++){const x=rnd()*65-32,z=rnd()*55-32;if(Math.abs(x-3*Math.sin(z*.1))<4)continue;const h=.4+rnd()*2.25;add('Volcanic scree','rock',x,h*.13-.15,z,h*2.5,h,h*1.9,slate,1,0,0,rnd()*6);}
- for(let i=0;i<47;i++){const z=14-i*1.15,x=3*Math.sin(z*.1),r=Math.atan(.30*Math.cos(z*.1));add('Mountain pass','box',x,-.2,z,5.65,.50,1.55,ink,2,0,0,r);
- if(i%3===0)add('Road markings','box',x,.061,z,.11,.03,1.05,paper,0,0,0,r);
- if(i%2===0){add('Galvanized barrier','box',x+3.05,.62,z,.14,.22,2.55,steel,0,0,0,r);add('Barrier post','box',x+3.05,.30,z,.14,.63,.14,ink);}}
+ // Keep the approach intact. Two tangent arcs carry the far road around the spur.
+ const road:{x:number;z:number;heading:number}[]=[];
+ for(let i=0;i<=20;i++){
+  const z=14-i*1.15;
+  road.push({x:3*Math.sin(z*.1),z,heading:-Math.atan(.30*Math.cos(z*.1))});
+ }
+ const entry=road[20].heading;
+ for(let i=1;i<=33;i++){
+  const prior=road[road.length-1];
+  const heading=i<=11?entry+(Math.PI/2-entry)*i/11:Math.PI/2-Math.PI*Math.min(i-11,18)/18;
+  const mid=(prior.heading+heading)*.5;
+  road.push({x:prior.x+1.15*Math.sin(mid),z:prior.z-1.15*Math.cos(mid),heading});
+ }
+ for(let i=0;i<90;i++){
+  const x=rnd()*65-32,z=rnd()*55-32;
+  if(Math.abs(x-3*Math.sin(z*.1))<4)continue;
+  const h=.4+rnd()*2.25,rotation=rnd()*6;
+  if(z< -9&&road.some(p=>Math.hypot(x-p.x,z-p.z)<3.3+h*1.3))continue;
+  add('Volcanic scree','rock',x,h*.13-.15,z,h*2.5,h,h*1.9,slate,1,0,0,rotation);
+ }
+ const edge=road.map((p,i)=>({
+  x:p.x+3.05*(i<20?1:Math.cos(p.heading)),
+  z:p.z+(i<20?0:3.05*Math.sin(p.heading))
+ }));
+ for(let i=0;i<road.length;i++){
+  const {x,z,heading}=road[i];
+  add('Mountain pass','box',x,-.2,z,5.65,.50,i<20?1.55:1.72,ink,2,0,0,-heading);
+  if(i%3===0)add('Road markings','box',x,.061,z,.11,.03,1.05,paper,0,0,0,-heading);
+  if(i%2)continue;
+  if(i<20){
+   add('Galvanized barrier','box',x+3.05,.62,z,.14,.22,2.55,steel,0,0,0,-heading);
+   add('Barrier post','box',x+3.05,.30,z,.14,.63,.14,ink);
+   continue;
+  }
+  const a=edge[i-1],b=edge[Math.min(i+1,edge.length-1)],dx=b.x-a.x,dz=b.z-a.z;
+  add('Galvanized barrier','box',a.x+dx*.5,.62,a.z+dz*.5,.14,.22,Math.hypot(dx,dz)+.10,steel,0,0,0,Math.atan2(dx,dz));
+  add('Barrier post','box',edge[i].x,.30,edge[i].z,.14,.63,.14,ink);
+ }
+ // Continue the approach along the first section's tangent, past the portrait camera.
+ const near=road[0],yaw=-near.heading,dx=Math.sin(yaw),dz=Math.cos(yaw);
+ const point=(along:number,across=0)=>[near.x+along*dx+across*dz,near.z+along*dz-across*dx];
+ const gravel:RGB=[.20,.195,.176],span=4.6;
+ for(let i=0;i<6;i++){
+  const end=(i+1)*span,[x,z]=point(end-span*.5);
+  add('Pass approach','box',x,-.2,z,5.65,.50,span+.36,ink,2,0,0,yaw);
+  for(const side of [-1,1]){
+   const [sx,sz]=point(end-span*.5,side*3.26);
+   add('Graded road shoulder','box',sx,-.285,sz,1.12,.18,span+.36,gravel,1,0,0,yaw,-side*.45,.88,.04);
+  }
+  // The existing rail ends 1.275 m from the first post. Continue its exact centerline.
+  const start=i===0?1.275:i*span,mid=(start+end)*.5;
+  add('Approach barrier','box',near.x+3.05+dx*mid,.62,near.z+dz*mid,.14,.22,end-start+.045,steel,0,0,0,yaw);
+  for(const s of [end-span*.5,end])add('Approach post','box',near.x+3.05+dx*s,.30,near.z+dz*s,.14,.63,.14,ink);
+ }
+ for(let i=1;i<=8;i++){
+  const [x,z]=point(i*3.45);
+  add('Approach marking','box',x,.061,z,.11,.03,1.05,paper,0,0,0,yaw);
+ }
+ // Feather the gravel into the old shoulder without lifting the asphalt at the join.
+ for(const side of [-1,1]){
+  const [x,z]=point(-1.8,side*3.26);
+  add('Shoulder taper','box',x,-.455,z,1.12,.18,3.9,gravel,1,0,-.09,yaw,-side*.45,.88,.04);
+ }
+ // Darker, low basalt occupies the inside of the bend; the snowy range rises beyond it.
+ const basalt:RGB=[.154,.17,.166];
+ add('Fractured basalt spur','ridge',-1.9,2.28,-24.85,21.0,5.85,7.7,basalt,1,0,0,-.16,0,.83,.05);
+ add('Basalt shoulder','ridge',-10,2.65,-24.9,16,7.0,10.0,[.17,.184,.175],1,0,0,.35,0,.85,.04);
+ for(const [x,z,scale] of [[-10.8,-19.9,1.25],[-7.7,-20.3,.83],[-4.1,-20.7,1.03]]){
+  for(let j=0;j<3;j++){
+   const size=scale*(1-j*.26);
+   add('Basalt talus','rock',x+j*size*1.36,size*.24-.34,z+j*.27,size*2.45,size*1.27,size*1.61,basalt,1,0,0,.7+j*1.5,0,.87,.04);
+  }
+ }
  for(const x of [-5.2,-.6]){add('Survey pylon','box',x,2.45,-3,.24,4.88,.3,darkRed);add('Beacon lamp','sphere',x,4.99,-3,.30,.30,.30,amber,0,2);}
  add('Touge gantry','box',-2.91,4.55,-3,4.89,.58,.54,red);
  

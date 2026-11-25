@@ -4,11 +4,13 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dir, '../..'),
   path = (s) => resolve(root, 'src', s);
 const badOperation = process.argv.includes('--failed-operation');
+// Logical Airplane Mode remains on while the transport is physically connected.
+Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
 let nativeCalls = 0,
   imports = 0;
 mock.module(path('firebase/inference.ts'), () => {
   imports++;
-  if (!badOperation) throw Error('offline chunk miss');
+  if (!badOperation) throw Error('Device SDK module import failed');
   return {
     infer() {
       throw Error('SDK operation failed');

@@ -138,7 +138,8 @@ export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter
     const heavy = classify && needsRefinement(prompt,threshold);
     if(classify) trace?.end();
     if (requested === 'only_in_cloud' && !cloudAllowed()) throw new Error('Cloud unavailable. Check Firebase and App Check configuration or Airplane Mode.');
-    const effective: RoutingMode = !online() || requested === 'only_on_device' ? 'only_on_device' : heavy && configured ? 'only_in_cloud' : requested;
+    const physicallyOffline = !networkAvailable();
+    const effective: RoutingMode = offline || physicallyOffline || requested === 'only_on_device' ? 'only_on_device' : heavy && configured ? 'only_in_cloud' : requested;
     const canProbe=effective!=='only_in_cloud' && !!languageModel();
     if(trace && effective!=='only_in_cloud') {
       if(canProbe) trace.begin('readiness');
@@ -162,14 +163,18 @@ export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter
         if(preview) onPreview(local(preview,start,true));
       }
       const input = modelPrompt(prompt,state,target);
+      // Keep the provider choice for any schema repair, including across reconnect.
+      let directNative = !configured || (physicallyOffline && effective==='only_on_device' && resident);
       const result = await generatePatch(input,signal,async text=>{
-        if (!configured) return browserInfer(text,signal);
+        if (directNative) return browserInfer(text,signal);
         if (effective==='only_on_device') {
-          // A first offline visit may have the shell and a resident native model,
-          // but no cached Firebase adapter chunk. Retry only a failed module load.
+          // An online device request can still lose its optional adapter chunk.
           const sdk = await import('../firebase/inference').catch(()=>null);
           signal.throwIfAborted();
-          if(!sdk) return browserInfer(text,signal);
+          if(!sdk) {
+            directNative=true;
+            return browserInfer(text,signal);
+          }
           return sdk.infer(config,undefined,effective,text,signal,deviceLifetime.signal);
         }
         const cloud = await connect();

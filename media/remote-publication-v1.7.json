@@ -1,0 +1,27 @@
+{
+  "release": "v1.7.0",
+  "remoteMain": "1e0eb91c3ba746abfd03fc00e483ccf0b788e67f",
+  "tree": "7d71f0e1facaa08af83804760929a77500f8feed",
+  "remoteMainReadBackMatched": true,
+  "localTag": "v1.7.0",
+  "localTagTarget": "1e0eb91c3ba746abfd03fc00e483ccf0b788e67f",
+  "remoteTag": {
+    "observed": false,
+    "status": 404
+  },
+  "workflow": {
+    "id": 45559111557,
+    "url": "https://github.com/Jacob-Met/viewportnano-hybrid-ai/actions/runs/45559111557",
+    "head": "1e0eb91c3ba746abfd03fc00e483ccf0b788e67f",
+    "status": "completed",
+    "conclusion": "failure",
+    "job": {
+      "id": 139018246953,
+      "name": "verify",
+      "conclusion": "failure",
+      "runnerId": 0,
+      "steps": []
+    }
+  },
+  "interpretation": "Published main was read back successfully. The observed CI job failed before any runner or step was recorded; its cause is not established. The local release tag was observed before workspace access loss, but the remote tag was absent. Local verification does not imply a successful remote Actions gate."
+}

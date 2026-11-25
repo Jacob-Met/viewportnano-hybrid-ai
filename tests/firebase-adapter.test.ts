@@ -13,9 +13,10 @@ const fixtures: Record<string, string | [string, string]> = {
     'services-current-identity.mjs',
   'Frame and runtime propagate account changes and reject mismatched writes':
     'frame-owner-protocol.mjs',
-  'A missing offline Firebase module falls back to the resident model':
+  'Airplane Mode uses resident inference if the device SDK cannot import on a connected transport':
     'native-import-fallback.mjs',
-  'A failed Firebase operation does not invoke a second native inference': [
+  'Physically offline resident inference skips SDK requests and preserves repair, cancellation and retry ownership': 'offline-policy.mjs',
+  'An SDK operation failure on a connected transport does not replay inference natively': [
     'native-import-fallback.mjs',
     '--failed-operation',
   ],

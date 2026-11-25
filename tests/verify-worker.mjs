@@ -919,6 +919,10 @@ async function mobileChecks() {
   console.log('Mobile steady sample', JSON.stringify(report.steadyState.mobile));
   await phone.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
   small.quantizedColors = await picture(phone, 'mobile-390x844.png');
+  await phone.locator('[data-scene="alpine"]').tap();
+  await phone.waitForFunction(() => window.__VIEWPORTNANO__.getState().scene === 'alpine');
+  await phone.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
+  await picture(phone, 'alpine-390x844.png');
   await phone.locator('[data-act="inspector"]').tap();
   assert.equal(await phone.getByRole('slider', { name: 'Roughness' }).isVisible(), true);
   await captureMobileSpecimen(phone, picture);
