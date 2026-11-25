@@ -13,21 +13,26 @@ export function attachViewportInput(
 ) {
   const pointers = new Map<number, Point>();
   const listener = { signal };
+  let pinch: [Point, Point] | null = null;
   let previousSpan = 0;
-  function span() {
-    const [a, b] = pointers.values();
+  function span(a: Point, b: Point) {
     return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  function release(e: PointerEvent) {
+    if (pointers.delete(e.pointerId)) pinch = null;
   }
   canvas.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.button !== 0 || pointers.size >= 2) return;
+      if (e.button !== 0 || pointers.size >= 2 || pointers.has(e.pointerId)) return;
       actions.begin?.();
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, travel: 0, canSelect: true });
       if (pointers.size === 2) {
-        for (const point of pointers.values()) point.canSelect = false;
-        previousSpan = span();
+        const [a, b] = pointers.values();
+        a.canSelect = b.canSelect = false;
+        pinch = [a, b];
+        previousSpan = span(a, b);
       }
     },
     listener
@@ -42,8 +47,8 @@ export function attachViewportInput(
       point.x = e.clientX;
       point.y = e.clientY;
       point.travel += Math.hypot(dx, dy);
-      if (pointers.size === 2) {
-        const nextSpan = span();
+      if (pinch) {
+        const nextSpan = span(pinch[0], pinch[1]);
         if (nextSpan > 1 && previousSpan > 1)
           actions.zoom(-1000 * Math.log(nextSpan / previousSpan));
         previousSpan = nextSpan;
@@ -62,13 +67,10 @@ export function attachViewportInput(
           (e.clientY - rect.top) / rect.height
         );
       }
-      pointers.delete(e.pointerId);
+      release(e);
     },
     listener
   );
-  const release = (e: PointerEvent) => {
-    pointers.delete(e.pointerId);
-  };
   canvas.addEventListener('pointercancel', release, listener);
   canvas.addEventListener('lostpointercapture', release, listener);
   canvas.addEventListener(
