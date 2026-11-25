@@ -1,0 +1,12 @@
+{
+  "build": "9a6823f21925",
+  "method": "Filesystem byte counts across every file in dist; core including the generated service worker uses gzip on the same bytes.",
+  "files": 19,
+  "reportedEntryCoreGzipBytes": 48037,
+  "serviceWorkerBytes": 1188,
+  "serviceWorkerGzipBytes": 605,
+  "coreGzipBytesIncludingServiceWorker": 48642,
+  "reportedInventoryBytes": 808775,
+  "buildMetadataBytes": 1761,
+  "completeBytes": 811724
+}

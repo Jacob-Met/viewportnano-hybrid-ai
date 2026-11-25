@@ -1,13 +1,13 @@
 {
-  "version": "8b077bdef393",
-  "coreBytes": 139185,
-  "coreGzipBytes": 44938,
-  "totalBytes": 796292,
+  "version": "9a6823f21925",
+  "coreBytes": 145525,
+  "coreGzipBytes": 48037,
+  "totalBytes": 808775,
   "assets": [
     {
       "file": "main.css",
-      "bytes": 10700,
-      "gzipBytes": 3080
+      "bytes": 11132,
+      "gzipBytes": 3179
     },
     {
       "file": "favicon.svg",
@@ -16,8 +16,8 @@
     },
     {
       "file": "main.js",
-      "bytes": 125950,
-      "gzipBytes": 40697
+      "bytes": 131856,
+      "gzipBytes": 43696
     },
     {
       "file": "index.html",
@@ -31,58 +31,58 @@
     },
     {
       "file": "runtime.js",
-      "bytes": 2535,
-      "gzipBytes": 1161
+      "bytes": 2537,
+      "gzipBytes": 1162
     },
     {
-      "file": "chunks/frame-awq63jds.js",
-      "bytes": 1903,
-      "gzipBytes": 937
-    },
-    {
-      "file": "chunks/services-j83xt00t.js",
-      "bytes": 16108,
-      "gzipBytes": 6030
-    },
-    {
-      "file": "chunks/main-aksgkyy8.js",
+      "file": "chunks/main-17f4d3vc.js",
       "bytes": 132,
       "gzipBytes": 101
     },
     {
-      "file": "chunks/main-mkw0raxd.js",
-      "bytes": 542,
-      "gzipBytes": 411
+      "file": "chunks/services-rq1r4wrj.js",
+      "bytes": 16108,
+      "gzipBytes": 6031
     },
     {
-      "file": "chunks/index.esm-mfb3xmp0.js",
+      "file": "chunks/index.esm-zxc09jh3.js",
+      "bytes": 35351,
+      "gzipBytes": 10903
+    },
+    {
+      "file": "chunks/index.esm-yq3m6bxx.js",
       "bytes": 426044,
-      "gzipBytes": 130356
+      "gzipBytes": 130374
     },
     {
-      "file": "chunks/inference-5xcfef5f.js",
+      "file": "chunks/main-npr3pnt1.js",
+      "bytes": 23899,
+      "gzipBytes": 9513
+    },
+    {
+      "file": "chunks/frame-fzxpvtgk.js",
+      "bytes": 1903,
+      "gzipBytes": 937
+    },
+    {
+      "file": "chunks/main-a4k4hmh0.js",
+      "bytes": 544,
+      "gzipBytes": 410
+    },
+    {
+      "file": "chunks/index.esm-61k97063.js",
+      "bytes": 89997,
+      "gzipBytes": 26537
+    },
+    {
+      "file": "chunks/main-7vn8cxtc.js",
+      "bytes": 29829,
+      "gzipBytes": 10025
+    },
+    {
+      "file": "chunks/inference-zdcbdtkd.js",
       "bytes": 37945,
-      "gzipBytes": 11909
-    },
-    {
-      "file": "chunks/index.esm-5wzdtbnk.js",
-      "bytes": 35353,
-      "gzipBytes": 10907
-    },
-    {
-      "file": "chunks/main-79xpayh4.js",
-      "bytes": 29835,
-      "gzipBytes": 10034
-    },
-    {
-      "file": "chunks/main-hcmq7fy5.js",
-      "bytes": 17744,
-      "gzipBytes": 7396
-    },
-    {
-      "file": "chunks/index.esm-y3v64p1s.js",
-      "bytes": 90003,
-      "gzipBytes": 26533
+      "gzipBytes": 11904
     },
     {
       "file": "manifest.webmanifest",

@@ -1,0 +1,185 @@
+{
+  "scenes": [
+    {
+      "scene": "torii",
+      "drawCalls": 22,
+      "triangles": 261868,
+      "quantizedColors": 212
+    },
+    {
+      "scene": "reactor",
+      "drawCalls": 9,
+      "triangles": 68552,
+      "quantizedColors": 125
+    },
+    {
+      "scene": "alpine",
+      "drawCalls": 11,
+      "triangles": 47894,
+      "quantizedColors": 130
+    },
+    {
+      "scene": "lab",
+      "drawCalls": 9,
+      "triangles": 29380,
+      "quantizedColors": 172
+    }
+  ],
+  "devices": {
+    "desktop": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "glError": 0,
+      "samples": 30,
+      "initialBuffer": [
+        924,
+        520
+      ],
+      "bufferResized": true,
+      "rafFPS": 1.21,
+      "rafP95Ms": 3066.54,
+      "metrics": {
+        "glError": 0,
+        "fps": 0.7845523208931617,
+        "frameMs": 1274.6122513047505,
+        "p95FrameMs": 2916.5499999999993,
+        "cpuMs": 4.714999999850988,
+        "drawCalls": 22,
+        "triangles": 261868,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 672,
+        "height": 378,
+        "quality": "Adaptive"
+      },
+      "canvasCoverage": 1,
+      "visibleViewportFraction": 0.9059716289426074,
+      "horizontalOverflow": false,
+      "quantizedColors": 212
+    }
+  },
+  "exports": {},
+  "errors": [],
+  "externalRequests": [],
+  "build": {
+    "version": "5fcd1ce19a75",
+    "coreGzipBytes": 47606
+  },
+  "chromium": "158.0.8127.0",
+  "steadyState": {
+    "desktop": {
+      "settling": {
+        "stableFrames": 30,
+        "observedFrames": 30,
+        "elapsedMs": 24714,
+        "width": 672,
+        "height": 378
+      },
+      "settled": true,
+      "measurement": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "glError": 0,
+        "samples": 30,
+        "initialBuffer": [
+          672,
+          378
+        ],
+        "bufferResized": false,
+        "rafFPS": 1.18,
+        "rafP95Ms": 1516.61,
+        "metrics": {
+          "glError": 0,
+          "fps": 1.1009082496152158,
+          "frameMs": 908.3409088355139,
+          "p95FrameMs": 2349.91,
+          "cpuMs": 0.2800000011920929,
+          "drawCalls": 22,
+          "triangles": 261868,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 672,
+          "height": 378,
+          "quality": "Adaptive"
+        },
+        "canvasCoverage": 1,
+        "visibleViewportFraction": 0.9059716289426074,
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "screenshots": {
+    "desktop-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 212
+    },
+    "reactor-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 125
+    },
+    "alpine-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 130
+    },
+    "lab-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 172
+    },
+    "selected-material-1920x1080.png": {
+      "width": 1920,
+      "height": 1080,
+      "renderBuffer": {
+        "width": 672,
+        "height": 378
+      },
+      "quantizedColors": 182
+    }
+  },
+  "viewportTools": {
+    "picked": "Selected · BRDF sample 3",
+    "wireframe": true,
+    "selectionClearedOnSceneChange": true
+  },
+  "parameterRail": {
+    "pressKeptValue": true,
+    "pausedDragSingleRevision": true,
+    "separateDragsUndoIndependently": true,
+    "normalDelta": 0.20000000000000007,
+    "fineDelta": 0.020000000000000018,
+    "keyboardFineStep": 0.001
+  },
+  "specimen": {
+    "target": "lab.v1/specimen/3",
+    "defaults": {
+      "roughness": 0.23,
+      "metalness": 0.95
+    },
+    "authored": {
+      "roughness": 0,
+      "metalness": 0.62
+    },
+    "fourOtherSpecimensUnchanged": true,
+    "globalParametersUnchanged": true,
+    "resetUndoRedo": true,
+    "beforeReadOnly": true,
+    "deicticPromptEditedSpecimen": true
+  },
+  "verified": false,
+  "failure": "TimeoutError: fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('textbox', { name: 'Scene prompt' })\u001b[22m\n\u001b[2m    - locator resolved to <input maxlength=\"2000\" autocomplete=\"off\" aria-label=\"Scene prompt\" placeholder=\"Try ‘warmer light and wetter stone’\"/>\u001b[22m\n\u001b[2m    - fill(\"warmer light and wetter stone\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n"
+}

@@ -6,17 +6,20 @@ An offline-ready 3D look development instrument. Orbit procedural scenes, scrub 
 
 Browser verification and measured limitations are recorded in [media/README.md](media/README.md).
 
-The editor combines exact mesh selection with a depth-tested outline, two-finger viewport zoom, reliable manual shader restoration, relative material instructions, and intent-aware hybrid routing. Cached comparison reflections and resident instance buffers reduce redundant rendering work. Software-rendered phone viewports retain a minimum 224-pixel short edge instead of sacrificing scene legibility to the FPS readout.
+## Work in the viewport
 
-Material Lab now uses a darker studio environment with shaped highlights so surface differences remain legible. Parameter rails scrub relative to their starting value, support fine adjustment, and keep each drag in one undo step. The shader editor compiles from the keyboard and selects reported error lines. HTML exports retain the current orbit and zoom; GLB exports include a standard perspective camera with the chosen framing.
+| Tool | What it does |
+| --- | --- |
+| Four procedural studies | Orbit the rain-slicked shrine, reactor bay, alpine overlook and material studio; select the actual mesh under the pointer. |
+| Precision rails | Scrub relative to the starting value, hold Shift for fine control, and undo each drag as one edit. |
+| Individual materials | Select one of the Lab's five specimens to edit its own roughness and metalness while retaining its neighbors and the scene settings. |
+| Revision comparison | Inspect Before and After through a movable split, then undo or redo. Before-pane specimens are read-only. |
+| GLSL authoring | Compile from the keyboard, jump to error lines, and retain the working material after a rejected compilation. Animated authored materials update their reflections. |
+| Portable output | Export a camera-preserving GLB, a standalone offline HTML viewer, or a full-HD studio PNG. |
 
-Airplane Mode and the selected inference route survive reloads. The transport gate is restored before any queued cloud synchronization starts. Repeated device edits reuse a Firebase model within the owning router's lifetime; a canceled native operation cannot start overlapping work while it is still finishing.
+For an individual surface, try **“make this rougher”** or **“reduce selected metalness by 20%”**. Supported Auto and device-only commands compile locally before any model probe. Reset restores the specimen's authored default; undo, reload and exports preserve independent factors, including exact zero. [See a full-resolution studio export](media/studio-1920x1080.png).
 
-Comparison rendering shades only each revision's visible pane while keeping bloom continuous across the divider. Cached page suspension preserves the workspace and camera, and selecting an already active route leaves the current edit intact. The evidence includes a controlled renderer comparison and an actual full-HD studio export.
-
-Select one of Material Lab's five specimens to edit its own roughness and metalness. The inspector identifies the target, preserves the surrounding scene, and resets each factor to its authored default. Try **“make this rougher”** or **“reduce selected metalness by 20%”**; supported Auto and device-only commands compile locally before any model probe. Before-pane specimens remain read-only. Undo, reload, GLB and offline HTML retain independent specimen factors, including exact zero values.
-
-Authored GLSL that uses the public animation clock now refreshes reflected materials as time changes. Default and static materials retain their cached reflections. Exports capture the committed revision after canceling an unfinished preview, and graphics-context loss invalidates pending scene edits.
+Auto, On-device and Cloud controls expose the inference route, and telemetry names the backend actually used. Airplane Mode and routing preferences survive reloads. The unconfigured demo uses a deterministic local compiler; configuring Firebase enables its real AI Logic, App Check, Auth, Firestore and Remote Config integrations. See the evidence report for tested behavior and remaining model and performance limits.
 
 ## Run
 

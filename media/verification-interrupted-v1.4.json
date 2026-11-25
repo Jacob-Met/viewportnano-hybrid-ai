@@ -1,0 +1,12 @@
+{
+  "build": "5fcd1ce19a75",
+  "applicationSource": "cb2b42c684f3d1dbc2d3a9682b37765599e42877",
+  "verified": false,
+  "status": "interrupted",
+  "stage": "Before the first desktop cold-and-settled timing result",
+  "observation": "The supervisor could no longer find its runner process, and the test server refused connections after a workspace interruption.",
+  "metrics": null,
+  "finalBuildScreenshots": [],
+  "interpretation": "No rendering-performance or application-failure conclusion is drawn from this interrupted attempt.",
+  "retry": "The same application bytes were rerun with phase logging and export retention in the runner. The completed attempt, if successful, is recorded in verification.json."
+}
