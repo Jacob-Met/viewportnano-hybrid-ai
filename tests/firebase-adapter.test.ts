@@ -1,7 +1,21 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-const fixtures = {
+const fixtures: Record<string, string | [string, string]> = {
+  'Project history binds pending ownership under concurrent claims and storage failures':
+    'owner-queue.mjs',
+  'Lost acknowledgments replay only for the owner after account changes and reload':
+    'auth-owner-replay.mjs',
+  'Cloud service writes use the current Firebase identity and owner document path':
+    'services-current-identity.mjs',
+  'Frame and runtime propagate account changes and reject mismatched writes':
+    'frame-owner-protocol.mjs',
+  'A missing offline Firebase module falls back to the resident model':
+    'native-import-fallback.mjs',
+  'A failed Firebase operation does not invoke a second native inference': [
+    'native-import-fallback.mjs',
+    '--failed-operation',
+  ],
   'Submission observers time out and retain the trace paired with each revision':
     'local-observer-check.mjs',
   'Readiness failures stay unknown across shared, cancelled and timed-out probes':
@@ -30,13 +44,17 @@ const fixtures = {
   'Reconnect retries the pending Firestore revision using the same record ID':
     'router-reconnect-check.mjs',
 };
-for (const [description, filename] of Object.entries(fixtures)) {
+for (const [description, fixture] of Object.entries(fixtures)) {
   test(description, async () => {
-    const child = Bun.spawn([process.execPath, join(import.meta.dir, 'support', filename)], {
-      cwd: join(import.meta.dir, '..'),
-      stdout: 'pipe',
-      stderr: 'pipe',
-    });
+    const [filename, ...args] = typeof fixture === 'string' ? [fixture] : fixture;
+    const child = Bun.spawn(
+      [process.execPath, join(import.meta.dir, 'support', filename), ...args],
+      {
+        cwd: join(import.meta.dir, '..'),
+        stdout: 'pipe',
+        stderr: 'pipe',
+      }
+    );
     const [code, output, errors] = await Promise.all([
       child.exited,
       new Response(child.stdout).text(),

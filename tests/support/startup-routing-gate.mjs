@@ -1,3 +1,4 @@
+import { installFixtureLocks } from './fixture-locks.mjs';
 // Isolated process. Seed a real project-scoped ledger entry before loading
 // the router, then restore preferences synchronously as main.ts does.
 import assert from 'node:assert/strict';
@@ -13,6 +14,7 @@ const config = {
 };
 globalThis.__FIREBASE_CONFIG__ = config;
 const storage = new Map();
+installFixtureLocks();
 Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
   value: {
@@ -54,7 +56,9 @@ mock.module(resolve(project, 'src/firebase/frame.ts'), () => ({
   createCloudFrame: (_config, _threshold, onClosed) => {
     opens++;
     return {
+      async currentUid() { return 'fixture-owner'; },
       async sync(entry) {
+        assert.equal(entry.ownerUid, 'fixture-owner');
         writes.push(entry.id);
       },
       async close() {

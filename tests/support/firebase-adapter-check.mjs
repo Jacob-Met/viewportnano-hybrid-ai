@@ -1,3 +1,4 @@
+import { installFixtureLocks } from './fixture-locks.mjs';
 import assert from 'node:assert/strict';
 import { mock } from 'bun:test';
 import { resolve } from 'node:path';
@@ -177,6 +178,7 @@ await held;
 assert.deepEqual([opened, stopped, removed, commands], [1, 1, 1, 2]);
 
 const map = new Map();
+installFixtureLocks();
 Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
   value: {
@@ -206,8 +208,10 @@ map.set(
   JSON.stringify([old, { ...old, id: 'bad-tokens', telemetry: { ...telemetry, inputTokens: -1 } }])
 );
 const a = ledger('project-a');
+await a.ready;
 assert.equal(a.next()?.id, old.id);
-a.synced(old.id);
+assert.equal((await a.claimNext('fixture-owner')).id,old.id);
+assert.equal(await a.synced(old.id,'fixture-owner'),true);
 assert.equal(a.next(), undefined);
 const a2 = ledger('project-a');
 a.append(state, 'one', telemetry, true);
@@ -216,9 +220,9 @@ const b = ledger('project-b');
 assert.equal(b.next(), undefined);
 const reread = ledger('project-a');
 const ids = [];
-for (let e = reread.next(); e; e = reread.next()) {
+for (let e = await reread.claimNext('fixture-owner'); e; e = await reread.claimNext('fixture-owner')) {
   ids.push(e.id);
-  reread.synced(e.id);
+  assert.equal(await reread.synced(e.id,'fixture-owner'),true);
 }
 assert.equal(ids.length, 2);
 for (const l of [a, a2, b, reread]) l.dispose();
