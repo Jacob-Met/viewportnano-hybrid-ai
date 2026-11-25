@@ -144,8 +144,11 @@ export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter
       const result = await generatePatch(input,signal,async text=>{
         if (!configured) return browserInfer(text,signal);
         if (effective==='only_on_device') {
-          const sdk = await import('../firebase/inference');
+          // A first offline visit may have the shell and a resident native model,
+          // but no cached Firebase adapter chunk. Retry only a failed module load.
+          const sdk = await import('../firebase/inference').catch(()=>null);
           signal.throwIfAborted();
+          if(!sdk) return browserInfer(text,signal);
           return sdk.infer(config,undefined,effective,text,signal,deviceLifetime.signal);
         }
         const cloud = await connect();
