@@ -154,6 +154,14 @@ export async function validateReceipt(dir, phase, key, runId) {
         (c) => c.phase === 'complete' && c.fromSurface === false && !c.failure,
       ),
     );
+    const viewportPixels = phase === 'desktop' ? 1920 * 1080 : 390 * 844;
+    for (const capture of part.captureAttempts) {
+      assert.deepEqual(capture.opacity, {
+        pixelsChecked: viewportPixels,
+        nonOpaquePixels: 0,
+        fullyTransparentPixels: 0,
+      });
+    }
     assert.ok(
       part.devices[phase].samples === 30 && part.steadyState[phase].measurement.samples === 30,
     );

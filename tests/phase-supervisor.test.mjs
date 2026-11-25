@@ -20,7 +20,12 @@ test('resume rejects changed inputs, missing worker completion and altered artif
       browserPhases: [{ name: phase, closedAt: 'closed' }],
     };
     part.captureAttempts = ['mobile-390x844.png', 'selected-material-390x844.png'].map(
-      (picture) => ({ picture, phase: 'complete', fromSurface: false }),
+      (picture) => ({
+        picture,
+        phase: 'complete',
+        fromSurface: false,
+        opacity: { pixelsChecked: 390 * 844, nonOpaquePixels: 0, fullyTransparentPixels: 0 },
+      }),
     );
     part.devices = { mobile: { samples: 30 } };
     part.steadyState = { mobile: { measurement: { samples: 30 } } };

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { validateViewportOpacity } from './support/viewport-opacity.mjs';
 import { verifyFirebaseFrame } from './support/verify-firebase-frame.mjs';
 import { verifyOrdinaryTiming, verifyDiagnosticTiming } from './support/verify-local-timing.mjs';
 import {
@@ -64,9 +65,6 @@ async function startBrowserPhase(name) {
     args: [
       '--use-gl=angle',
       '--use-angle=swiftshader',
-      // Compose QA screenshots in software while WebGL2 continues to use ANGLE SwiftShader.
-      // The observed compositor and rasterization modes are recorded below for each phase.
-      '--disable-gpu-compositing',
       '--enable-unsafe-swiftshader',
       '--autoplay-policy=no-user-gesture-required',
       '--no-sandbox',
@@ -262,6 +260,7 @@ async function captureViewport(page, name, capture) {
     if (paused) await page.evaluate(() => window.__VIEWPORTNANO__.setPaused(false));
   }
   capture.phase = 'validate-pixels';
+  capture.opacity = validateViewportOpacity(data, capture.picture);
   const palette = await page.evaluate(async (b64) => {
     const img = new Image();
     img.src = 'data:image/png;base64,' + b64;
