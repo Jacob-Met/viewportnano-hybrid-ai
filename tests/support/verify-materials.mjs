@@ -89,7 +89,7 @@ export async function verifySpecimenEditor(page, picture) {
   await page.locator('.message').waitFor({ state: 'hidden' });
   await picture(page, 'selected-material-1920x1080.png');
   await page.keyboard.press('Escape');
-  await page.getByRole('textbox', { name: 'Scene prompt' }).fill('make this rougher');
+  await page.getByRole('textbox', { name: 'Scene prompt' }).fill('make it rougher');
   await page.getByRole('button', { name: 'Apply scene prompt' }).click();
   await page.waitForFunction(
     () => window.__VIEWPORTNANO__.getState().materialOverrides?.[0]?.roughness > 0

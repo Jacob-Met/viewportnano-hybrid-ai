@@ -185,6 +185,35 @@ r.dispose();
 delete globalThis.__FIREBASE_CONFIG__;
 delete globalThis.LanguageModel;
 const cold = createAIRouter();
+for (const [prompt, factor] of [
+  ['make it rougher than the metallic spheres', { roughness: 0.43 }],
+  ['reduce its metalness near the polished rings by 20%', { metalness: 0.76 }],
+  ['make it smoother beside the mech and keep its metalness', { roughness: 0.03 }],
+]) {
+  p = await cold.run(prompt, initial, 'prefer_on_device', undefined, third);
+  assert.deepEqual(p.patch.materials, [{ id: third.id, ...factor }], prompt);
+  assert.equal(p.patch.params, undefined, prompt);
+}
+for (const selection of [
+  { id: third.id, side: 'before' },
+  { id: null, side: 'after' },
+]) {
+  await assert.rejects(
+    cold.run('make it rougher', initial, 'prefer_on_device', undefined, selection)
+  );
+}
+p = await cold.run('make it rougher', initial, 'prefer_on_device');
+assert.deepEqual(p.patch.params, { roughness: 0.68 });
+assert.equal(p.patch.materials, undefined);
+p = await cold.run(
+  'for the reactor, reduce its metalness by 20%',
+  initial,
+  'prefer_on_device',
+  undefined,
+  third
+);
+assert.deepEqual(p.patch.params, { metalness: 0.256 });
+assert.equal(p.patch.materials, undefined);
 p = await cold.run('make this mech warmer', initial, 'prefer_on_device', undefined, after);
 assert.ok(p.patch.params.lightWarmth > initial.params.lightWarmth);
 assert.equal(p.patch.materials, undefined);

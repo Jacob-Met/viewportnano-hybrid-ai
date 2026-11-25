@@ -312,6 +312,12 @@ try {
   report.devices.desktop = primary;
   console.log('Desktop cold RAF', primary.rafFPS, 'settling');
   report.steadyState = { desktop: await sampleSteady(page) };
+  assert.equal(report.steadyState.desktop.settled, true, 'Desktop shrine buffer did not settle');
+  assert.equal(
+    report.steadyState.desktop.measurement.metrics.drawCalls,
+    13,
+    'The stationary default shrine unexpectedly rendered its reflection again'
+  );
   console.log('Desktop steady sample', JSON.stringify(report.steadyState.desktop));
   await page.locator('.message').waitFor({ state: 'hidden', timeout: 15000 });
   console.log('Desktop sample complete', JSON.stringify(primary));
