@@ -1,7 +1,9 @@
+import { installFixtureLocks } from './fixture-locks.mjs';
 import assert from 'node:assert/strict';
 import { mock } from 'bun:test';
 import { DEFAULT_PARAMS } from '../../src/contracts.ts';
 const map = new Map();
+installFixtureLocks();
 Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
   value: {
@@ -34,7 +36,9 @@ mock.module('../../src/firebase/frame.ts', () => ({
         trace.push('close ' + id);
         onClosed();
       },
+      async currentUid() { return 'fixture-owner'; },
       async sync(entry) {
+        assert.equal(entry.ownerUid, 'fixture-owner');
         trace.push('sync ' + id + ' ' + entry.id);
         if (id === 1) {
           firstSync.resolve();

@@ -64,6 +64,9 @@ async function startBrowserPhase(name) {
     args: [
       '--use-gl=angle',
       '--use-angle=swiftshader',
+      // Compose QA screenshots in software while WebGL2 continues to use ANGLE SwiftShader.
+      // The observed compositor and rasterization modes are recorded below for each phase.
+      '--disable-gpu-compositing',
       '--enable-unsafe-swiftshader',
       '--autoplay-policy=no-user-gesture-required',
       '--no-sandbox',
