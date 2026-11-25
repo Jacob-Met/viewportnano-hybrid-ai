@@ -66,16 +66,31 @@ export function ledger(project='local') {
   function locks() {
     try {return globalThis.navigator?.locks;} catch {return undefined;}
   }
-  try {
+  // A suspended tab can miss storage events. Discover durable keys before a
+  // queue decision. Known rows only transition from pending to acknowledged
+  // and from unbound to an immutable owner, so reread just potential candidates.
+  function refreshKeys() {
+    const present=new Set<string>();
     for(let i=0;i<localStorage.length;i++) {
       const key=localStorage.key(i);
-      if(key?.startsWith(prefix)) {
-        const entry=read(key.slice(prefix.length));
-        if(entry) remember(entry);
+      if(!key?.startsWith(prefix)) continue;
+      const id=key.slice(prefix.length);
+      present.add(id);
+      if(!entries.has(id) || volatile.has(id)) {
+        const latest=read(id);
+        if(latest) remember(latest);
+        else if(latest===null) forget(id);
       }
     }
-    trim();
-  } catch { /* Storage may be unavailable. */ }
+    for(const id of entries.keys()) if(!present.has(id) && !volatile.has(id)) forget(id);
+  }
+  function freshEntry(observed:RevisionEntry) {
+    const latest=read(observed.id);
+    if(latest) {remember(latest);return latest;}
+    if(latest===undefined && volatile.has(observed.id)) return observed;
+    forget(observed.id);
+  }
+  try {refreshKeys();trim();} catch { /* Storage may be unavailable. */ }
 
   function migrate() {
     const raw=localStorage.getItem(oldKey);
@@ -101,6 +116,7 @@ export function ledger(project='local') {
   }
   // The old array belongs to the origin. Only one project may migrate a pending
   // entry; use the project lock too so migration cannot overwrite a new binding.
+  // Without locks, leave the legacy array untouched for a later initialization.
   let ready:Promise<void>=Promise.resolve();
   try {
     const manager=locks();
@@ -109,19 +125,31 @@ export function ledger(project='local') {
     }
   } catch { /* Leave legacy rows available for a later successful migration. */ }
   function changed(event:StorageEvent) {
-    if(event.key===null) {entries.clear();volatile.clear();return;}
+    if(event.key===null) {
+      try {refreshKeys();} catch { /* Keep memory-only edits. */ }
+      return;
+    }
     if(!event.key.startsWith(prefix)) return;
     const id=event.key.slice(prefix.length);
     try {
       const latest=read(id);
-      if(latest) remember(latest); else forget(id);
+      if(latest) remember(latest);
+      else if(latest===null || !volatile.has(id)) forget(id);
     } catch { /* Preserve the in-memory view if storage is inaccessible. */ }
   }
   globalThis.addEventListener?.('storage',changed);
   return {
     ready,
     canClaim:()=>Boolean(locks()),
-    next(){for(const entry of entries.values()) if(entry.pending) return entry;},
+    next(){
+      try {
+        refreshKeys();
+        for(const entry of entries.values()) if(entry.pending) {
+          const latest=freshEntry(entry);
+          if(latest?.pending) return latest;
+        }
+      } catch { /* An inaccessible store cannot establish a durable claim. */ }
+    },
     append(state:SceneState,prompt:string,telemetry:AITelemetry,pending:boolean) {
       const id=globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
       const entry=readEntry({id,time:Date.now(),state:structuredClone(state),prompt,telemetry,pending});
@@ -135,14 +163,12 @@ export function ledger(project='local') {
       await ready;
       return locks()?.request(prefix,()=>{
         if(!allowed()) return;
+        refreshKeys();
         const eligible=[...entries.values()].filter(e=>e.pending && (!e.ownerUid || e.ownerUid===uid)).sort(compare);
         for(const observed of eligible) {
-          const stored=read(observed.id);
-          const fresh=stored===undefined && volatile.has(observed.id) ? observed : stored;
-          if(!fresh) {forget(observed.id);continue;}
-          if(stored) remember(stored);
-          if(!fresh.pending || (fresh.ownerUid && fresh.ownerUid!==uid)) continue;
-          if(fresh.ownerUid===uid && stored) return fresh;
+          const fresh=freshEntry(observed);
+          if(!fresh?.pending || (fresh.ownerUid && fresh.ownerUid!==uid)) continue;
+          if(fresh.ownerUid===uid && !volatile.has(fresh.id)) return fresh;
           const bound={...fresh,ownerUid:uid};
           if(!persist(bound)) return;
           remember(bound);
