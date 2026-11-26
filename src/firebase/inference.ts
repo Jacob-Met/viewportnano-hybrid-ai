@@ -50,7 +50,17 @@ async function generate(config: Record<string,string>, cloudApp: FirebaseApp | u
   // delayed session cannot supersede or destroy a newer session.
   if(slot.busy) throw new Error('The previous device operation is still finishing.');
   slot.busy=true;
-  try {return await readStream(slot.model,prompt,signal);}
+  try {try { return await readStream(slot.model,prompt,signal); }
+    catch(error) {
+      // Some proxies interrupt SSE after a successful attestation. Retry only
+      // an unreadable stream, once, on the same attested cloud model.
+      if(mode!=='only_in_cloud' || !(error instanceof Error) || !/parse.failed|parse stream/i.test(error.message)) throw error;
+      signal.throwIfAborted();
+      const {response}=await slot.model.generateContent(prompt,{signal});
+      if(response.inferenceSource!==InferenceSource.IN_CLOUD) throw new Error('Firebase omitted cloud inference source.');
+      return {text:response.text(),backend:'firebase-cloud',inputTokens:response.usageMetadata?.promptTokenCount??null,outputTokens:response.usageMetadata?.candidatesTokenCount??null};
+    }
+  }
   finally {slot.busy=false;}
 }
 
