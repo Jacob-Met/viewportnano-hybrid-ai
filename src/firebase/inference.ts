@@ -11,7 +11,7 @@ function modelFor(config:Record<string,string>,app:FirebaseApp,mode:RoutingMode,
   const create=():ModelSlot=>({
     model:getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),{
       mode:modes[mode],
-      inCloudParams:{model:config.aiModel || 'gemini-2.5-flash',generationConfig:{responseMimeType:'application/json',maxOutputTokens:4096}},
+      inCloudParams:{model:config.aiModel || 'gemini-3.5-flash-lite',generationConfig:{responseMimeType:'application/json',maxOutputTokens:4096}},
       onDeviceParams:{createOptions:{signal:lifetime}}
     },{timeout:30000}),
     busy:false

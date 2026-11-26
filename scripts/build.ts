@@ -8,14 +8,19 @@ const root = new URL('..', import.meta.url).pathname;
 const outdir = join(root, 'dist');
 await rm(outdir, { recursive: true, force: true });
 await mkdir(outdir, { recursive: true });
-const config: Record<string, string> = {};
+// Firebase web identifiers and the Enterprise site key are public client configuration.
+const config: Record<string, string> = process.env.VIEWPORTNANO_PRODUCTION === '1' ? {
+ projectId:'hamon-hybridai-2026',appId:'1:148207558008:web:b53c69e3bc9c496becfc8d',apiKey:'AIzaSyD2-nwarXTSwh2GrvZ9t9B535pAOQhfbrI',
+ authDomain:'hamon-hybridai-2026.firebaseapp.com',storageBucket:'hamon-hybridai-2026.firebasestorage.app',messagingSenderId:'148207558008',
+ appCheckSiteKey:'6LdMmDIuAAAAAKHD7Rqw7HlzeAEKngAp32PGljbx',aiModel:'gemini-3.5-flash-lite',
+} : {};
 const fields: Record<string, string> = {
  apiKey:'FIREBASE_API_KEY', authDomain:'FIREBASE_AUTH_DOMAIN', projectId:'FIREBASE_PROJECT_ID',
  storageBucket:'FIREBASE_STORAGE_BUCKET', messagingSenderId:'FIREBASE_MESSAGING_SENDER_ID',
  appId:'FIREBASE_APP_ID', appCheckSiteKey:'FIREBASE_APPCHECK_SITE_KEY', aiModel:'FIREBASE_AI_MODEL',
 };
 for (const [key, env] of Object.entries(fields)) if (process.env[env]) config[key] = process.env[env]!;
-if (process.env.FIREBASE_ALLOW_DEBUG_TOKEN === 'true' && process.env.FIREBASE_APPCHECK_DEBUG_TOKEN) {
+if (process.env.VIEWPORTNANO_PRODUCTION !== '1' && process.env.FIREBASE_ALLOW_DEBUG_TOKEN === 'true' && process.env.FIREBASE_APPCHECK_DEBUG_TOKEN) {
  config.appCheckDebugToken = process.env.FIREBASE_APPCHECK_DEBUG_TOKEN;
 }
 let viewerSource = '';

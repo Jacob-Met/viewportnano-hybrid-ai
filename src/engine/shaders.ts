@@ -77,7 +77,10 @@ uniform sampler2DShadow depthMap;uniform sampler2D reflection;uniform int mirror
 uniform float ${sceneClock};
 float visibility(vec3 N,vec3 L){vec3 p=lightPos.xyz/lightPos.w*.5+.5; if(any(lessThan(p,vec3(0)))||any(greaterThan(p,vec3(1))))return 1.;
  float bias=max(.00065,.0018*(1.-max(dot(N,L),0.)));vec2 px=vec2(1.55/1024.);float s=0.;
- for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)-.5;s+=texture(depthMap,vec3(p.xy+k*px,p.z-bias));}return s*.25;}
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){s+=texture(depthMap,vec3(p.xy+vec2(i,j)*px,p.z-bias));}return s/9.;}
+float triNoise(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(4));w/=max(.001,w.x+w.y+w.z);return dot(w,vec3(noise(p.yz),noise(p.zx),noise(p.xy)));}
+// Screen-space height derivatives project into the local tangent plane without UV seams.
+vec3 bump(vec3 n,float h){vec3 a=dFdx(world),b=dFdy(world),r1=cross(b,n),r2=cross(n,a);float det=dot(a,r1);return normalize(max(abs(det),.000001)*n-sign(det)*(dFdx(h)*r1+dFdy(h)*r2));}
 void main(){
  if(mirrorPass==1&&world.y<.26)discard;vec3 N=normalize(norm),V=normalize(eye-world);if(dot(N,V)<0.)N=-N;
  vec3 L=normalize(vec3(-.51,.86,.43)),H=normalize(L+V);
@@ -100,6 +103,16 @@ void main(){
  float water=(kind>1.5&&kind<2.5)?wet*smoothstep(.13,.84,grain)*smoothstep(.6,.96,N.y):0.;
  if(scene==3)water*=.11;else if(scene==1)water*=.30;
  float r=clamp(matProps.z+tuning.x-.48-water*.46,.055,.98),metal=clamp(matProps.w+tuning.y-.32,0.,1.);
+ float pore=triNoise(world*7.,N),micro=triNoise(world*29.,N),relief=.009*(pore+.30*micro),cavity=1.;
+ if(scene==0){
+   if(paint.r>paint.g*2.6){float fiber=sin(world.y*1.8+(world.x+world.z)*55.+grain*7.);relief=.0038*fiber;base*=.90+.12*fiber;r+=.09*grain;}
+   else if(metal>.62){relief=.011*pore;r+=.14*(micro-.5);}
+   else if(kind>.5){cavity=smoothstep(.10,.55,pore);base*=.71+.29*cavity;r+=.20*(pore-.48);relief=.020*(pore+.25*micro);
+    if(kind>1.5){vec2 cell=world.xz*2.8;float radius=length(fract(cell)-.5);float wave=sin(51.*radius-2.8*${sceneClock}+hash(floor(cell))*6.)*(1.-smoothstep(.15,.48,radius));relief+=.007*wave*wet;water=max(water,.45*wet);}}
+ }else if(scene==1){float brush=sin((world.y+.004*grain)*170.);float weave=sin(67.*(world.x+world.y))*sin(67.*(world.z-world.y));relief=.003*brush+.002*weave;r+=.12*(pore-.5);if(paint.r<.16)base*=.76+.31*weave;}
+ else if(scene==2 && kind>.5){float strata=sin(world.y*3.8+grain*6.+pore);base*=.86+.21*strata;relief=.026*pore+.012*strata;r+=.12*pore;}
+ else if(scene==3){relief*=kind>3.5?.14:.45;r+=.024*(micro-.5);}
+ N=bump(N,relief);r=clamp(r,.045,.98);
  if(kind>2.5 && kind<3.5){float bands=.5+.5*sin(world.y*20.+sin(world.x*5.+${sceneClock})*2.);base*=.64+.7*bands;}
  base=max(vec3(0.),shadeMaterial(base,N,world,time));float nv=max(.001,dot(N,V)),nl=max(0.,dot(N,L)),nh=max(.001,dot(N,H)),vh=max(.001,dot(V,H));
  float a=r*r,a2=a*a,den=nh*nh*(a2-1.)+1.;float D=a2/(3.14159*den*den+.00002),k=(r+1.)*(r+1.)/8.;
@@ -128,6 +141,7 @@ void main(){
  if(scene==3)fog*=.23;
  if(scene==2&&world.y>8.){float snow=smoothstep(10.,17.,world.y+grain*3.)*smoothstep(.22,.72,N.y);rgb=mix(rgb,vec3(.74,.81,.80)*(.62+.38*nl),snow*.85);}
 
+ if(scene==1){vec3 rd=normalize(world-eye),oc=vec3(0,3.6,0)-eye;float t=clamp(dot(rd,oc),0.,dist);float radial=length(oc-rd*t);rgb+=vec3(.85,.29,.055)*exp(-radial*radial*.18)*smoothstep(0.,4.,t)*.65;}
  rgb=mix(rgb,skySample(normalize(world-eye)),clamp(fog,0.,.94));
  float coverage=1.;
  if(scene==3&&kind>3.5){float rimDistance=nv*nv;coverage=mix(1.,clamp(.18+rimDistance/max(fwidth(rimDistance),.00001),0.,1.),.5);}

@@ -85,3 +85,8 @@ Software-renderer timing does not establish the real-GPU 60 FPS target. Local Hy
 See [FIREBASE_SETUP.md](FIREBASE_SETUP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md), and the preserved [SPEC.md](SPEC.md).
 
 Licensed under [Apache-2.0](LICENSE).
+
+### Hosted studio edition
+The production build targets the `hamon-viewportnano` Hosting site in `hamon-hybridai-2026`. Run `VIEWPORTNANO_PRODUCTION=1 bun run build` and `firebase deploy --only hosting:hamon-viewportnano --project hamon-hybridai-2026`. This command does **not** deploy database rules. Firebase web identifiers and the Enterprise reCAPTCHA site key are public; no server credentials or debug tokens are required in the bundle. For an unconfigured local-only build use `bun run build` without the production flag.
+
+The studio renderer uses world-space procedural relief, roughness variation, planar wet reflections, filtered shadows, an HDR bloom chain and filmic display mapping. The lab shares the studio light rig across specimens so that roughness edits are directly comparable. The inspector reports the backend of the last completed edit, separately from the selected routing preference.

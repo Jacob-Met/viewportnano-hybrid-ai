@@ -7,7 +7,7 @@ The unconfigured app uses **Local Hybrid Demo** as its deterministic fallback; a
 1. Register a Firebase web app. Enable Firebase AI Logic with the Google AI backend.
 2. Enable Anonymous Auth, create Firestore, and register App Check with **reCAPTCHA Enterprise**. Authorize the intended domains.
 3. Copy `.env.example` to `.env`. Fill in the web app's API key, project ID, app ID, auth domain, bucket, sender ID, and Enterprise site key.
-4. Set `FIREBASE_AI_MODEL` to a model available to your project. The default is `gemini-2.5-flash`.
+4. Set `FIREBASE_AI_MODEL` to a model available to your project. The default is `gemini-3.5-flash-lite`.
 5. Optionally define Remote Config's numeric `complex_prompt_chars` value (30–2000, default 150).
 
 Only explicitly allowlisted public web configuration enters the build. Never add a service-account credential. `.env` is ignored by git.

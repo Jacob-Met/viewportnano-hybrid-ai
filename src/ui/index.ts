@@ -42,22 +42,22 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     <canvas class="stage" aria-label="Interactive 3D viewport"></canvas>
     <header class="topbar">
       <div class="brand"><i aria-hidden="true"><b></b><b></b><b></b></i><strong>Viewport<span>Nano</span></strong></div>
-      <span class="workspace">Look development</span>
+      <span class="workspace">LOOK DEVELOPMENT &nbsp;/&nbsp; STUDIO</span>
       <div class="toptools">
         <button type="button" class="air" data-act="offline" aria-pressed="false" title="Toggle Airplane Mode (O)"><i></i><span>Airplane mode</span></button>
         <button type="button" data-act="inspector" aria-expanded="false" aria-controls="vn-panel">Inspector</button>
         <button type="button" class="export-button" data-act="exports" aria-expanded="false" aria-controls="vn-export">Export <span aria-hidden="true"></span></button>
       </div>
     </header>
-    <section class="scene-id"><div class="scene-kicker"><i></i> SCENE <b class="code">01</b> <span>/ 04</span></div><h1></h1><p></p></section>
+    <section class="scene-id"><div class="scene-kicker"><i></i> SCENE <b class="code">01</b> <span>/ 04</span></div><h1></h1><p></p><small class="orbit-hint">Drag to orbit <em>/</em> Scroll to dolly</small></section>
     <nav class="scenes" aria-label="Scene library">${SCENES.map((s, i) => `<button type="button" data-scene="${s.id}" title="${s.subtitle} (${i + 1})"><b>${s.code}</b><span>${shortNames[i]}</span></button>`).join('')}</nav>
-    <div class="compareline" hidden role="slider" tabindex="0" aria-label="Before and after split" aria-valuemin="0" aria-valuemax="100"><span>BEFORE</span><b>‹ ›</b><span>AFTER</span></div>
+    <div class="compareline" hidden role="slider" tabindex="0" aria-label="Before and after split" aria-valuemin="0" aria-valuemax="100"><span>BEFORE</span><b>‹ ›</b><small class="split-percent">50%</small><span>AFTER</span></div>
     <div class="viewtools">${button('compare', 'Compare', 'Space')}${button('shader', 'GLSL')}${button('undo', '↶')}${button('redo', '↷')}</div>
     <aside class="panel" id="vn-panel" hidden><div class="panelhead"><strong>Inspector</strong>${button('close', '×')}</div>
       <div class="material-scope" hidden><h2>Selected material</h2><div><strong></strong>${button('clear-selection', 'Scene controls')}</div></div>
       <h2 class="surface-heading">Surface &amp; lighting</h2><div class="material-rails"></div><h2 class="global-heading" hidden>Scene settings</h2><div class="rails"></div>
       <h2>Viewport</h2><div class="seg">${button('wire', 'Wireframe', 'W')}${button('rotate', 'Auto-orbit')}</div>
-      <h2>Inference route</h2><div class="seg routes">${modes.map(([v, label]) => `<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="detail"></p><p class="selection" hidden></p><h2>Render telemetry</h2><dl class="stats"><dt>Frame / CPU</dt><dd data-stat="time">—</dd><dt>Triangles</dt><dd data-stat="tris">—</dd><dt>Submitted frames</dt><dd data-stat="submitted">—</dd><dt>Render buffer</dt><dd data-stat="size">—</dd><dt>Quality</dt><dd data-stat="quality">—</dd></dl>
+      <h2>Inference route</h2><div class="seg routes">${modes.map(([v, label]) => `<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="detail"></p><output class="route-proof" aria-label="Last edit source">No edit yet</output><p class="selection" hidden></p><h2>Render telemetry</h2><dl class="stats"><dt>Frame / CPU</dt><dd data-stat="time">—</dd><dt>Triangles</dt><dd data-stat="tris">—</dd><dt>Submitted frames</dt><dd data-stat="submitted">—</dd><dt>Render buffer</dt><dd data-stat="size">—</dd><dt>Quality</dt><dd data-stat="quality">—</dd></dl>
     </aside>
     <aside class="exports" id="vn-export" hidden><h2>Export scene</h2>${[
       ['glb', '3D model', '.glb'],
@@ -112,6 +112,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     split = Math.max(0.02, Math.min(0.98, v));
     divider.style.left = split * 100 + '%';
     divider.setAttribute('aria-valuenow', String(Math.round(split * 100)));
+    $('.split-percent').textContent = Math.round(split * 100) + '%';
     actions.split(split);
   };
   function setRouting(selected: RoutingMode, airplane: boolean) {
@@ -342,6 +343,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       $('.backend b').textContent = ai
         ? ai.label + ' · ' + Math.round(ai.latencyMs) + ' ms' + (ai.costUSD === 0 ? ' · $0.00' : '')
         : capabilityLabel;
+      $('.route-proof').textContent = ai ? 'LAST EDIT  /  ' + ai.label + '  ·  ' + Math.round(ai.latencyMs) + ' ms' : 'LAST EDIT  /  —';
       $('.backend').classList.toggle('cloud', ai?.backend === 'firebase-cloud');
       if (!panels.inspector.hidden) {
         $('[data-stat="time"]').textContent =

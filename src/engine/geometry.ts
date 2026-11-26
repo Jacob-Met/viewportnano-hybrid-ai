@@ -23,6 +23,13 @@ function loft(rings:V[][]):Mesh {
  });
 }
 function lathe(profile:number[][],segments:number,rough=false):Mesh {
+ if(!rough)return mesh(tri=>{for(let j=1;j<profile.length;j++){
+ const [y,r]=profile[j-1],[yy,rr]=profile[j],s=(r-rr)/(yy-y),q=Math.hypot(1,s);
+ for(let k=0;k<segments;k++){const u=k*2*Math.PI/segments,v=(k+1)*2*Math.PI/segments;
+ const pt=(t:number,h:number,w:number):V=>[Math.cos(t)*w,h,Math.sin(t)*w],n=(t:number):V=>[Math.cos(t)/q,s/q,Math.sin(t)/q];
+ const a=pt(u,y,r),b=pt(u,yy,rr),c=pt(v,yy,rr),d=pt(v,y,r);tri(a,b,c,n(u),n(u),n(v));tri(a,c,d,n(u),n(v),n(v));
+ if(j===1)tri([0,y,0],a,d);if(j===profile.length-1)tri([0,yy,0],c,b);
+ }}});
  return loft(profile.map(([y,r],k)=>Array.from({length:segments},(_,i):V=>{
   const a=i*Math.PI*2/segments;const f=rough?(1+.18*Math.sin(i*4.13)+.11*Math.cos(i*2.7+k*1.7)):1;
   return [Math.cos(a)*r*f,y+((rough&&r>0.11)?.035*Math.sin(i*5+k):0),Math.sin(a)*r*f];
@@ -31,20 +38,20 @@ function lathe(profile:number[][],segments:number,rough=false):Mesh {
 const block=loft([[-.5,.47],[-.46,.50],[.46,.50],[.5,.47]].map(([y,s])=>[[s,y,s*.9],[s*.9,y,s],[-s*.9,y,s],[-s,y,s*.9],[-s,y,-s*.9],[-s*.9,y,-s],[s*.9,y,-s],[s,y,-s*.9]] as V[]));
 function canopy(){
  return mesh(tri=>{
-  function slice(i:number):V[]{const x=(i/16-.5),y=.92*Math.pow(Math.abs(x)*2,3);
+  function slice(i:number):V[]{const x=(i/36-.5),y=.92*Math.pow(Math.abs(x)*2,3);
    return [[x,y-.25,-.32],[x,y-.25,.32],[x,y-.08,.5],[x,y+.20,.43],[x,y+.27,-.43],[x,y-.08,-.5]];
   }
-  for(let i=0;i<16;i++){const l=slice(i),r=slice(i+1);for(let j=0;j<6;j++){const k=(j+1)%6;tri(l[j],r[k],r[j]);tri(l[j],l[k],r[k]);}}
-  for(const i of [0,16]){const s=slice(i);for(let j=1;j<5;j++)tri(s[0],s[j],s[j+1]);}
+  for(let i=0;i<36;i++){const l=slice(i),r=slice(i+1);for(let j=0;j<6;j++){const k=(j+1)%6;tri(l[j],r[k],r[j]);tri(l[j],l[k],r[k]);}}
+  for(const i of [0,36]){const s=slice(i);for(let j=1;j<5;j++)tri(s[0],s[j],s[j+1]);}
  });
 }
 const sphere=mesh(tri=>{
- const p=(i:number,j:number):V=>{const u=i*Math.PI/16,v=j*Math.PI/16;return [Math.cos(u)*Math.sin(v),Math.cos(v),Math.sin(u)*Math.sin(v)];};
- for(let i=0;i<32;i++)for(let j=0;j<16;j++){const a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1);
+ const p=(i:number,j:number):V=>{const u=i*Math.PI/40,v=j*Math.PI/40;return [Math.cos(u)*Math.sin(v),Math.cos(v),Math.sin(u)*Math.sin(v)];};
+ for(let i=0;i<80;i++)for(let j=0;j<40;j++){const a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1);
  const scale=(v:V):V=>[v[0]/2,v[1]/2,v[2]/2];tri(scale(a),scale(b),scale(c),a,b,c);tri(scale(a),scale(c),scale(d),a,c,d);}
 });
-const torus=mesh(tri=>{const p=(i:number,j:number):V=>{const u=i*Math.PI/24,v=j*Math.PI/5,r=.39+.11*Math.cos(v);return [r*Math.cos(u),.11*Math.sin(v),r*Math.sin(u)];};
- for(let i=0;i<48;i++)for(let j=0;j<10;j++){const a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1);tri(a,c,b);tri(a,d,c);}
+const torus=mesh(tri=>{const p=(i:number,j:number):V=>{const u=i*Math.PI/40,v=j*Math.PI/12,r=.39+.11*Math.cos(v);return [r*Math.cos(u),.11*Math.sin(v),r*Math.sin(u)];};
+ for(let i=0;i<80;i++)for(let j=0;j<24;j++){const a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1);const n=(i:number,j:number):V=>[Math.cos(i*Math.PI/40)*Math.cos(j*Math.PI/12),Math.sin(j*Math.PI/12),Math.sin(i*Math.PI/40)*Math.cos(j*Math.PI/12)];tri(a,c,b,n(i,j),n(i+1,j+1),n(i+1,j));tri(a,d,c,n(i,j),n(i,j+1),n(i+1,j+1));}
 });
 // Cedar boughs overlap in broken whorls; the unusual silhouette stays legible at distance.
 const cedar=mesh(tri=>{
@@ -75,8 +82,8 @@ const mountain=mesh(tri=>{
  for(let j=0;j<12;j++)for(let i=0;i<16;i++){const a=grid[j][i],b=grid[j][i+1],c=grid[j+1][i+1],d=grid[j+1][i];tri(a,c,b);tri(a,d,c);}
 });
 export const meshes = {
- box:block, cylinder:lathe([[-.5,.43],[-.47,.5],[.47,.5],[.5,.43]],24),
- cone:lathe([[-.5,.48],[-.41,.5],[.5,.011]],10),
+ box:block, cylinder:lathe([[-.5,.43],[-.47,.5],[.47,.5],[.5,.43]],48),
+ cone:lathe([[-.5,.48],[-.41,.5],[.5,.011]],32),
  leaf:cedar,
  rock:lathe([[-.5,.24],[-.32,.47],[.07,.52],[.35,.31],[.48,.11]],9,true),
  ridge:mountain,

@@ -6,7 +6,8 @@ const ink:RGB=[.07,.085,.087],slate:RGB=[.24,.27,.27],red:RGB=[.48,.080,.025],da
 export const cameras:Record<SceneId,number[]>={torii:[.25,-.035,16.15,0,3.30,-1.60],reactor:[.34,.22,16.0,0,3.3,0],alpine:[.17,.15,21,0,2.9,-2],lab:[.19,.23,15,0,1.65,0]};
 export function makeScene(state:SceneState):Part[]{
  const parts:Part[]=[];let seed=1433;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- function add(name:string,shape:Shape,x:number,y:number,z:number,w:number,h:number,d:number,color:RGB,surface=0,emit=0,rx=0,ry=0,rz=0,rough=.56,metal=.18,materialId?:MaterialId){parts.push({materialId,shape,name,mat:transform(x,y,z,w,h,d,rx,ry,rz),color,surface,emit,rough,metal});}
+ function add(name:string,shape:Shape,x:number,y:number,z:number,w:number,h:number,d:number,color:RGB,surface=0,emit=0,rx=0,ry=0,rz=0,rough=.56,metal=.18,materialId?:MaterialId){if(color===brass){rough=.29;metal=.84;} else if(color===steel){rough=.37;metal=.78;} else if(color===red){rough=.32;metal=.12;}
+ parts.push({materialId,shape,name,mat:transform(x,y,z,w,h,d,rx,ry,rz),color,surface,emit,rough,metal});}
  function rod(name:string,a:RGB,b:RGB,r:number,col:RGB){
  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz),x=dx/l,y=dy/l,z=dz/l,k=Math.hypot(x,z);
  const m=transform((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,l,r);
@@ -76,6 +77,7 @@ export function makeScene(state:SceneState):Part[]{
  }else if(state.scene==='reactor'){
  add('Orbital hangar deck','box',0,-.42,0,85,.8,85,ink,2);
  for(let i=0;i<3;i++)add('Machined reactor plinth','cylinder',0,.2+i*.28,0,9.2-i*.44,.32,9.2-i*.44,i%2?ink:steel);
+ for(let i=0;i<3;i++)add('Gyroscopic flux band','torus',0,3.62,0,4.9,.26,4.9,[.38,.85,.98],0,2.2,Math.PI*.32,i*2.095,.4);
  add('Containment vessel','sphere',0,3.6,0,4,4,4,[.78,.4,.14],3,1.3);
  for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a),z=Math.sin(a);
  add('Actuator foot','box',x*4,.95,z*4,1.9,.65,1.59,steel,0,0,0,-a);
