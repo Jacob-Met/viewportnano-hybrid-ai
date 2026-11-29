@@ -12,7 +12,7 @@ import { ledger } from './ledger';
 export { validatePatch, parsePatch, compileLocal, readSavedScene, SAVED_SHADER_MAX_BYTES } from './patch';
 
 const labels: Record<AITelemetry['backend'],string> = {
-  local:'Local Hybrid Demo', browser:'Browser LanguageModel', 'firebase-device':'Firebase AI · on device', 'firebase-cloud':'Firebase AI · cloud'
+  local:'Local compiler · no model', browser:'On-device · browser model', 'firebase-device':'ON_DEVICE · Firebase AI Logic', 'firebase-cloud':'IN_CLOUD · Firebase AI Logic'
 };
 const networkAvailable = () => globalThis.navigator?.onLine !== false;
 export function createAIRouter(options: {onTrace?:TraceObserver} = {}): AIRouter & {setMode(value:RoutingMode):void} {

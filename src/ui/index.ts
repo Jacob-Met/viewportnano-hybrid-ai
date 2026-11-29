@@ -57,7 +57,7 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       <div class="material-scope" hidden><h2>Selected material</h2><div><strong></strong>${button('clear-selection', 'Scene controls')}</div></div>
       <h2 class="surface-heading">Surface &amp; lighting</h2><div class="material-rails"></div><h2 class="global-heading" hidden>Scene settings</h2><div class="rails"></div>
       <h2>Viewport</h2><div class="seg">${button('wire', 'Wireframe', 'W')}${button('rotate', 'Auto-orbit')}</div>
-      <h2>Inference route</h2><div class="seg routes">${modes.map(([v, label]) => `<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="detail"></p><output class="route-proof" aria-label="Last edit source">No edit yet</output><p class="selection" hidden></p><h2>Render telemetry</h2><dl class="stats"><dt>Frame / CPU</dt><dd data-stat="time">—</dd><dt>Triangles</dt><dd data-stat="tris">—</dd><dt>Submitted frames</dt><dd data-stat="submitted">—</dd><dt>Render buffer</dt><dd data-stat="size">—</dd><dt>Quality</dt><dd data-stat="quality">—</dd></dl>
+      <h2>Inference preference</h2><div class="seg routes">${modes.map(([v, label]) => `<button type="button" data-mode="${v}">${label}</button>`).join('')}</div><p class="route-policy"></p><p class="detail"></p><output class="route-proof" aria-label="Last edit source">No edit yet</output><p class="selection" hidden></p><h2>Render telemetry</h2><dl class="stats"><dt>Frame / CPU</dt><dd data-stat="time">—</dd><dt>Triangles</dt><dd data-stat="tris">—</dd><dt>Submitted frames</dt><dd data-stat="submitted">—</dd><dt>Render buffer</dt><dd data-stat="size">—</dd><dt>Quality</dt><dd data-stat="quality">—</dd></dl>
     </aside>
     <aside class="exports" id="vn-export" hidden><h2>Export scene</h2>${[
       ['glb', '3D model', '.glb'],
@@ -119,6 +119,11 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
     offline = airplane;
     mode = airplane ? 'only_on_device' : selected;
     press('offline', offline);
+    $('.route-policy').textContent=offline ? 'Airplane mode: no cloud requests.' : {
+      prefer_on_device:'Exact edits compile locally. A resident model handles eligible edits; complex requests can go straight to cloud.',
+      only_on_device:'Use a resident model or the local compiler. No cloud requests.',
+      only_in_cloud:'Send prompt edits to Firebase AI Logic. If cloud is unavailable, the scene stays unchanged.',
+    }[mode];
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
       button.disabled = offline && button.dataset.mode !== 'only_on_device';
@@ -343,7 +348,10 @@ export function createUI(root: HTMLElement, actions: UIActions): UIView {
       $('.backend b').textContent = ai
         ? ai.label + ' · ' + Math.round(ai.latencyMs) + ' ms' + (ai.costUSD === 0 ? ' · $0.00' : '')
         : capabilityLabel;
-      $('.route-proof').textContent = ai ? 'LAST EDIT  /  ' + ai.label + '  ·  ' + Math.round(ai.latencyMs) + ' ms' : 'LAST EDIT  /  —';
+      const label = ai ? (ai.speculative ? 'PREVIEW  /  ' : 'LAST EDIT  /  ') + ai.label + '  ·  ' + Math.round(ai.latencyMs) + ' ms' : 'LAST EDIT  /  No prompt edit yet';
+      const proof = $('.route-proof');
+      if (proof.textContent !== label) proof.textContent = label;
+      proof.dataset.backend = ai?.backend ?? '';
       $('.backend').classList.toggle('cloud', ai?.backend === 'firebase-cloud');
       if (!panels.inspector.hidden) {
         $('[data-stat="time"]').textContent =

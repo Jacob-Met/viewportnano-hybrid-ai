@@ -50,7 +50,11 @@ async function generate(config: Record<string,string>, cloudApp: FirebaseApp | u
   // delayed session cannot supersede or destroy a newer session.
   if(slot.busy) throw new Error('The previous device operation is still finishing.');
   slot.busy=true;
-  try {try { return await readStream(slot.model,prompt,signal); }
+  try {try {
+      const output = await readStream(slot.model,prompt,signal);
+      if ((mode === 'only_on_device' && output.backend !== 'firebase-device') || (mode === 'only_in_cloud' && output.backend !== 'firebase-cloud')) throw new Error('Firebase returned an unexpected inference source.');
+      return output;
+    }
     catch(error) {
       // Some proxies interrupt SSE after a successful attestation. Retry only
       // an unreadable stream, once, on the same attested cloud model.

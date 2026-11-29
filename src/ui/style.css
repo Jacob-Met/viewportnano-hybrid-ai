@@ -836,3 +836,7 @@ body {
 
 .panel,.exports,.editor,.command form,.viewtools,.scenes{background:linear-gradient(145deg,rgba(33,38,44,.95),rgba(13,16,21,.91));border:1px solid #747f8b59;border-radius:8px;box-shadow:0 8px 24px #0005,inset 0 1px #ffffff09;backdrop-filter:blur(16px)}
 .panelhead,.panel h2,.metric,.route-proof,footer,.rail{font-variant-numeric:tabular-nums}.compareline b{border-radius:12px;padding:7px 9px;box-shadow:0 2px 12px #0007}.compareline span{background:#14181ddd}.panel h2{letter-spacing:.105em}.topbar{background:linear-gradient(180deg,#181c21,#101317);border-bottom:1px solid #ffffff18}
+
+.route-policy{font-size:11px;line-height:1.4;color:#d4d0c6;margin:7px 0}
+.route-proof[data-backend="firebase-cloud"]{border-color:#86c9dc;color:#b7e8f0}
+.route-proof[data-backend="firebase-device"],.route-proof[data-backend="browser"]{border-color:#aaca8d;color:#daeec6}
